@@ -1,33 +1,57 @@
-# Week 1 — Manifesto post (ready to publish)
+# Week 1 — Manifesto (ready to publish · long-form)
 
-*Attach: hero image. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~1,000 words) — cover image: `assets/hero.png`. A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 
-Kimi K3 just beat the frontier on coding at a fraction of the price. Every board is now doing the same math — and reaching the same answer.
+**Kimi K3 solved your token bill. Your AI risk just moved up a layer.**
 
-The answer is right, as far as it goes. Open models launch near 90% of frontier performance and close the gap within months. A 10–100x price difference will not survive a single-digit capability gap. So the portfolio — frontier models as teachers, hosted open models for general work, small distilled models for the high-volume majority — is a matter of when, not if. If your token bill is the problem, the market has solved it for you.
+**Andy Vadul**
+*Principal Enterprise Architect — Applied AI & Agentic Architecture*
+July 19, 2026
 
-But that argument prices the fuel. It says nothing about the vehicle.
+Kimi K3 just topped a frontier coding leaderboard at a fraction of the price — and it won't be the last. Every quarter another open model lands near 90% of frontier performance and closes most of the remaining gap within months, at a fraction of the price per token. And this isn't a forecast — the migration is already in production: [Shopify](https://shopify.engineering/leveraging-multimodal-llms) fine-tunes small open models because commercial APIs are "prohibitively expensive" at its volume, [DoorDash](https://careersatdoordash.com/blog/unleashing-the-power-of-large-language-models-at-doordash-for-a-seamless-shopping-adventure/) distills large models down into cheaper student models for online inference, and [Apple](https://machinelearning.apple.com/research/apple-foundation-models-2025-updates) runs a distilled ~3B model on the device in your pocket. The arithmetic is the same in every boardroom: a 10–100x price gap will not survive a single-digit capability gap. So the portfolio — frontier models as teachers, hosted open models for general work, small distilled models for the high-volume majority — is a matter of when, not if. If your token bill is the problem, the market has already solved it for you.
 
-Because in production you don't ship a model. You ship an **agent** — a model handed tools, memory, a goal, and the leeway to act on its own. Cheaper models make an agent cheaper to *run*. They do nothing to make a fleet of agents safe to *operate*. And "operate" is the whole job: an agent doesn't just answer, it acts — it reaches into your systems of record, calls other agents, and carries standing authority to do things on someone's behalf.
+That argument is right, as far as it goes. But it prices the fuel. It says nothing about the vehicle.
 
-So here's the part nobody's putting on the cost slide: **the portfolio doesn't reduce your AI risk. It moves it up a layer — from the model you call to the agent you turn loose.** The moment you wrap a cheap distilled model in an agent that can act on real data, the cost saving and the risk are living several orders of magnitude apart.
+## The second invoice
 
-That layer — the one that governs a fleet of agents: what they are, what they're allowed to touch, which model powers them, and what they actually did — is not something you can buy yet. It's open ground.
+In production you don't ship a model. You ship an **agent** — a model handed tools, memory, a goal, and the leeway to act on its own. Cheaper models make an agent cheaper to *run*. They do nothing to make a fleet of agents safe to *operate*. That's the second invoice, and it never shows up on the cost slide.
 
-Cheap intelligence is nearly solved. Governable intelligence is still open ground.
+"Operate" is the whole job, and three things separate an agent from a model call. It **acts** — it reaches into your systems of record: the EHR, the ticketing queue, the payment rail. It **composes** — it increasingly calls other agents, so a bad decision chains across actors instead of ending at one reply. And it **carries standing authority** — credentialed, onboarded, and offboarded like an employee, not spun up for a single request. A wrong sentence is embarrassing. A wrong action is an incident.
 
-Over the next twelve weeks I'm going to map that ground — one layer a week — and then build it in the open. By the end there's a working, pluggable reference for an agent-fleet governance layer you can clip onto your own stack.
+## The risk didn't drop. It moved up a layer.
 
-Next week: why the *agent*, not the model, is the unit you actually have to govern.
+Here's the part nobody puts on the cost slide: the portfolio doesn't remove your AI risk. It adds a layer on top of the one you were already carrying. The model doesn't leave the picture — you still have to govern which model an agent runs on, how many tokens it burns, and on whose behalf, because the cost you just "solved" doesn't attribute itself. Every hop is metered by someone; someone has to know which agent spent which model's tokens for which person. What's *new* is everything wrapped around that model: the tools it can reach, the other agents it calls, the authority it holds. The moment a cheap distilled model sits inside an agent that can act on real data, the saving and the exposure end up several orders of magnitude apart — pennies of inference behind an actor that can move money, change a record, or email a patient.
+
+Distillation sharpens the point. When you distill your own model, you quietly inherit the maker's job — the evals, the versioning, the drift detection, the incident response the frontier vendor used to carry for you. Wrap that model in an agent and you're answerable not just for what it says, but for what it's allowed to *do*. Cheap to run is not the same as easy to prove.
+
+## You can't govern a fleet you can't see
+
+Before any of this is a policy question, it's an inventory question. Ask most enterprises to list every agent running against their systems today, the tools each one can reach, and the models each one draws on — with a record of which teacher trained which student and which version is live — and the room goes quiet. An estate you can't enumerate is one you can't govern, meter, or audit. And the thing that has to be visible isn't a model sitting in a catalog somewhere; it's the agent, the tools it's allowed to touch, and the models underneath it, together, as one governed unit.
+
+## And they don't stay where you put them
+
+Say you *can* see the fleet. Two problems remain, and they're the ones the tooling hasn't caught up to. First, agents don't hold still: one can call any port, write its own tools, and change its own runtime. "Everything goes through the front door" was a fair assumption for APIs and an optimistic one for actors — a checkpoint at the door can't govern a thing that improvises its own exits, so you have to watch what an agent actually *does*, not just what it was cleared to do on the way in. Second, it has to act as the person who set it in motion — touching and returning only what that specific human has the right to see. In a hospital that boundary is PHI; in a bank it's the account; everywhere it's the difference between a helpful agent and a data leak with initiative. Not the prompt's identity. The person's.
+
+## Cost was solved for you. Governance, you build.
+
+None of this is an argument against the portfolio. It's an argument for building the layer that makes a fleet of agents safe to own — before the economics force the migration on a timeline you didn't choose. The enterprise that wins in 2026 isn't the one that swapped to cheaper models fastest. It's the one that could still say, when the CFO finally did the math, exactly which agents were running, what they could touch, which models they drew on, and what they did with them.
+
+That layer — the one that governs a fleet of agents end to end — isn't something you can buy yet. The design is genuinely ahead of the tooling, which is exactly why it's open ground and not a solved problem.
+
+**Cheap intelligence is nearly solved. Governable intelligence is still open ground.**
+
+Over the next twelve weeks I'm going to map that ground — one layer a week — and then build it in the open: a working, pluggable reference for an agent-fleet governance layer you can clip onto your own stack. The cost slide asks where your token bill is going. Here's the question for whoever owns the risk: when every workflow becomes an agent drawing on a shifting portfolio of models, who governs the agents — and can you prove, to an auditor, what they did, on whose behalf, and with which model?
+
+Next week: why the agent — not the model alone — is the unit you actually have to govern.
 
 Follow along. #GovernableIntelligence
 
 ---
 
-## Hook (the first 3 lines, before LinkedIn's "…see more" fold)
+## Hook (feed teaser — links to the article; first 3 lines land before the "…see more" fold)
 
 Kimi K3 beat the frontier on coding at a fraction of the price — and every board is doing the math.
-But you don't deploy models, you deploy agents. Cheaper models make an agent cheap to run, not safe to operate.
-Cost is a solved problem. Governable intelligence is still open ground. 👇
+But you don't deploy a model, you deploy an agent — a model wired to your tools, your data, and the authority to act.
+Cheaper models made that agent cheap to run. They didn't make a fleet of them safe to operate. That layer is still open ground. 👇 (full piece linked below)
