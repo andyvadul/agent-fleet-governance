@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build / dist
+dist/
+build/
+*.egg-info/
+
+# Env & secrets
+.env
+.env.*
+*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Rendered diagram intermediates (keep committed PNG/SVG in posts/assets, ignore scratch)
+posts/assets/render/*.tmp.*

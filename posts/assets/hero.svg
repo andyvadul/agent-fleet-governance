@@ -1,0 +1,92 @@
+<svg width="1200" height="627" viewBox="0 0 1200 627" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/>
+      <stop offset="0.55" stop-color="#0D172A"/>
+      <stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx="0.82" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#1E3A5F" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0D172A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flagGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="627" fill="url(#bg)"/>
+  <rect width="1200" height="627" fill="url(#horizon)"/>
+
+  <!-- ===== right-side "open ground" metaphor ===== -->
+  <g>
+    <!-- horizon line -->
+    <line x1="620" y1="322" x2="1200" y2="322" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <!-- receding perspective plane (open ground), vanishing point ~ (985,322) -->
+    <g stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1">
+      <line x1="985" y1="322" x2="600" y2="627"/>
+      <line x1="985" y1="322" x2="740" y2="627"/>
+      <line x1="985" y1="322" x2="880" y2="627"/>
+      <line x1="985" y1="322" x2="1010" y2="627"/>
+      <line x1="985" y1="322" x2="1140" y2="627"/>
+      <line x1="985" y1="322" x2="1200" y2="560"/>
+      <line x1="985" y1="322" x2="1200" y2="420"/>
+    </g>
+    <!-- horizontal ground rows (denser toward viewer) -->
+    <g stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1" fill="none">
+      <line x1="792" y1="360" x2="1200" y2="360"/>
+      <line x1="742" y1="410" x2="1200" y2="410"/>
+      <line x1="686" y1="470" x2="1200" y2="470"/>
+      <line x1="622" y1="545" x2="1200" y2="545"/>
+    </g>
+
+    <!-- ungoverned model fleet drifting above the open ground -->
+    <g>
+      <line x1="720" y1="150" x2="840" y2="205" stroke="#FBBF24" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="840" y1="205" x2="1060" y2="165" stroke="#FBBF24" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="840" y1="205" x2="1010" y2="255" stroke="#FBBF24" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="1060" y1="165" x2="1130" y2="240" stroke="#FBBF24" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="3 4"/>
+      <g fill="#0D172A" stroke="#FBBF24" stroke-opacity="0.85">
+        <circle cx="720" cy="150" r="11"/>
+        <circle cx="840" cy="205" r="13"/>
+        <circle cx="1060" cy="165" r="11"/>
+        <circle cx="1010" cy="255" r="9"/>
+        <circle cx="1130" cy="240" r="9"/>
+      </g>
+      <g fill="#FBBF24" fill-opacity="0.9">
+        <circle cx="720" cy="150" r="3"/>
+        <circle cx="840" cy="205" r="3.5"/>
+        <circle cx="1060" cy="165" r="3"/>
+        <circle cx="1010" cy="255" r="2.5"/>
+        <circle cx="1130" cy="240" r="2.5"/>
+      </g>
+      <text x="925" y="120" fill="#FBBF24" fill-opacity="0.75" font-size="12" font-weight="700" letter-spacing="1.5" text-anchor="middle">UNGOVERNED AGENT FLEET</text>
+    </g>
+
+    <!-- lone planted flag = first-mover on open ground -->
+    <circle cx="905" cy="452" r="95" fill="url(#flagGlow)"/>
+    <g>
+      <line x1="905" y1="360" x2="905" y2="470" stroke="#EAF2FB" stroke-width="3"/>
+      <path d="M905 366 L965 384 L905 402 Z" fill="#38BDF8"/>
+      <ellipse cx="905" cy="470" rx="26" ry="7" fill="#38BDF8" fill-opacity="0.20"/>
+    </g>
+  </g>
+
+  <!-- ===== left-side text ===== -->
+  <text x="70" y="150" fill="#FBBF24" font-size="19" font-weight="700" letter-spacing="2.5">THE 100× COST DROP HAS A SECOND INVOICE</text>
+
+  <text x="68" y="238" fill="#F4F7FB" font-size="53" font-weight="800" letter-spacing="-0.5">Governable intelligence</text>
+  <text x="68" y="300" fill="#F4F7FB" font-size="53" font-weight="800" letter-spacing="-0.5">is still <tspan fill="#38BDF8">open ground</tspan>.</text>
+
+  <text x="70" y="372" fill="#B7C4D6" font-size="21" font-weight="400">Kimi K3 and successors solved cost. The layer that</text>
+  <text x="70" y="402" fill="#B7C4D6" font-size="21" font-weight="400">governs a fleet of agents — the models they run,</text>
+  <text x="70" y="432" fill="#B7C4D6" font-size="21" font-weight="400">the tools they touch, the actions they take — is unbuilt.</text>
+
+  <line x1="72" y1="565" x2="118" y2="565" stroke="#38BDF8" stroke-width="3"/>
+  <text x="70" y="600" fill="#8A98AD" font-size="15" font-weight="600">Andy Vadul&#160;&#160;·&#160;&#160;Principal Enterprise Architect — Applied AI &amp; Agentic Architecture</text>
+</svg>

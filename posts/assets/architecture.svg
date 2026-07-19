@@ -1,0 +1,170 @@
+<svg width="1500" height="1080" viewBox="0 0 1500 1080" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/><stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#5C7091"/>
+    </marker>
+    <marker id="ahC" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#38BDF8"/>
+    </marker>
+    <marker id="ahA" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#FBBF24"/>
+    </marker>
+    <marker id="ahAs" markerWidth="9" markerHeight="9" refX="1" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M7,0 L0,3 L7,6 Z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="1080" fill="url(#bg2)"/>
+
+  <!-- title -->
+  <text x="50" y="56" fill="#F4F7FB" font-size="33" font-weight="800" letter-spacing="-0.4">The governance layer for an agent fleet</text>
+  <text x="50" y="90" fill="#93A1B5" font-size="17.5">Cheap models make agents cheap to run. Governing a fleet of <tspan fill="#FBBF24" font-weight="700">agents</tspan> that act, call tools, and call each other is the part that's still open ground.</text>
+
+  <!-- ===== ROW A: workflows ===== -->
+  <g>
+    <rect x="113" y="124" width="320" height="46" rx="23" fill="#0F1E38" stroke="#5C7091" stroke-width="1.3"/>
+    <text x="273" y="153" fill="#CBD6E6" font-size="16.5" font-weight="600" text-anchor="middle">Clinical workflows</text>
+    <rect x="590" y="124" width="320" height="46" rx="23" fill="#0F1E38" stroke="#5C7091" stroke-width="1.3"/>
+    <text x="750" y="153" fill="#CBD6E6" font-size="16.5" font-weight="600" text-anchor="middle">Operational workflows</text>
+    <rect x="1066" y="124" width="320" height="46" rx="23" fill="#0F1E38" stroke="#5C7091" stroke-width="1.3"/>
+    <text x="1226" y="153" fill="#CBD6E6" font-size="16.5" font-weight="600" text-anchor="middle">Administrative workflows</text>
+  </g>
+  <g stroke="#5C7091" stroke-width="1.6" marker-end="url(#ah)">
+    <line x1="273" y1="170" x2="273" y2="184"/>
+    <line x1="750" y1="170" x2="750" y2="184"/>
+    <line x1="1226" y1="170" x2="1226" y2="184"/>
+  </g>
+
+  <!-- ===== ROW B: agent fleet (hero) ===== -->
+  <text x="50" y="200" fill="#FBBF24" font-size="15" font-weight="800" letter-spacing="1.2">THE AGENT FLEET</text>
+  <text x="218" y="200" fill="#7C8AA0" font-size="14" font-style="italic">— the actors you deploy; each = a model + tools + memory + autonomy · you own the risk</text>
+
+  <!-- agent cards -->
+  <g>
+    <rect x="63" y="214" width="420" height="96" rx="14" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="87" y="252" fill="#F4F7FB" font-size="19" font-weight="700">Clinical agent</text>
+    <text x="87" y="282" fill="#9FB0C4" font-size="13">goal · tools · memory · autonomy to act</text>
+
+    <rect x="540" y="214" width="420" height="96" rx="14" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="564" y="252" fill="#F4F7FB" font-size="19" font-weight="700">Operations agent</text>
+    <text x="564" y="282" fill="#9FB0C4" font-size="13">goal · tools · memory · autonomy to act</text>
+
+    <rect x="1017" y="214" width="420" height="96" rx="14" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="1041" y="252" fill="#F4F7FB" font-size="19" font-weight="700">Knowledge agent</text>
+    <text x="1041" y="282" fill="#9FB0C4" font-size="13">goal · tools · memory · autonomy to act</text>
+  </g>
+  <!-- A2A bridges between agents -->
+  <g>
+    <line x1="485" y1="262" x2="538" y2="262" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#ahAs)" marker-end="url(#ahA)"/>
+    <line x1="962" y1="262" x2="1015" y2="262" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#ahAs)" marker-end="url(#ahA)"/>
+    <text x="511" y="247" fill="#FBBF24" font-size="10.5" font-weight="700" text-anchor="middle">A2A</text>
+    <text x="988" y="247" fill="#FBBF24" font-size="10.5" font-weight="700" text-anchor="middle">A2A</text>
+  </g>
+  <g stroke="#5C7091" stroke-width="1.6" marker-end="url(#ah)">
+    <line x1="273" y1="310" x2="273" y2="360"/>
+    <line x1="750" y1="310" x2="750" y2="360"/>
+    <line x1="1226" y1="310" x2="1226" y2="360"/>
+  </g>
+
+  <!-- ===== ROW C: governance control plane ===== -->
+  <rect x="44" y="372" width="1412" height="242" rx="18" fill="#38BDF8" fill-opacity="0.06" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="60" y="356" width="360" height="30" rx="15" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.2"/>
+  <text x="78" y="376" fill="#38BDF8" font-size="15" font-weight="800" letter-spacing="1.5">GOVERNANCE CONTROL PLANE</text>
+
+  <!-- C1 registry -->
+  <rect x="63" y="402" width="420" height="188" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="87" y="440" fill="#F4F7FB" font-size="19" font-weight="700">Registry</text>
+  <text x="87" y="462" fill="#7C8AA0" font-size="12.5" font-weight="600">agents · tools · models</text>
+  <text x="87" y="492" fill="#9FB0C4" font-size="13">· Every agent, tool &amp; model registered</text>
+  <text x="87" y="516" fill="#9FB0C4" font-size="13">· Teacher → student lineage &amp; provenance</text>
+  <text x="87" y="540" fill="#9FB0C4" font-size="13">· Agent identity &amp; standing authority</text>
+  <text x="87" y="564" fill="#9FB0C4" font-size="13">· Which version runs in which agent</text>
+
+  <!-- C2 three-lane gateway -->
+  <rect x="540" y="402" width="420" height="188" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="564" y="440" fill="#F4F7FB" font-size="19" font-weight="700">Three-lane Gateway</text>
+  <rect x="562" y="454" width="376" height="30" rx="7" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.35"/>
+  <text x="576" y="474" fill="#CBD6E6" font-size="12.5">agent → tool <tspan fill="#7C8AA0">(MCP)</tspan> · policy · credentials · audit</text>
+  <rect x="562" y="488" width="376" height="30" rx="7" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.35"/>
+  <text x="576" y="508" fill="#CBD6E6" font-size="12.5">agent → agent <tspan fill="#7C8AA0">(A2A)</tspan> · discovery · authZ</text>
+  <rect x="562" y="522" width="376" height="30" rx="7" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.55"/>
+  <text x="576" y="542" fill="#CBD6E6" font-size="12.5">agent → model <tspan fill="#7C8AA0">(AI-LLM)</tspan> · routing · token metering</text>
+  <text x="564" y="576" fill="#38BDF8" font-size="12.5" font-weight="600">↳ end-user identity carried end-to-end</text>
+
+  <!-- C3 runtime eval -->
+  <rect x="1017" y="402" width="420" height="188" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="1041" y="440" fill="#F4F7FB" font-size="19" font-weight="700">Runtime Eval &amp; Monitoring</text>
+  <text x="1041" y="470" fill="#9FB0C4" font-size="13">· Confidence / out-of-distribution checks</text>
+  <text x="1041" y="494" fill="#9FB0C4" font-size="13">· Edge of competence → escalate to teacher</text>
+  <text x="1041" y="518" fill="#9FB0C4" font-size="13">· Watch off-path behavior — any port,</text>
+  <text x="1053" y="538" fill="#9FB0C4" font-size="13">self-written tools, changed runtime</text>
+  <text x="1041" y="562" fill="#9FB0C4" font-size="13">· Evaluate in production, not at launch</text>
+
+  <!-- gateway -> substrate arrows -->
+  <path d="M690 614 C 690 636, 470 626, 400 648" fill="none" stroke="#38BDF8" stroke-opacity="0.8" stroke-width="1.8" marker-end="url(#ahC)"/>
+  <path d="M810 614 C 810 636, 1030 626, 1100 648" fill="none" stroke="#38BDF8" stroke-opacity="0.8" stroke-width="1.8" marker-end="url(#ahC)"/>
+  <text x="470" y="632" fill="#38BDF8" font-size="11.5" font-weight="700">AI-LLM lane</text>
+  <text x="960" y="632" fill="#38BDF8" font-size="11.5" font-weight="700" text-anchor="end">MCP lane</text>
+
+  <!-- ===== ROW D: substrate ===== -->
+  <!-- left: model portfolio -->
+  <rect x="44" y="656" width="686" height="168" rx="16" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.5" stroke-width="1.3"/>
+  <text x="64" y="684" fill="#93A1B5" font-size="14" font-weight="800" letter-spacing="1">MODEL PORTFOLIO <tspan fill="#5C7091" font-weight="600">· what powers the agents</tspan></text>
+  <g>
+    <rect x="64" y="700" width="206" height="104" rx="12" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="167" y="742" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">Frontier</text>
+    <text x="167" y="766" fill="#FBBF24" font-size="11" font-weight="700" text-anchor="middle">TEACHER</text>
+    <text x="167" y="786" fill="#9FB0C4" font-size="11" text-anchor="middle">reasoning · escalations</text>
+
+    <rect x="288" y="700" width="206" height="104" rx="12" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="391" y="742" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">Hosted open</text>
+    <text x="391" y="766" fill="#FBBF24" font-size="11" font-weight="700" text-anchor="middle">GENERAL</text>
+    <text x="391" y="786" fill="#9FB0C4" font-size="11" text-anchor="middle">Kimi K3-class</text>
+
+    <rect x="512" y="700" width="206" height="104" rx="12" fill="#131F33" stroke="#FBBF24" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="615" y="742" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">Distilled</text>
+    <text x="615" y="766" fill="#FBBF24" font-size="11" font-weight="700" text-anchor="middle">PROD · 7–14B</text>
+    <text x="615" y="786" fill="#9FB0C4" font-size="11" text-anchor="middle">where the risk hides</text>
+  </g>
+  <path d="M600 700 C 590 691, 280 691, 190 700" fill="none" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ahA)"/>
+
+  <!-- right: tools / systems of record -->
+  <rect x="770" y="656" width="686" height="168" rx="16" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.5" stroke-width="1.3"/>
+  <text x="790" y="684" fill="#93A1B5" font-size="14" font-weight="800" letter-spacing="1">TOOLS &amp; SYSTEMS OF RECORD <tspan fill="#5C7091" font-weight="600">· what the agents act on (MCP servers)</tspan></text>
+  <g>
+    <rect x="790" y="700" width="206" height="104" rx="12" fill="#0F1E38" stroke="#5C7091" stroke-opacity="0.6" stroke-width="1.3"/>
+    <text x="893" y="748" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">Epic (EHR)</text>
+    <text x="893" y="772" fill="#9FB0C4" font-size="11" text-anchor="middle">clinical system of record</text>
+
+    <rect x="1014" y="700" width="206" height="104" rx="12" fill="#0F1E38" stroke="#5C7091" stroke-opacity="0.6" stroke-width="1.3"/>
+    <text x="1117" y="748" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">ServiceNow</text>
+    <text x="1117" y="772" fill="#9FB0C4" font-size="11" text-anchor="middle">ops / ticketing</text>
+
+    <rect x="1238" y="700" width="206" height="104" rx="12" fill="#0F1E38" stroke="#5C7091" stroke-opacity="0.6" stroke-width="1.3"/>
+    <text x="1341" y="748" fill="#F4F7FB" font-size="15" font-weight="700" text-anchor="middle">Internal APIs</text>
+    <text x="1341" y="772" fill="#9FB0C4" font-size="11" text-anchor="middle">wrapped as MCP</text>
+  </g>
+
+  <!-- substrate -> data arrows -->
+  <g stroke="#5C7091" stroke-width="1.6" marker-end="url(#ah)">
+    <line x1="387" y1="824" x2="387" y2="852"/>
+    <line x1="1113" y1="824" x2="1113" y2="852"/>
+  </g>
+
+  <!-- ===== ROW E: data / PHI ===== -->
+  <rect x="44" y="854" width="1412" height="74" rx="16" fill="#0F1E38" stroke="#34D399" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="750" y="886" fill="#F4F7FB" font-size="19" font-weight="700" text-anchor="middle">Run the agent where the data lives</text>
+  <text x="750" y="912" fill="#9FB0C4" font-size="13.5" text-anchor="middle">Inference next to the data (VPC · in-database · on-device) — the agent carries the user's identity, so it only ever acts on what they may see</text>
+
+  <!-- ===== ROW F: cross-cutting ===== -->
+  <rect x="44" y="952" width="1412" height="56" rx="14" fill="#0A1120" stroke="#5C7091" stroke-opacity="0.5" stroke-width="1.2"/>
+  <text x="750" y="976" fill="#8A98AD" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.6">CROSS-CUTS EVERY LAYER</text>
+  <text x="750" y="996" fill="#9FB0C4" font-size="13" text-anchor="middle">Agent-as-identity (PHI right-to-know) · model lineage &amp; provenance · audit of actions, not just answers · runtime observability · NIST AI RMF / AI TRiSM</text>
+
+  <!-- byline -->
+  <text x="50" y="1044" fill="#5C7091" font-size="13.5" font-weight="600">Andy Vadul  ·  Principal Enterprise Architect — Applied AI &amp; Agentic Architecture</text>
+  <text x="1456" y="1044" fill="#5C7091" font-size="12.5" text-anchor="end">Govern the agent · carry identity end-to-end · meter per model · evaluate in production</text>
+</svg>

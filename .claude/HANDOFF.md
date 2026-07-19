@@ -1,0 +1,69 @@
+# HANDOFF — pick up here
+
+This file lets a fresh session (Claude Code or a person) continue exactly where the last one left off. If you're an agent working in this repo, read this first, then [`CLAUDE.md`](CLAUDE.md), then the canonical docs listed below.
+
+## TL;DR state
+
+- **Repo:** scaffolded, git initialized on `main`, initial commit(s) by `Andy Vadul`. Not yet pushed to GitHub — see [`PUSH_TO_GITHUB.md`](PUSH_TO_GITHUB.md) (delivered alongside the repo, not committed).
+- **Series (`posts/`):** 12 weeks planned. **Weeks 1–3 posts are drafted.** Weeks 4–7 posts are **not written yet** (their arguments already exist as sections of `posts/source-article.md`). Lit-layer diagrams for weeks 2–6 **are generated**; the full map (week 7) exists.
+- **Code (`src/`):** **module stubs with READMEs only — no implementation yet.** Every folder documents its responsibility, interface sketch, and ship week.
+- **Biggest blocker before any code:** the **implementation stack (Python vs TypeScript) is undecided.** Resolve this before Week 8 (ideally before Week 7).
+
+## What this project is
+
+An open-source, pluggable **governance layer for a fleet of AI agents** — plus the 12-week "Open Ground" essay series that argues why it must exist. Thesis: cheap models made intelligence a commodity, but you deploy *agents* (model + tools + memory + autonomy), and governing a fleet of agents — registry, identity, lineage, routing-as-safety, runtime monitoring — is the unsolved part. The repo holds both the writing (`posts/`) and the reference code (`src/`).
+
+## Canonical docs (read in this order)
+
+1. `posts/series-plan.md` — the full 12-week plan: each week's title, one idea, hook, takeaway, CTA, and which map layer lights up. **The single source of truth for the series.**
+2. `posts/source-article.md` — the full essay all concept posts derive from. Weeks 4–7 are extractions/expansions of its sections — adapt from here, don't re-derive.
+3. `ROADMAP.md` — the execution tracker (all 12 weeks + open decisions).
+4. `src/README.md` — architecture overview + design principles for the code.
+5. `README.md` — the public face of the repo.
+
+## Done ✅
+
+- Repo structure, README, LICENSE (MIT), CONTRIBUTING, .gitignore, ROADMAP (all 12 wks).
+- Posts: weeks 1, 2, 3 drafted (+ hooks). Series plan + source essay in place.
+- Diagrams: master map (`architecture.svg/.png`), hero, and lit-layer variants weeks 2–6. Render scripts are path-independent and reproducible.
+- `src/` module stubs, each with a README (responsibility + interface sketch + ship week).
+
+## Not started / in progress ▢
+
+- **Posts:** weeks 4, 5, 6, 7 (arguments exist in `source-article.md`).
+- **Stack decision:** Python vs TypeScript.
+- **All `src/` implementation** (weeks 8–12).
+
+## Immediate next actions (in order)
+
+1. **Draft weeks 4–7 posts.** Use the voice + structure below; pull each argument from the matching section of `source-article.md`. Attach the already-generated `architecture-week0N.png` (week 7 uses the full `architecture.png`).
+2. **Decide the stack** (recommendation: **Python** — broadest reach in the agent/MCP ecosystem). Then scaffold `src/` for real (package manifest, module skeletons matching the existing READMEs).
+3. **Week 8 — implement `src/registry/`** per its README: register agents/tools/models + lineage records; file/SQLite reference store behind a swappable interface.
+4. Continue per `ROADMAP.md` Phase II.
+
+## Voice & post conventions (match weeks 1–3)
+
+- **One idea per post**, ~500–700 words. Confident, rigorous, honest about what's unresolved. **No hype.**
+- **Structure:** hook (first ~3 lines, must land before LinkedIn's "…see more" fold) → the turn → 3–5 short beats → a single quotable **takeaway line** → **CTA to next week** → `#GovernableIntelligence`.
+- **Plain-language lead; terms in support.** Introduce agents/actions/tools in plain English; bring in MCP / A2A / three-lane gateway as the underlying mechanics, not the opener.
+- **Own the idea.** Reference other commentary tangentially, never by name (the series is Andy's thesis, not a reply to anyone).
+- Each drafted post file ends with a separate "Hook (before the fold)" block — keep that pattern.
+
+## Diagram pipeline
+
+- **Tooling:** Node + [`sharp`](https://www.npmjs.com/package/sharp) (`npm i sharp`). Scripts in `posts/assets/render/`, path-independent (resolve via `__dirname`).
+- `render.js` → `hero.png` + `architecture.png` from the SVGs.
+- `mkstep.js` → the lit-layer variants. Each week is a `make(name, caption, holes)` call; `holes` are `[x,y,w,h]` highlight rectangles on the **1500×1080** `architecture.svg` canvas that stay bright while everything else dims. `[0,0,1500,100]` keeps title/subtitle bright. Weeks 2–6 are already configured; week 7 is the undimmed full map.
+- To edit the master diagram itself, edit `architecture.svg` then re-run both scripts.
+
+## Code design (from `src/README.md`)
+
+- **Pluggable sidecar** — the agent does not change; it routes *through* the layer.
+- Flow: **Registry** (visibility + lineage) → **three-lane Gateway** (`agent→tool` MCP, `agent→agent` A2A, `agent→model` AI-LLM; identity carried end-to-end) → **eval** (OOD/confidence + escalation-to-teacher) → **observability** (action audit + off-path detection).
+- **Open standards** (MCP, A2A); provider-agnostic; **gateway off the hot path** (short-lived scoped token, then direct). **Reference-quality, not production.**
+
+## Environment notes
+
+- This was assembled in a cloud sandbox. Locally: `npm i sharp` to render diagrams. No other build step exists yet (stack undecided).
+- **Git:** branch `main`; commit author `Andy Vadul <andy@vadul.com>`. If your GitHub email differs, `git commit --amend --reset-author --no-edit` before pushing, or add the email to your GitHub account.
+- To push: follow `PUSH_TO_GITHUB.md` (private repo; flip public at the Week 7 reveal).
