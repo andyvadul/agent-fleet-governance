@@ -38,7 +38,7 @@ Say you *can* see the fleet. Two problems remain, and they're the ones the tooli
 
 None of this is an argument against the portfolio. It's an argument for building the layer that makes a fleet of agents safe to own — before the economics force the migration on a timeline you didn't choose. The enterprise that wins in 2026 isn't the one that swapped to cheaper models fastest. It's the one that could still say, when the CFO finally did the math, exactly which agents were running, what they could touch, which models they drew on, and what they did with them.
 
-That layer — the one that governs a fleet of agents end to end — isn't something you can buy yet. The design is genuinely ahead of the tooling, which is exactly why it's open ground and not a solved problem.
+That layer is starting to exist — in pieces, behind walls. Databricks just shipped a gateway that routes, meters, and audits agent traffic; Anthropic, Kong, and every major cloud are building their own. But each one governs its own universe, and your agents don't live in one — they span Bedrock, Azure, Google, and the models you distilled yourself. The open, portable layer that governs a fleet across all of them — and the parts no vendor has solved, like reining in an agent that writes its own tools or opens its own ports — is what's still open ground. The tooling is racing to the easy half; the design is still ahead of it where it's hard.
 
 **Cheap intelligence is nearly solved. Governable intelligence is still open ground.**
 
