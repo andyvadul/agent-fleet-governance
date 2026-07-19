@@ -18,7 +18,7 @@ That layer — the one that governs a fleet of agents: what they are, what they'
 
 Cheap intelligence is nearly solved. Governable intelligence is still open ground.
 
-Over the next nine weeks I'm going to map that ground — one layer a week — and then build it in the open. By the end there's a working, pluggable reference for an agent-fleet governance layer you can clip onto your own stack.
+Over the next twelve weeks I'm going to map that ground — one layer a week — and then build it in the open. By the end there's a working, pluggable reference for an agent-fleet governance layer you can clip onto your own stack.
 
 Next week: why the *agent*, not the model, is the unit you actually have to govern.
 
