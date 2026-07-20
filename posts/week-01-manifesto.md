@@ -48,7 +48,7 @@ Over the next twelve weeks I'm going to map that ground, one layer a week, and t
 
 Next week: why the agent, not the model alone, is the unit you actually have to govern.
 
-So, a real question, not a rhetorical one: if you're running agents in production today, which part is already handled, and which seam hurts most, the registry, the gateway, identity end-to-end, or watching what they actually do at runtime? Tell me in the comments. I read and reply to every one, and the gaps you name are the ones I'll tackle first as I build this in the open.
+Quick gut check for anyone running agents in production: are you betting on one vendor's walled garden, or stitching governance across clouds yourself? Reply **"walled"** or **"stitching"** and one line on why. I'll answer every one, and it shapes what I build first.
 
 Follow along for the build. #GovernableIntelligence
 
