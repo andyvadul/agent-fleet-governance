@@ -10,6 +10,14 @@ The build maps one-to-one onto the second half of the [*Open Ground* series](pos
 | 11 | Runtime eval, escalation & observability — OOD/confidence → teacher fallback; action audit; off-path detection | [`src/eval/`](src/eval/), [`src/observability/`](src/observability/) |
 | 12 | Ship — assemble the pluggable layer, clip-on guide, invite forks | (integration + top-level packaging) |
 
+## Positioning (the series' spine — set in Week 1)
+
+Governing a fleet of agents is an **integration problem, not a build problem.** The pieces already ship per-vendor, in silos — model/LLM gateways, token metering, runtime monitoring, drift detection, A2A brokers. What nobody sells is the seam that joins them into one governed, portable, end-to-end view. So the reference is **not "another governance tool"** — it's the vendor-neutral **assembly layer** that ties the silos together across clouds.
+
+This sharpened after Databricks shipped **Unity AI Gateway** (~2026-07-05; joined by Anthropic's InfoSec gateway, Kong, the hyperscalers). Each governs its own walled universe; the **open, cross-cloud, forkable** layer is what's still open ground — plus the parts genuinely unsolved (governing non-MCP / dynamic agent behaviour; cross-cloud portability — see O9 in [`posts/references/ADR-agentic-registry-gateway-poc.md`](posts/references/ADR-agentic-registry-gateway-poc.md)).
+
+**Audience frame:** Week 1's CTA sorts readers into **"walled garden" vs. "stitching across clouds."** Carry that tension through Weeks 2–12; frame the Week 7 reveal and the build weeks as **adapters / assembly over open standards (MCP, A2A)**, not from-scratch builds.
+
 ## Open decisions
 
 - **Implementation stack — decide before Week 7.** Python (broadest reach in the agent/MCP ecosystem; safest default) vs. TypeScript (sits closer to the app/gateway tier). The `src/` layout is language-agnostic until this lands.

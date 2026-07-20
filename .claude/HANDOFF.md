@@ -13,6 +13,14 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 
 An open-source, pluggable **governance layer for a fleet of AI agents** — plus the 12-week "Open Ground" essay series that argues why it must exist. Thesis: cheap models made intelligence a commodity, but you deploy *agents* (model + tools + memory + autonomy), and governing a fleet of agents — registry, identity, lineage, routing-as-safety, runtime monitoring — is the unsolved part. The repo holds both the writing (`posts/`) and the reference code (`src/`).
 
+## Positioning — the series' spine (established Week 1)
+
+The thesis sharpened during Week 1 drafting: governing a fleet of agents is an **integration problem, not a build problem.** The components already ship per-vendor in silos (gateways, token metering, runtime monitoring, drift detection, A2A brokers); the missing piece is the **seam** that joins them into one governed, portable, end-to-end view. So this repo is **not "another governance tool"** — it's the **vendor-neutral assembly/integration reference** across clouds.
+
+Trigger: Databricks shipped **Unity AI Gateway** (~2026-07-05), joined by Anthropic's InfoSec gateway, Kong, and the clouds — so "you can't buy it yet" is retired. Reframe: each vendor gateway governs its **own walled universe**; the **open, cross-cloud, forkable** layer — plus the genuinely unsolved parts (non-MCP / dynamic agent behaviour, cross-cloud portability; ADR O9) — is what's still open ground.
+
+**Audience frame to carry through Weeks 2–12:** Week 1's CTA sorts readers into **"walled garden" vs. "stitching across clouds."** Frame the Week 7 reveal and the build weeks as **assembly over open standards (MCP, A2A)**, not from-scratch builds.
+
 ## Canonical docs (read in this order)
 
 1. `posts/series-plan.md` — the full 12-week plan: each week's title, one idea, hook, takeaway, CTA, and which map layer lights up. **The single source of truth for the series.**
