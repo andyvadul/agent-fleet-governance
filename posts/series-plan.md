@@ -14,6 +14,29 @@ Every concept week reuses the master architecture diagram, but only that week's 
 
 ---
 
+## Alignment to the decision records — the series *is* the open ground
+
+Every week maps to the internal decision records in [`references/`](references/) (PAT-20260616, ADR-20260618): the **agreed decisions (D1–D11)** the fleet can build on, the **open decisions (O1–O15)** still unresolved, and the **PoC workstreams (WS1–WS6)**. The intent is that **writing a week and doing the underlying architecture work are one effort**: a concept post makes the public case for an agreed decision; a build week ships a reference answer that closes or informs an open item and its workstream.
+
+| Week | Post | Argues for (D) | Maps to open (O) | Build (WS) |
+|---|---|---|---|---|
+| 1 | Cost solved; governance is *integration*, not build | D7 | O9 + cross-cloud portability | — |
+| 2 | Agent is the unit — registry-for-all concept + market (walled gardens) | D1, D2 | O1, O3, O6 | → WS1 |
+| 3 | Routing a model inside an agent is a safety decision | D5 | eval/escalation gap (design ahead of tooling) | → WS3 |
+| 4 | Distillation makes you the manufacturer of an actor (lineage) | D1 | O1 | → WS1 |
+| 5 | Agents leave the path you drew — runtime monitoring | D8 | **O9** (flagship), O10 | → WS6 |
+| 6 | Run the agent where the data lives — carry the person | D3, D4 | O8 | → WS2 |
+| 7 | The whole map (reveal) | D1–D11 assembled | O1–O15 = the open ground | — |
+| 8 | The Registry — migrate + sync across vendor registries | D1, D2 | O1, O6 | WS1 |
+| 9 | Gateway lanes 1 & 2 (agent→tool MCP, agent→agent A2A) | D3, D5, D10 | O11 | WS2, WS4 |
+| 10 | Gateway lane 3 (agent→model) + identity | D4, D5, D6 | O4, O8 | WS3 |
+| 11 | Runtime eval, escalation & observability | D8 | **O9**, O10 | WS6 |
+| 12 | Ship the assembled layer | D1–D11 realized | O14 (adoption) | WS1–WS6 |
+
+**O9 — governing non-MCP / dynamic agent behaviour — is the spine of the "open ground" claim:** it's the one item the refs mark *"ahead of the tooling,"* and Weeks 5 and 11 own it end-to-end.
+
+---
+
 # PART I — CONCEPT (weeks 1–7)
 
 ## Week 1 — Manifesto: cost is solved, governance is open ground
@@ -23,10 +46,12 @@ Every concept week reuses the master architecture diagram, but only that week's 
 - **Visual:** hero image. *(post drafted)*
 
 ## Week 2 — The unit you govern is the agent, not the model
-- **One idea:** A model emits text; an agent acts, calls other agents (A2A), and carries standing authority. The governed unit changed.
-- **Takeaway:** "You don't register models. You register actors."
+- **Format:** long-form LinkedIn **Article** (~1,150 words), like Week 1 (not a short feed post).
+- **One idea:** The governed unit is the *actor* (agent + tools/MCP + models + lineage), so a fleet's first primitive is a **registry of actors**, not a model catalog. The market ships one registry per walled garden — AgentCore (AWS), Unity Catalog + OntoRank (Databricks), Workato, Azure AI Foundry, plus the open MCP-catalog tier — each strong in its universe, blind across clouds. A cross-cloud **"registry for all"** is the open gap (→ Week 8 builds it).
+- **Takeaway:** "You don't register a model. You register an actor — with every tool it can touch and every model it runs on."
 - **CTA:** Next week: why picking a cheaper model *inside* an agent is a safety decision.
-- **Visual:** map — **Agent Fleet** lit · STEP 1 OF 6. *(post drafted)*
+- **Aligns to (decision records):** **D1** register everything (agent + MCP + model), **D2** registration ≠ discoverability; open: **O1** registry placement (the market survey *is* O1), **O3** discovery scoping, **O6** cross-account. Sets up Week 8's cross-registry migrate-and-sync build.
+- **Visual:** map — **Agent Fleet** lit · STEP 1 OF 6. *(post drafted · long-form · aligned to ADR D1/O1)*
 
 ## Week 3 — Routing a model inside an agent is a safety decision
 - **One idea:** The portfolio's "cheapest model that works" rule becomes a safety decision inside an autonomous actor. Safe-on-the-teacher ≠ safe-on-the-student.
@@ -64,11 +89,12 @@ Every concept week reuses the master architecture diagram, but only that week's 
 
 Each week ships a working component of the pluggable layer with real code, and annotates the corresponding layer of the map.
 
-## Week 8 — The Registry
-- **Ships:** `registry/` — every agent, tool, and model registered; lineage records (teacher→student, versions, authority); discovery scoped by applicability.
-- **Idea:** The estate is only governable if it's *visible*. Register everything; make discovery a policy, not a default.
-- **Takeaway:** "You can't govern what you can't see — and you can't prove what you didn't record."
-- **Visual:** map — Registry annotated with module names.
+## Week 8 — The Registry (the "registry for all," implemented)
+- **Ships:** `registry/` — every agent, tool, and model registered with lineage (teacher→student, versions, authority) and scoped discovery — *plus* the piece the market doesn't sell: a **sync/migration layer** that keeps one neutral record in step with the vendor registries (AgentCore ↔ Unity Catalog ↔ Workato ↔ Azure Foundry). **The demo: an agent migrates its registration from one vendor registry to another and stays in sync.** Pays off Week 2's "registry for all."
+- **Idea:** Visibility is table stakes; *portability* is the open ground. Register once in a vendor-neutral store on open standards (MCP/A2A) and reconcile outward, so no single walled garden owns the fleet's list of itself.
+- **Takeaway:** "You can't govern what you can't see — and you can't own the fleet if a vendor owns the registry."
+- **Aligns to (decision records):** **D1, D2**; closes/informs **O1** registry placement (→ neutral/hybrid), **O6** cross-account/cross-cloud discovery. **WS1.**
+- **Visual:** map — Registry annotated with module names + sync arrows to the vendor registries.
 
 ## Week 9 — The Gateway, lanes 1 & 2 (agent→tool, agent→agent)
 - **Ships:** `gateway/` MCP proxy (agent→tool: policy, credential injection, audit) and A2A broker (agent→agent: discovery, authZ).
