@@ -9,7 +9,7 @@ A 12-week build-in-public run: the argument that governing a fleet of agents is 
 
 | Wk | Post | Idea | Visual | Status |
 |----|------|------|--------|--------|
-| 1 | [Manifesto](week-01-manifesto.md) | You deploy agents, not models | `hero.png` | drafted |
+| 1 | [Manifesto](week-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](week-02-agent-is-the-unit.md) | Register actors, not models | `architecture-week02.png` | drafted |
 | 3 | [Routing is a safety decision](week-03-routing-is-a-safety-decision.md) | Model routing = agent behavior | `architecture-week03.png` | drafted |
 | 4 | Distillation makes you a manufacturer | Lineage = compliance artifact | *(registry lit)* | planned |

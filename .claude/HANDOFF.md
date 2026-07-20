@@ -5,7 +5,7 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 ## TL;DR state
 
 - **Repo:** scaffolded, git initialized on `main`, initial commit(s) by `Andy Vadul`. Not yet pushed to GitHub — see [`PUSH_TO_GITHUB.md`](PUSH_TO_GITHUB.md) (delivered alongside the repo, not committed).
-- **Series (`posts/`):** 12 weeks planned. **Weeks 1–3 posts are drafted.** Weeks 4–7 posts are **not written yet** (their arguments already exist as sections of `posts/source-article.md`). Lit-layer diagrams for weeks 2–6 **are generated**; the full map (week 7) exists.
+- **Series (`posts/`):** 12 weeks planned. **Week 1 is published (2026-07-19; [LinkedIn](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/)); weeks 2–3 drafted.** Weeks 4–7 posts are **not written yet** (their arguments already exist as sections of `posts/source-article.md`). Lit-layer diagrams for weeks 2–6 **are generated**; the full map (week 7) exists.
 - **Code (`src/`):** **module stubs with READMEs only — no implementation yet.** Every folder documents its responsibility, interface sketch, and ship week.
 - **Biggest blocker before any code:** the **implementation stack (Python vs TypeScript) is undecided.** Resolve this before Week 8 (ideally before Week 7).
 
@@ -34,7 +34,7 @@ Trigger: Databricks shipped **Unity AI Gateway** (~2026-07-05), joined by Anthro
 ## Done ✅
 
 - Repo structure, README, LICENSE (MIT), CONTRIBUTING, .gitignore, ROADMAP (all 12 wks).
-- Posts: weeks 1, 2, 3 drafted (+ hooks). Series plan + source essay in place.
+- Posts: **week 1 published (2026-07-19)**; weeks 2, 3 drafted (+ hooks). Series plan + source essay in place.
 - Diagrams: master map (`architecture.svg/.png`), hero, and lit-layer variants weeks 2–6. Render scripts are path-independent and reproducible.
 - `src/` module stubs, each with a README (responsibility + interface sketch + ship week).
 
