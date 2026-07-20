@@ -83,10 +83,10 @@
   <text x="68" y="238" fill="#F4F7FB" font-size="53" font-weight="800" letter-spacing="-0.5">Governable intelligence</text>
   <text x="68" y="300" fill="#F4F7FB" font-size="53" font-weight="800" letter-spacing="-0.5">is still <tspan fill="#38BDF8">open ground</tspan>.</text>
 
-  <text x="70" y="372" fill="#B7C4D6" font-size="21" font-weight="400">Kimi K3 and successors solved cost. The layer that</text>
-  <text x="70" y="402" fill="#B7C4D6" font-size="21" font-weight="400">governs a fleet of agents — the models they run,</text>
-  <text x="70" y="432" fill="#B7C4D6" font-size="21" font-weight="400">the tools they touch, the actions they take — is unbuilt.</text>
+  <text x="70" y="372" fill="#B7C4D6" font-size="21" font-weight="400">Kimi K3 and successors solved cost. The pieces that</text>
+  <text x="70" y="402" fill="#B7C4D6" font-size="21" font-weight="400">govern a fleet of agents ship from every vendor.</text>
+  <text x="70" y="432" fill="#B7C4D6" font-size="21" font-weight="400">The seam that joins them into one view does not.</text>
 
   <line x1="72" y1="565" x2="118" y2="565" stroke="#38BDF8" stroke-width="3"/>
-  <text x="70" y="600" fill="#8A98AD" font-size="15" font-weight="600">Andy Vadul&#160;&#160;·&#160;&#160;Principal Enterprise Architect — Applied AI &amp; Agentic Architecture</text>
+  <text x="70" y="600" fill="#8A98AD" font-size="15" font-weight="600">Andy Vadul&#160;&#160;·&#160;&#160;Principal Enterprise Architect, Applied AI &amp; Agentic Architecture</text>
 </svg>
