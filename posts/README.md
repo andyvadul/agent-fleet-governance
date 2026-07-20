@@ -31,5 +31,5 @@ A 12-week build-in-public run: the argument that governing a fleet of agents is 
 
 1. Polish the post; confirm the pre-fold hook lands in the first 3 lines.
 2. Attach that week's image (hero for Wk 1; the lit-layer map thereafter).
-3. Post at the same day/time each week; put the article/repo link in the first comment, not the body (LinkedIn reach).
+3. **Post Wednesdays at 3:00 PM ET** — the standing weekly slot (consistency > volume). Block **3–5 PM ET to reply live**: LinkedIn's 2026 algorithm weights comment velocity in the first ~60 minutes, so the two-camps replies you work in that window drive the post's reach. Put the article/repo link in the first comment, not the body (LinkedIn reach).
 4. Update this table's **Status** to `posted` with the date + URL.

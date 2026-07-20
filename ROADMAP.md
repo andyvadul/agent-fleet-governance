@@ -2,6 +2,8 @@
 
 The build maps one-to-one onto the second half of the [*Open Ground* series](posts/README.md). Each week ships a working component and lights up the corresponding layer of the [architecture map](posts/assets/architecture.png).
 
+**Publishing cadence:** Wednesdays at 3:00 PM ET, one post per week (author holds 3–5 PM ET to reply live). Week 1 was an exception (posted Sun 2026-07-19); the standing slot starts with Week 2. Full per-week checklist in [`posts/README.md`](posts/README.md).
+
 | Week | Ships | Module |
 |------|-------|--------|
 | 8  | The Registry — agents, tools & models registered; teacher→student lineage; agent identity & authority | [`src/registry/`](src/registry/) |
