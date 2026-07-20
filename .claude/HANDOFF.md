@@ -21,6 +21,8 @@ Trigger: Databricks shipped **Unity AI Gateway** (~2026-07-05), joined by Anthro
 
 **Audience frame to carry through Weeks 2–12:** Week 1's CTA sorts readers into **"walled garden" vs. "stitching across clouds."** Frame the Week 7 reveal and the build weeks as **assembly over open standards (MCP, A2A)**, not from-scratch builds.
 
+**Diagram's role:** the architecture map *is* that seam, made visible. Week 1 = hero only (the ungoverned-fleet problem); the map assembles Weeks 2–6 (one lit layer each), full reveal Week 7, code annotations 8–12. Don't show the map in Week 1 — the article only teases it, which is what preserves the Week 7 reveal.
+
 ## Canonical docs (read in this order)
 
 1. `posts/series-plan.md` — the full 12-week plan: each week's title, one idea, hook, takeaway, CTA, and which map layer lights up. **The single source of truth for the series.**

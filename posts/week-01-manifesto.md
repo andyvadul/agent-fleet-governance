@@ -1,6 +1,6 @@
 # Week 1 Manifesto (ready to publish · long-form)
 
-*Publish as a LinkedIn **Article** (long-form, ~1,000 words). Cover image: `assets/hero.png`. A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~1,000 words). Cover image: `assets/hero.png` (Week 1 shows the hero only; the architecture map is *teased* here and starts assembling Week 2, revealing in full at Week 7 — don't show the map yet). A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 

@@ -18,6 +18,8 @@ This sharpened after Databricks shipped **Unity AI Gateway** (~2026-07-05; joine
 
 **Audience frame:** Week 1's CTA sorts readers into **"walled garden" vs. "stitching across clouds."** Carry that tension through Weeks 2–12; frame the Week 7 reveal and the build weeks as **adapters / assembly over open standards (MCP, A2A)**, not from-scratch builds.
 
+**The diagram is that seam, made visible.** Week 1 shows the problem only (the hero: a scattered, ungoverned fleet). The master map then assembles one layer per week (Weeks 2–6), reveals in full at Week 7, and is annotated with code in Weeks 8–12 — so it is the visual payoff of the walled-vs-stitching tension. Do **not** show the map in Week 1; the article only teases it.
+
 ## Open decisions
 
 - **Implementation stack — decide before Week 7.** Python (broadest reach in the agent/MCP ecosystem; safest default) vs. TypeScript (sits closer to the app/gateway tier). The `src/` layout is language-agnostic until this lands.
