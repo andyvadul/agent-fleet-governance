@@ -20,7 +20,7 @@ Teams reach for the model. But the model was never the thing that acts.
 
 That one difference is the whole reason this is hard. Three things separate an agent from a model call:
 
-It **acts**, reaching into our systems of record, the EHR, the ticketing queue, the payment rail, and *doing* things. A wrong sentence is embarrassing. A wrong action is an incident.
+It **acts**, reaching into our systems of record — the CRM, the ERP, the EHR, the payment rail — and *doing* things. A wrong sentence is embarrassing. A wrong action is an incident.
 
 It **composes**, calling other agents (the emerging standard is agent-to-agent, A2A). Risk stops being one request and one reply; it chains across actors, each handing work to the next.
 
