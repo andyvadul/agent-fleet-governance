@@ -46,11 +46,11 @@ Every week maps to the internal decision records in [`references/`](references/)
 - **Visual:** hero image. *(post drafted)*
 
 ## Week 2 — The unit you govern is the agent, not the model
-- **Format:** long-form LinkedIn **Article** (~1,150 words), like Week 1 (not a short feed post).
-- **One idea:** The governed unit is the *actor* (agent + tools/MCP + models + lineage), so a fleet's first primitive is a **registry of actors**, not a model catalog. The market ships one registry per walled garden — AgentCore (AWS), Unity Catalog + OntoRank (Databricks), Workato, Azure AI Foundry, plus the open MCP-catalog tier — each strong in its universe, blind across clouds. A cross-cloud **"registry for all"** is the open gap (→ Week 8 builds it).
-- **Takeaway:** "You don't register a model. You register an actor — with every tool it can touch and every model it runs on."
+- **Format:** long-form LinkedIn **Article** (~1,080 words), like Week 1 (not a short feed post).
+- **One idea:** The governed unit is the *actor* (agent + tools/MCP + models + lineage), so a fleet's first primitive is a **registry of actors**, not a model catalog. Market survey (verified 2026-07): AWS Agent Registry (AgentCore, preview), Unity Catalog + Unity AI Gateway (Databricks, GA), Workato, **Microsoft Agent 365** (the cross-cloud meta-registry, sync in preview), and the **open neutral tier** (AGNTCY/OASF, official MCP Registry, A2A). Cross-cloud sync now *ships* — so the open gap isn't sync, it's **whose registry is the source of truth** (→ Week 8 builds the neutral one).
+- **Takeaway:** "You don't register a model. You register an actor — its tools, its models, its lineage — and a fleet is only governable when that record spans every cloud and answers to no single vendor."
 - **CTA:** Next week: why picking a cheaper model *inside* an agent is a safety decision.
-- **Aligns to (decision records):** **D1** register everything (agent + MCP + model), **D2** registration ≠ discoverability; open: **O1** registry placement (the market survey *is* O1), **O3** discovery scoping, **O6** cross-account. Sets up Week 8's cross-registry migrate-and-sync build.
+- **Aligns to (decision records):** **D1** register everything (agent + MCP + model), **D2** registration ≠ discoverability; open: **O1** registry placement (the market survey *is* O1), **O3** discovery scoping, **O6** cross-cloud. Sets up Week 8's neutral sync build. See `references/registry-market-scan.md`.
 - **Visual:** map — **Agent Fleet** lit · STEP 1 OF 6. *(post drafted · long-form · aligned to ADR D1/O1)*
 
 ## Week 3 — Routing a model inside an agent is a safety decision
@@ -90,8 +90,8 @@ Every week maps to the internal decision records in [`references/`](references/)
 Each week ships a working component of the pluggable layer with real code, and annotates the corresponding layer of the map.
 
 ## Week 8 — The Registry (the "registry for all," implemented)
-- **Ships:** `registry/` — every agent, tool, and model registered with lineage (teacher→student, versions, authority) and scoped discovery — *plus* the piece the market doesn't sell: a **sync/migration layer** that keeps one neutral record in step with the vendor registries (AgentCore ↔ Unity Catalog ↔ Workato ↔ Azure Foundry). **The demo: an agent migrates its registration from one vendor registry to another and stays in sync.** Pays off Week 2's "registry for all."
-- **Idea:** Visibility is table stakes; *portability* is the open ground. Register once in a vendor-neutral store on open standards (MCP/A2A) and reconcile outward, so no single walled garden owns the fleet's list of itself.
+- **Ships:** `registry/` — every agent, tool, and model registered with lineage (teacher→student, versions, authority) and scoped discovery — *plus* the piece the market sells only as a **walled control plane**: a **bidirectional sync layer** keeping one **neutral store you own** in step with the vendor registries (AgentCore ↔ Unity Catalog ↔ Entra/Agent 365 ↔ Workato). **The demo: an agent migrates its registration across vendor registries and stays in sync — the open answer to Microsoft Agent 365.** Pays off Week 2's "registry for all."
+- **Idea:** Visibility is table stakes, and cross-cloud *sync* now ships (Agent 365) — but always *into* a vendor's registry. The open ground is a neutral source of truth *you* own, on open standards (**OASF** / official **MCP Registry** / **A2A** Agent Cards), reconciled outward so no walled garden owns the fleet's list of itself.
 - **Takeaway:** "You can't govern what you can't see — and you can't own the fleet if a vendor owns the registry."
 - **Aligns to (decision records):** **D1, D2**; closes/informs **O1** registry placement (→ neutral/hybrid), **O6** cross-account/cross-cloud discovery. **WS1.**
 - **Visual:** map — Registry annotated with module names + sync arrows to the vendor registries.

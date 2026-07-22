@@ -5,9 +5,32 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 ## TL;DR state
 
 - **Repo:** scaffolded, git initialized on `main`, initial commit(s) by `Andy Vadul`. Not yet pushed to GitHub — see [`PUSH_TO_GITHUB.md`](PUSH_TO_GITHUB.md) (delivered alongside the repo, not committed).
-- **Series (`posts/`):** 12 weeks planned. **Week 1 is published (2026-07-19; [LinkedIn](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/)); weeks 2–3 drafted.** Weeks 4–7 posts are **not written yet** (their arguments already exist as sections of `posts/source-article.md`). Lit-layer diagrams for weeks 2–6 **are generated**; the full map (week 7) exists.
+- **Series (`posts/`):** 12 weeks planned. **Week 1 published (2026-07-19; [LinkedIn](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/)). Week 2 is now a long-form registry piece, publishing today (2026-07-22) — full state in the "Week 2" section below. Week 3 drafted.** Weeks 4–7 posts are **not written yet** (their arguments already exist as sections of `posts/source-article.md`). Lit-layer diagrams for weeks 2–6 **are generated**; the full map (week 7) exists.
 - **Code (`src/`):** **module stubs with READMEs only — no implementation yet.** Every folder documents its responsibility, interface sketch, and ship week.
 - **Biggest blocker before any code:** the **implementation stack (Python vs TypeScript) is undecided.** Resolve this before Week 8 (ideally before Week 7).
+
+## Week 2 — refine here (long-form "registry" piece, publishing Wed 2026-07-22)
+
+**File:** [`posts/week-02-agent-is-the-unit.md`](../posts/week-02-agent-is-the-unit.md) · **Cover:** `posts/assets/architecture-week02.png` (Agent Fleet lit · STEP 1 OF 6) · **~1,080 words**, long-form Article like Week 1 · **byline 2026-07-22**.
+
+**The arc:**
+1. The governed unit is the **actor** (agent), not the model — it acts, composes (A2A), carries standing authority.
+2. "Register everything" = **three registries bound by lineage**: **agents** (what acts), **tools / MCP** (what it reaches), **models** (provenance is a compliance artifact — rent a frontier model → register by version + use; distill your own → full lineage). Kicker: an agent registry that names the agent but not the model can't answer *"which of my actors were running on it?"*
+3. **Market survey across all three registry classes**, each with a walled *and* a neutral option — agents: AWS Agent Registry / MS Agent 365 / AGNTCY; MCP: official MCP Registry / Docker / Databricks MCP Services; models: MLflow / Unity Catalog / SageMaker·Vertex·Azure ML / Hugging Face.
+4. **Two gaps** the "registry for all" closes: *cross-cloud* (whose registry is the source of truth) + *cross-class* (the three don't join). Payoff: **"Nobody sells that join. It's what this series is going to build."**
+
+**Takeaway:** "You don't register a model. You register an actor: the agent, the models it runs on, the tools it can reach, all joined by lineage… spans every cloud *and answers to no single vendor.*" · **CTA → Week 3** (routing = safety).
+
+**Verified market facts (2026-07-22 — full scan in [`posts/references/registry-market-scan.md`](../posts/references/registry-market-scan.md)):** MS **Agent 365** already ships cross-cloud registry *sync* (GA; sync preview) → "nobody sells it" was retired, and the claim reframed to *whose registry is the source of truth*. **AWS Agent Registry** preview; **Databricks Unity AI Gateway** GA. **Re-verify before relying — fast-moving.**
+
+**House style:** the post uses **no em-dashes** (a reformat strips them; using them causes edit/format churn). Commas / colons / periods only in post prose. Internal docs (`references/`, `series-plan.md`, this file) keep em-dashes.
+
+**Aligned to decision records:** D1 (register everything = agent + MCP + model), D2 (registration ≠ discoverability); open **O1** (registry placement), **O3** (discovery scoping), **O6** (cross-cloud). **Week 8 pays it off** = the reference `registry/` that migrates + syncs across vendor registries, the open answer to Agent 365.
+
+**Still to refine (office):**
+- Optional edge: the earlier draft ended the Agent 365 beat with *"it doesn't dissolve the walls, it builds a taller one around them"* — cut in the troika restructure. Re-add if you want more bite.
+- Re-sync the `series-plan.md` Week 2 entry to the troika framing (minor drift — it still reads the older agent-registry list).
+- Optional: one concrete registry example to push toward ~1,150 words.
 
 ## What this project is
 
@@ -46,10 +69,11 @@ Trigger: Databricks shipped **Unity AI Gateway** (~2026-07-05), joined by Anthro
 
 ## Immediate next actions (in order)
 
-1. **Draft weeks 4–7 posts.** Use the voice + structure below; pull each argument from the matching section of `source-article.md`. Attach the already-generated `architecture-week0N.png` (week 7 uses the full `architecture.png`).
-2. **Decide the stack** (recommendation: **Python** — broadest reach in the agent/MCP ecosystem). Then scaffold `src/` for real (package manifest, module skeletons matching the existing READMEs).
-3. **Week 8 — implement `src/registry/`** per its README: register agents/tools/models + lineage records; file/SQLite reference store behind a swappable interface.
-4. Continue per `ROADMAP.md` Phase II.
+1. **Finalize + publish Week 2 today (2026-07-22)** — refine per the "Week 2" section above (the long-form registry piece), then post the Article + feed teaser.
+2. **Draft weeks 4–7 posts.** Use the voice + structure below; pull each argument from the matching section of `source-article.md` **and its decision-record anchor** (see the `series-plan.md` alignment crosswalk). Attach the already-generated `architecture-week0N.png` (week 7 uses the full `architecture.png`).
+3. **Decide the stack** (recommendation: **Python** — broadest reach in the agent/MCP ecosystem). Then scaffold `src/` for real (package manifest, module skeletons matching the existing READMEs).
+4. **Week 8 — implement `src/registry/`** per its README and the sharpened scope: register agents/tools/models + lineage, *and* the cross-registry migrate-and-sync layer (the open answer to Agent 365 — see `series-plan.md` Week 8). File/SQLite reference store behind a swappable interface.
+5. Continue per `ROADMAP.md` Phase II.
 
 ## Voice & post conventions (match weeks 1–3)
 
