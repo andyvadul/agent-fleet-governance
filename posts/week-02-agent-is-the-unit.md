@@ -12,6 +12,8 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 July 22, 2026
 
+> 🎧 **Short on time? Listen instead.** A ~5-minute audio overview of this piece, for the commute: [▶ Listen](AUDIO_LINK_TK) · *NotebookLM overview — replace `AUDIO_LINK_TK` with the hosted video/audio link (see posting notes).*
+
 Last post's claim was that cost is solved but governance isn't, because we don't operate a model, we operate an agent, and a fleet of agents is a layer of risk no cost slide accounts for. That raises a question so basic it sounds naive: what, exactly, are we governing? Get the unit wrong and every control downstream is pointed at the wrong target.
 
 Teams reach for the model. But the model was never the thing that acts.

@@ -34,5 +34,6 @@ A 12-part build-in-public run, one part published per week: the argument that go
 
 1. Polish the post; confirm the pre-fold hook lands in the first 3 lines.
 2. Attach that part's **portrait 4:5 image** as the single feed image (`heroweek2-mobile.png` for Part 2) — LinkedIn scales one image to every device, so it must read on mobile. The dense landscape map goes *inside* the Article (tap to zoom), not as the feed image. (Part 12 ships as a PDF carousel instead.)
-3. **Post Wednesdays at 3:00 PM ET** — the standing weekly slot (consistency > volume). Block **3–5 PM ET to reply live**: LinkedIn's 2026 algorithm weights comment velocity in the first ~60 minutes, so the two-camps replies you work in that window drive the post's reach. Put the article/repo link in the first comment, not the body (LinkedIn reach).
-4. Update this table's **Status** to `posted` with the date + URL.
+3. *(optional) Audio overview for commuters:* generate a NotebookLM Audio Overview from the post, review it for accuracy, then wrap the mp3 with the hero still as an mp4 and post as **native LinkedIn video** (or link a YouTube upload). LinkedIn can't embed audio inline. Drop the link into the post's `🎧 Listen` callout.
+4. **Post Wednesdays at 3:00 PM ET** — the standing weekly slot (consistency > volume). Block **3–5 PM ET to reply live**: LinkedIn's 2026 algorithm weights comment velocity in the first ~60 minutes, so the two-camps replies you work in that window drive the post's reach. Put the article/repo link in the first comment, not the body (LinkedIn reach).
+5. Update this table's **Status** to `posted` with the date + URL.
