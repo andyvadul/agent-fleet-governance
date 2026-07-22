@@ -68,7 +68,7 @@ Registering everything is not the same as showing everything. Registration is th
 
 We don't register a model. We register an actor: the agent, the models it runs on, the tools it can reach, all joined by lineage. And a fleet is only governable when that record spans every cloud *and answers to no single vendor.*
 
-Next week: why routing a task to a cheaper model *inside* one of those actors isn't a cost decision at all. It's a safety decision.
+Next part: the gateway — how an agent reaches its MCP Servers/tools and other agents, and carries the person the whole way.
 
 Quick gut check for anyone running agents today: if we had to produce one list of every agent in our org, its tools, its models, who it acts as, what system would we pull it from? Reply with the platform, or **"none yet."** I'm betting "none yet" wins.
 
