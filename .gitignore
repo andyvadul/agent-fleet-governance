@@ -3,6 +3,10 @@ node_modules/
 # render tooling is installed on demand (`npm i sharp`), not vendored
 posts/assets/package.json
 posts/assets/package-lock.json
+
+# Video overviews are large — host them (LinkedIn/YouTube), track links, don't vendor the raw files
+posts/assets/VideoLinks/*.mp4
+posts/assets/VideoLinks/*.mov
 .venv/
 venv/
 __pycache__/
@@ -18,6 +22,10 @@ build/
 .env
 .env.*
 *.local
+
+# Claude Code transient artifacts
+.claude/*.lock
+.claude/scheduled_tasks.lock
 
 # OS / editor
 .DS_Store
