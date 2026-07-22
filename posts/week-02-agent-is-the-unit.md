@@ -50,11 +50,33 @@ And here's the catch that turns a simple inventory into the hard part: our actor
 
 The registry is, notably, the piece vendors *have* started shipping. But watch what they ship: **a registry per class, and a registry per cloud.**
 
-**Agent registries.** AWS's **Agent Registry** in Bedrock AgentCore (preview) catalogs agents, tools, and MCP servers with approval workflows and audit. **Microsoft Agent 365** (GA) goes further and *syncs* agents out of Bedrock, Google Vertex, Salesforce, and Databricks into one registry: the boldest move on the board, and the most revealing, because it syncs one way, into Microsoft's control plane, on Microsoft's license. The neutral counterpart is **AGNTCY's Agent Directory** (Linux Foundation), open and forkable, with DNS-like discovery on the shared OASF schema.
+**Agent registries** — the newest class, and the most contested:
 
-**Tool (MCP) registries.** This class already has a real neutral standard: the **official MCP Registry**, a vendor-neutral index backed by Anthropic, GitHub, and Microsoft, with an OpenAPI spec any enterprise can run privately to expose only vetted servers. Around it sit the walled catalogs: **Docker's MCP Catalog** (signed, SBOM'd), Databricks' **MCP Services**, and each cloud's own list.
+| Registry | Pro | Con |
+|---|---|---|
+| [**AWS Agent Registry**](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html) (Bedrock AgentCore, preview) | Catalogs agents, tools, and MCP servers; approval workflows and audit built in | Still preview; walled to AWS |
+| [**Microsoft Agent 365**](https://www.microsoft.com/en-us/microsoft-agent-365) (GA) | *Syncs* agents across Bedrock, Vertex, Salesforce, and Databricks into one registry, so cross-cloud sync already ships | One-way sync, into Microsoft's control plane, on Microsoft's license |
+| [**AGNTCY Agent Directory**](https://agntcy.org) (Linux Foundation) | Open, forkable, neutral; DNS-like discovery on the shared OASF schema | Young; thinner enterprise tooling around it |
+| *Other contenders* | Salesforce Agentforce, ServiceNow, Workato, and each cloud's own list | Same pattern: capable, but walled to their own estate |
 
-**Model registries.** The oldest and most mature of the three. **MLflow** is the de-facto open standard; **Databricks Unity Catalog** extends it with access control, audit, and true model **lineage** (which data and experiments produced each version); **SageMaker**, **Vertex AI**, and **Azure ML** each bundle their own; **Hugging Face** offers a portable, content-addressed one with git-hash lineage. Rich, but built to answer questions about *models*, not about which *agents* run on them.
+**Tool (MCP) registries** — the one class with a real neutral standard already:
+
+| Registry | Pro | Con |
+|---|---|---|
+| [**Official MCP Registry**](https://registry.modelcontextprotocol.io/) (Anthropic, GitHub, Microsoft) | Vendor-neutral standard with an OpenAPI spec; run it privately to expose only vetted servers | An index and spec, not a full control plane; still in preview |
+| [**Docker MCP Catalog**](https://www.docker.com/products/mcp-catalog-and-toolkit/) | Signed and SBOM'd, so supply-chain provenance is built in | Centered on Docker's ecosystem |
+| [**Databricks MCP Services**](https://docs.databricks.com/aws/en/generative-ai/mcp/managed-mcp) | Wired into Unity Catalog governance and access control | Walled to Databricks |
+| *Other contenders* | Each cloud's own MCP list | Locked to a single provider |
+
+**Model registries** — the oldest and most mature of the three:
+
+| Registry | Pro | Con |
+|---|---|---|
+| [**MLflow**](https://mlflow.org) | The de-facto open standard; portable across stacks | Model-centric; doesn't know which agents run on a model |
+| [**Databricks Unity Catalog**](https://www.databricks.com/product/unity-catalog) | Access control, audit, and true model lineage (which data and experiments produced each version) | Walled to Databricks; still answers about models, not actors |
+| [**SageMaker**](https://aws.amazon.com/sagemaker/) · [**Vertex AI**](https://cloud.google.com/vertex-ai) · [**Azure ML**](https://azure.microsoft.com/en-us/products/machine-learning) | Production-grade, bundled with each cloud | Each walled to its own cloud |
+| [**Hugging Face**](https://huggingface.co) | Portable and content-addressed, with git-hash lineage | Public-first; model-centric |
+| *Other contenders* | Vendor MLOps suites and homegrown stores | Rich on models, blind to agents |
 
 Here's the pattern. Every class already has both a walled option and a neutral one, so the fight was never "does a registry exist." It's two gaps at once. **Across clouds**, each vendor wants its registry to be the source of truth (Agent 365 proves cross-cloud *sync* is solved; whose registry wins is not). And **across classes**, the three don't join: the model registry knows a model's lineage but not its agents; the agent registry treats the model as a string; the MCP registry knows the server but not the caller.
 
