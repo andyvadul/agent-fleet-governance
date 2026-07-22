@@ -4,6 +4,6 @@ NotebookLM video overviews are **hosted on LinkedIn/YouTube, not committed here*
 
 Two formats per Part: the **full overview** (Explainer, ~8 min — the in-Article commute companion) and a **short teaser** (bite-size — the feed scroll-stopper that drives to the Article).
 
-| Part | Title | Full overview (Explainer) | Short teaser (feed) | Local file (gitignored) |
+| Part | Title | Full overview (Explainer, ~8 min) | Short teaser (feed) | Local files (gitignored) |
 |---|---|---|---|---|
-| 2 | The Registry | https://youtu.be/jX9rhYXTJ28 (8 min) | _(add short-video link)_ | `GovernedIntelligence_Part2_TheRegistry.mp4` |
+| 2 | The Registry | https://youtu.be/jX9rhYXTJ28 | native feed upload _(add a hosted link if you also post it to YouTube)_ | Long: `GovernedIntelligence_Part2_Long_TheRegistry.mp4` · Short: `GovernedIntelligence_Part2_short_TheRegistry.mp4` |
