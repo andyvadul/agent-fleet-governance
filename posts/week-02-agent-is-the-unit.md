@@ -6,7 +6,7 @@
 
 ![Governable Intelligence — Part 2: we register an actor, not a model](assets/heroweek2-mobile.png)
 
-**We deploy actors, not models. Whoever owns the registry owns the fleet.**
+**We deploy actors, not AI models.**
 
 **Andy Vadul**
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
