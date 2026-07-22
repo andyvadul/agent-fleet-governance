@@ -1,16 +1,18 @@
-# Week 2 (ready to publish · long-form): "The unit you govern is the agent, not the model"
+# Week 2 (ready to publish · long-form): "The unit we govern is the agent, not the model"
 
-*Publish as a LinkedIn **Article** (long-form, ~1,100 words). Cover image: `assets/architecture-week02.png` (Agent Fleet layer lit · STEP 1 OF 6). A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~1,100 words). Lead image: `assets/heroweek2.png`; in-article diagram: `assets/architecture-week02.png` (the fill-in map — Part 2, Registry lit). A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 
-**You deploy actors, not models. Whoever owns the registry owns the fleet.**
+![Governable Intelligence — Part 2: we register an actor, not a model](assets/heroweek2.png)
+
+**We deploy actors, not models. Whoever owns the registry owns the fleet.**
 
 **Andy Vadul**
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 July 22, 2026
 
-Last post's claim was that cost is solved but governance isn't, because you don't operate a model, you operate an agent, and a fleet of agents is a layer of risk no cost slide accounts for. That raises a question so basic it sounds naive: what, exactly, are you governing? Get the unit wrong and every control downstream is pointed at the wrong target.
+Last post's claim was that cost is solved but governance isn't, because we don't operate a model, we operate an agent, and a fleet of agents is a layer of risk no cost slide accounts for. That raises a question so basic it sounds naive: what, exactly, are we governing? Get the unit wrong and every control downstream is pointed at the wrong target.
 
 Teams reach for the model. But the model was never the thing that acts.
 
@@ -18,7 +20,7 @@ Teams reach for the model. But the model was never the thing that acts.
 
 That one difference is the whole reason this is hard. Three things separate an agent from a model call:
 
-It **acts**, reaching into your systems of record, the EHR, the ticketing queue, the payment rail, and *doing* things. A wrong sentence is embarrassing. A wrong action is an incident.
+It **acts**, reaching into our systems of record, the EHR, the ticketing queue, the payment rail, and *doing* things. A wrong sentence is embarrassing. A wrong action is an incident.
 
 It **composes**, calling other agents (the emerging standard is agent-to-agent, A2A). Risk stops being one request and one reply; it chains across actors, each handing work to the next.
 
@@ -34,11 +36,15 @@ That single shift, from model to actor, resets what the list has to hold, becaus
 
 - **Agents** are what acts. This is the "agent registry" everyone means.
 - **Tools / MCP servers** are what an agent is allowed to reach and do.
-- **Models** register because provenance is a compliance artifact: which model, which version, distilled from which teacher, powering which agents. A model you rent (a frontier API) you register by version and use; a model you distilled yourself you register with full lineage, because you're its manufacturer.
+- **Models** register because provenance is a compliance artifact: which model, which version, distilled from which teacher, powering which agents. A model we rent (a frontier API) we register by version and use; a model we distilled ourselves we register with full lineage, because we're its manufacturer.
 
-Register all three, because an estate you can't enumerate is one you can't meter, secure, or audit. And miss any one and the record lies: an agent registry that names the agent but not the model under it can't answer the only question that matters after a model fails an eval or gets pulled: *which of my actors were running on it?*
+Register all three, because an estate we can't enumerate is one we can't meter, secure, or audit. And miss any one and the record lies: an agent registry that names the agent but not the model under it can't answer the only question that matters after a model fails an eval or gets pulled: *which of our actors were running on it?*
 
-And here's the catch that turns a simple inventory into the hard part: your actors don't live in one place. They span AWS, Azure, Google, Databricks, and the models you distilled in-house. A registry that sees only one of those governs a fraction of the fleet.
+![The governance layer for an agent fleet — Part 2 lights up the Registry over the fleet it governs: every agent, tool, and model registered and joined by lineage. The rest of the layer fills in part by part.](assets/architecture-week02.png)
+
+*One layer, revealed a piece at a time. Part 2 lights the Registry over the fleet it governs; each following part lights the next box.*
+
+And here's the catch that turns a simple inventory into the hard part: our actors don't live in one place. They span AWS, Azure, Google, Databricks, and the models we distilled in-house. A registry that sees only one of those governs a fraction of the fleet.
 
 ## The market is racing to build it, one registry at a time
 
@@ -52,19 +58,19 @@ The registry is, notably, the piece vendors *have* started shipping. But watch w
 
 Here's the pattern. Every class already has both a walled option and a neutral one, so the fight was never "does a registry exist." It's two gaps at once. **Across clouds**, each vendor wants its registry to be the source of truth (Agent 365 proves cross-cloud *sync* is solved; whose registry wins is not). And **across classes**, the three don't join: the model registry knows a model's lineage but not its agents; the agent registry treats the model as a string; the MCP registry knows the server but not the caller.
 
-A **registry for all** closes both gaps at once: one neutral record you own that spans every cloud *and* joins all three classes, this agent, running this model with its teacher-to-student lineage, reaching these tools, for a specific person. Nobody sells that join. It's what this series is going to build.
+A **registry for all** closes both gaps at once: one neutral record we own that spans every cloud *and* joins all three classes, this agent, running this model with its teacher-to-student lineage, reaching these tools, for a specific person. Nobody sells that join. It's what this series is going to build.
 
 ## One distinction worth holding onto
 
-Registering everything is not the same as showing everything. Registration is the governance baseline: you record every actor for audit and security, always. **Discoverability** is a separate, deliberately scoped decision. A broadly useful agent is surfaced for reuse; a narrow, single-team one stays registered but out of the shared catalog. Conflate the two and you either leak the whole estate or hide it from the people who'd reuse it.
+Registering everything is not the same as showing everything. Registration is the governance baseline: we record every actor for audit and security, always. **Discoverability** is a separate, deliberately scoped decision. A broadly useful agent is surfaced for reuse; a narrow, single-team one stays registered but out of the shared catalog. Conflate the two and we either leak the whole estate or hide it from the people who'd reuse it.
 
 ## The takeaway
 
-You don't register a model. You register an actor: the agent, the models it runs on, the tools it can reach, all joined by lineage. And a fleet is only governable when that record spans every cloud *and answers to no single vendor.*
+We don't register a model. We register an actor: the agent, the models it runs on, the tools it can reach, all joined by lineage. And a fleet is only governable when that record spans every cloud *and answers to no single vendor.*
 
 Next week: why routing a task to a cheaper model *inside* one of those actors isn't a cost decision at all. It's a safety decision.
 
-Quick gut check for anyone running agents today: if you had to produce one list of every agent in your org, its tools, its models, who it acts as, what system would you pull it from? Reply with the platform, or **"none yet."** I'm betting "none yet" wins.
+Quick gut check for anyone running agents today: if we had to produce one list of every agent in our org, its tools, its models, who it acts as, what system would we pull it from? Reply with the platform, or **"none yet."** I'm betting "none yet" wins.
 
 Follow along for the build. #GovernableIntelligence
 
@@ -72,6 +78,6 @@ Follow along for the build. #GovernableIntelligence
 
 ## Hook (feed teaser, links to the article; first 3 lines land before the "…see more" fold)
 
-You don't deploy a model, you deploy an actor: an agent wired to your tools, your data, and the authority to act.
+We don't deploy a model, we deploy an actor: an agent wired to our tools, our data, and the authority to act.
 So the first thing a fleet needs isn't a model catalog, it's a registry of actors: every agent, the tools it can touch, the models it runs on.
-Every cloud is racing to be the one registry that owns your fleet. A neutral one *you* own is still open ground. 👇 (full piece linked below)
+Every cloud is racing to be the one registry that owns our fleet. A neutral one *we* own is still open ground. 👇 (full piece linked below)

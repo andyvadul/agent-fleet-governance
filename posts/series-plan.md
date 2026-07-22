@@ -10,7 +10,31 @@
 
 ## The visual mechanic — a map that fills in
 
-Every concept week reuses the master architecture diagram, but only that week's layer is in full color; the rest is dimmed to ~20%. Readers watch the governance map assemble week by week. Week 7 is the full-color reveal. Weeks 8–12 annotate the lit layers with code. One design system, twelve consistent-but-distinct visuals. A fixed stepper caption ("STEP n OF 6") runs top-right so the series reads as a designed sequence.
+One master architecture diagram, revealed one piece at a time. Two layers: a **governance layer** (Registry · Gateway · Runtime Eval · Observability · Costing & Policies) and the **resource layer** it governs (Agents — drawn as a card-deck to read as a *fleet* — MCP Servers, Models/LLMs). Each **Part** lights up one box and fills in its detail; boxes not yet lit sit greyed as dashed placeholders tagged with the Part they activate in, so every frame doubles as the plan. Parts 8–12 add code-module links under the already-lit boxes; Part 7 is the full reveal. A stepper caption **"PART n OF 12"** runs top-right — deliberately *Part*, not *Week*, so a slipped part never desyncs the labels from the calendar. One design system, twelve consistent-but-distinct frames.
+
+**Assets (current authority):** `heroweek2.*` (text hero) and `architecture-week02.*` (the Part 2 frame) hold the new columnar + card-deck design. They **supersede** the old horizontal `architecture.svg` / `mkstep.js` dim-mask pipeline for the concept frames — that pipeline is not yet re-cut to this design.
+
+## Diagram fill-in schedule (the Part sequence)
+
+Authoritative order each box lights up and later gets code detail. A governance box and a resource column are paired per Part.
+
+| Part | Lights up (concept) | Adds code detail (build) |
+|---|---|---|
+| 2 | Registry + Agents | — |
+| 3 | Gateway + MCP Servers | — |
+| 4 | Models / LLMs (agent→model lane) | — |
+| 5 | Runtime Eval | — |
+| 6 | Observability | — |
+| 7 | **Costing & Policies** *(new box)* + full reveal | — |
+| 8 | — | Registry + Agents |
+| 9 | — | Gateway + MCP Servers |
+| 10 | — | Models / LLMs + Costing & Policies |
+| 11 | — | Runtime Eval + Observability |
+| 12 | — | Recap — all pieces, with links back to each area |
+
+**New since the original plan:** a fifth governance box, **Costing & Policies** (metering · cost · policy), lit in Part 7; its build detail folds into Part 10 (model metering / cost attribution).
+
+> ⚠ **Open — resolve before drafting Parts 3–6.** This component-based Part order (register → gateway → models → eval → observability → costing) diverges from the concept-post topics in the sections below: Part 3 is drafted as *"routing is a safety decision"* (models / AI-LLM, not Gateway/MCP), and Part 6 as *"run where the data lives"* (identity, not Observability). Decide whether to **re-topic the posts** to follow this component order, or **keep the post topics** and re-map which box each Part lights. Until then, the schedule table above is authoritative for the **visuals**, and the per-Part `Visual:` lines in the sections below (still worded "STEP n OF 6") are superseded.
 
 ---
 

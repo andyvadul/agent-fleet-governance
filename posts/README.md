@@ -1,13 +1,13 @@
 # Open Ground — the series
 
-A 12-week build-in-public run: the argument that governing a fleet of agents is the unsolved problem (weeks 1–7), then building a pluggable governance layer for it, one component a week (weeks 8–12).
+A 12-part build-in-public run, one part published per week: the argument that governing a fleet of agents is the unsolved problem (Parts 1–7), then building a pluggable governance layer for it, one component per part (Parts 8–12).
 
 **Thesis:** Cheap intelligence is nearly solved. Governable intelligence is still open ground.
 **Tag:** #GovernableIntelligence · **Plan:** [series-plan.md](series-plan.md) · **Source essay:** [source-article.md](source-article.md)
 
 ## Index & status
 
-| Wk | Post | Idea | Visual | Status |
+| Part | Post | Idea | Visual | Status |
 |----|------|------|--------|--------|
 | 1 | [Manifesto](week-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](week-02-agent-is-the-unit.md) | Register actors, not models | `architecture-week02.png` | drafted |
@@ -22,10 +22,11 @@ A 12-week build-in-public run: the argument that governing a fleet of agents is 
 
 `assets/` holds the finished images plus their editable sources:
 
-- `hero.svg` / `hero.png` — Week 1 hero (1200×627, LinkedIn ratio).
-- `architecture.svg` / `architecture.png` — the master map (full color, Week 7).
-- `architecture-week02.png`, `architecture-week03.png` — lit-layer variants.
-- `render/` — the scripts that render SVG→PNG (`render.js`) and generate a lit-layer variant (`mkstep.js`), so every diagram is reproducible. Run with Node + `sharp`.
+- `hero.svg` / `hero.png` — Part 1 hero (1200×627, LinkedIn ratio).
+- `heroweek2.svg` / `heroweek2.png` — Part 2 text hero (1200×627): "We register an actor, not a model."
+- `architecture-week02.svg` / `.png` — the **Part 2 frame** of the fill-in map: columnar governance layer (Registry lit; Gateway / Runtime Eval / Observability / Costing & Policies greyed) over a resource layer (Agents as a card-deck fleet, MCP Servers, Models/LLMs). **Current authority for the new design.**
+- `architecture.svg` / `architecture.png` + `architecture-week03.png` — the older horizontal master map and its lit-layer variant (pre-redesign; not yet re-cut to the columnar design — see [`series-plan.md`](series-plan.md)).
+- `render/` — SVG→PNG scripts. `render.js` renders the heroes/master; `mkstep.js` is the old dim-mask lit-layer generator (predates the columnar redesign). Node + `sharp`.
 
 ## Posting checklist (per week)
 

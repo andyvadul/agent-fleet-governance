@@ -1,5 +1,8 @@
 # Dependencies
 node_modules/
+# render tooling is installed on demand (`npm i sharp`), not vendored
+posts/assets/package.json
+posts/assets/package-lock.json
 .venv/
 venv/
 __pycache__/

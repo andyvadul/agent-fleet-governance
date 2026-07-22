@@ -35,7 +35,7 @@ Building in the open, one component a week. See **[ROADMAP.md](ROADMAP.md)** for
 ## Author
 
 **Andy Vadul** — Principal Enterprise Architect, Applied AI & Agentic Architecture.
-Series tag: **#GovernableAgents**
+Series tag: **#GovernableIntelligence**
 
 ## License
 

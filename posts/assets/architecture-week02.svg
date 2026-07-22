@@ -1,0 +1,124 @@
+<svg width="1500" height="1080" viewBox="0 0 1500 1080" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/><stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="regGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="12" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <marker id="ahC" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="1080" fill="url(#bg2)"/>
+
+  <!-- title -->
+  <text x="50" y="56" fill="#F4F7FB" font-size="33" font-weight="800" letter-spacing="-0.4">The governance layer for an agent fleet</text>
+  <text x="50" y="90" fill="#93A1B5" font-size="17.5">We register every actor, tool, and model, then govern them from one layer. We light up that layer one piece at a time.</text>
+  <text x="1456" y="52" text-anchor="end" fill="#FBBF24" font-size="16" font-weight="700" letter-spacing="0.5">PART 2 OF 12 &#183; THE REGISTRY</text>
+
+  <!-- ===== GOVERNANCE LAYER ===== -->
+  <rect x="44" y="126" width="1412" height="258" rx="18" fill="#38BDF8" fill-opacity="0.06" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="60" y="111" width="250" height="30" rx="15" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.2"/>
+  <text x="78" y="131" fill="#38BDF8" font-size="15" font-weight="800" letter-spacing="1.5">GOVERNANCE LAYER</text>
+
+  <!-- Registry (LIT) -->
+  <ellipse cx="240" cy="262" rx="215" ry="150" fill="url(#regGlow)"/>
+  <rect x="64" y="162" width="352" height="200" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="2.2"/>
+  <text x="88" y="200" fill="#F4F7FB" font-size="20" font-weight="700">Registry</text>
+  <text x="392" y="188" text-anchor="end" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="1">&#9679; PART 2</text>
+  <text x="88" y="223" fill="#38BDF8" font-size="12.5" font-weight="600">agents &#183; tools &#183; models, joined by lineage</text>
+  <g fill="#9FB0C4" font-size="12.5">
+    <text x="88" y="255">&#183; Every agent, tool &amp; model registered</text>
+    <text x="88" y="281">&#183; Teacher &#8594; student lineage &amp; provenance</text>
+    <text x="88" y="307">&#183; Identity &amp; standing authority</text>
+    <text x="88" y="333">&#183; Which model version runs in which agent</text>
+  </g>
+
+  <!-- Gateway / Eval / Observability / Costing (greyed placeholders, light up later) -->
+  <g opacity="0.5">
+    <rect x="432" y="162" width="239" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="551" y="260" text-anchor="middle" fill="#5C7091" font-size="18" font-weight="700">Gateway</text>
+    <text x="551" y="286" text-anchor="middle" fill="#47566B" font-size="11.5">three lanes &#183; identity</text>
+    <text x="551" y="322" text-anchor="middle" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 3</text>
+
+    <rect x="687" y="162" width="239" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="806" y="260" text-anchor="middle" fill="#5C7091" font-size="18" font-weight="700">Runtime Eval</text>
+    <text x="806" y="286" text-anchor="middle" fill="#47566B" font-size="11.5">confidence &#183; escalation</text>
+    <text x="806" y="322" text-anchor="middle" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 5</text>
+
+    <rect x="942" y="162" width="239" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="1061" y="260" text-anchor="middle" fill="#5C7091" font-size="18" font-weight="700">Observability</text>
+    <text x="1061" y="286" text-anchor="middle" fill="#47566B" font-size="11.5">off-path detection</text>
+    <text x="1061" y="322" text-anchor="middle" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 6</text>
+
+    <rect x="1197" y="162" width="239" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="1316" y="260" text-anchor="middle" fill="#5C7091" font-size="16.5" font-weight="700">Costing &amp; Policies</text>
+    <text x="1316" y="286" text-anchor="middle" fill="#47566B" font-size="11.5">metering &#183; cost &#183; policy</text>
+    <text x="1316" y="322" text-anchor="middle" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 7</text>
+  </g>
+
+  <!-- registry registers the three columns -->
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6" marker-end="url(#ahC)">
+    <path d="M228 364 C 228 420, 266 410, 266 452"/>
+    <path d="M256 364 C 300 420, 750 400, 750 452"/>
+    <path d="M272 364 C 340 415, 1234 400, 1234 452"/>
+  </g>
+  <rect x="462" y="390" width="292" height="21" rx="6" fill="#0A1120"/>
+  <text x="470" y="405" fill="#38BDF8" font-size="11.5" font-weight="700" letter-spacing="0.5">registers every actor, tool &amp; model &#8595;</text>
+
+  <!-- ===== RESOURCE LAYER: three columns ===== -->
+  <!-- column headers -->
+  <text x="48" y="476" fill="#FBBF24" font-size="14" font-weight="800" letter-spacing="1">AGENTS <tspan fill="#5C7091" font-weight="600">&#183; a fleet of actors we deploy</tspan></text>
+  <rect x="360" y="459" width="128" height="24" rx="12" fill="#0A1120" stroke="#FBBF24" stroke-opacity="0.5"/>
+  <text x="424" y="476" text-anchor="middle" fill="#FBBF24" font-size="11.5" font-weight="700">12 REGISTERED</text>
+  <text x="532" y="476" fill="#5C7091" fill-opacity="0.7" font-size="14" font-weight="800" letter-spacing="1">MCP SERVERS <tspan font-weight="600">&#183; what they reach</tspan></text>
+  <text x="1016" y="476" fill="#5C7091" fill-opacity="0.7" font-size="14" font-weight="800" letter-spacing="1">MODELS / LLMs <tspan font-weight="600">&#183; what powers them</tspan></text>
+
+  <!-- COLUMN 1: agent fleet as a card-deck (LIT) -->
+  <!-- peek cards behind -->
+  <rect x="72" y="508" width="388" height="346" rx="14" fill="#101B2E" stroke="#FBBF24" stroke-opacity="0.22" stroke-width="1.4"/>
+  <rect x="58" y="526" width="416" height="346" rx="14" fill="#121E32" stroke="#FBBF24" stroke-opacity="0.35" stroke-width="1.4"/>
+  <!-- front card -->
+  <g filter="url(#sh)">
+    <rect x="44" y="544" width="444" height="310" rx="14" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="1.8"/>
+  </g>
+  <text x="68" y="596" fill="#F4F7FB" font-size="20" font-weight="700">Clinical agent</text>
+  <circle cx="446" cy="588" r="4" fill="#FBBF24"/><circle cx="462" cy="588" r="4" fill="#FBBF24"/><circle cx="478" cy="588" r="4" fill="#FBBF24" fill-opacity="0.5"/>
+  <text x="68" y="626" fill="#9FB0C4" font-size="13">goal &#183; tools &#183; memory &#183; autonomy to act</text>
+  <text x="68" y="660" fill="#FBBF24" fill-opacity="0.9" font-size="11" font-weight="700" letter-spacing="0.5">ACTOR &#183; STANDING AUTHORITY</text>
+  <line x1="68" y1="686" x2="464" y2="686" stroke="#5C7091" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="68" y="710" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">WHAT THE REGISTRY HOLDS PER AGENT</text>
+  <g fill="#9FB0C4" font-size="12.5">
+    <text x="68" y="738">&#183; identity &amp; standing authority</text>
+    <text x="68" y="763">&#183; the tools it may reach (MCP)</text>
+    <text x="68" y="788">&#183; the model(s) it runs on + lineage</text>
+    <text x="68" y="813">&#183; which version is live in production</text>
+  </g>
+  <text x="266" y="892" text-anchor="middle" fill="#7C8AA0" font-size="12.5" font-style="italic">Operations &#183; Knowledge &#183; +9 more &#8212; each its own actor</text>
+
+  <!-- COLUMN 2: MCP servers (greyed placeholder, lights up wk 6) -->
+  <g opacity="0.5">
+    <rect x="528" y="508" width="444" height="376" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="750" y="686" text-anchor="middle" fill="#5C7091" font-size="21" font-weight="700">MCP Servers</text>
+    <text x="750" y="716" text-anchor="middle" fill="#47566B" font-size="13">internal &#183; vendor</text>
+    <text x="750" y="756" text-anchor="middle" fill="#5C7091" font-size="11.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 3</text>
+  </g>
+
+  <!-- COLUMN 3: models / LLMs (greyed placeholder, lights up wk 3) -->
+  <g opacity="0.5">
+    <rect x="1012" y="508" width="444" height="376" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="1234" y="686" text-anchor="middle" fill="#5C7091" font-size="21" font-weight="700">Models / LLMs</text>
+    <text x="1234" y="716" text-anchor="middle" fill="#47566B" font-size="13">internal &#183; vendor</text>
+    <text x="1234" y="756" text-anchor="middle" fill="#5C7091" font-size="11.5" font-weight="800" letter-spacing="1">LIGHTS UP &#183; PART 4</text>
+  </g>
+
+  <!-- byline -->
+  <text x="50" y="1030" fill="#5C7091" font-size="13.5" font-weight="600">Andy Vadul  &#183;  Principal Enterprise Architect &#8212; Applied AI &amp; Agentic Architecture</text>
+  <text x="1456" y="1030" text-anchor="end" fill="#5C7091" font-size="12.5">Register everything &#183; govern from one layer &#183; light it up one piece at a time</text>
+</svg>
