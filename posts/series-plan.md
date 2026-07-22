@@ -12,7 +12,7 @@
 
 One master architecture diagram, revealed one piece at a time. Two layers: a **governance layer** (Registry · Gateway · Runtime Eval · Observability · Costing & Policies) and the **resource layer** it governs (Agents — drawn as a card-deck to read as a *fleet* — MCP Servers, Models/LLMs). Each **Part** lights up one box and fills in its detail; boxes not yet lit sit greyed as **silent** dashed placeholders — their names show, but not when they activate, so each reveal stays a surprise (the fill-in order is the payoff, never pre-announced on the image). Parts 8–12 add code-module links under the already-lit boxes; Part 7 is the full reveal. A stepper caption **"PART n OF 12"** runs top-right — deliberately *Part*, not *Week*, so a slipped part never desyncs the labels from the calendar. One design system, twelve consistent-but-distinct frames.
 
-**Assets (current authority):** `heroweek2.*` (text hero) and `architecture-week02.*` (the Part 2 frame) hold the new columnar + card-deck design. They **supersede** the old horizontal `architecture.svg` / `mkstep.js` dim-mask pipeline for the concept frames — that pipeline is not yet re-cut to this design.
+**Assets (current authority):** `architecture.svg`/`.png` is now the columnar **full-reveal master** (all boxes lit — the Part 7 state); `architecture-week02.*` is the Part 2 frame; `heroweek2*.*` are the hero + mobile portrait. The old horizontal master and the `mkstep.js` dim-mask pipeline are retired for the concept frames.
 
 ## Diagram fill-in schedule (the Part sequence)
 
@@ -36,7 +36,16 @@ Authoritative order each box lights up and later gets code detail. A governance 
 
 **Per-part image format (LinkedIn serves one image, scaled to every device — no mobile/desktop switch).** Each Part ships a single **portrait 4:5** image as the one uploaded/feed image: big headline + a simplified, legible version of that Part's fill-in state (see `heroweek2-mobile.*` for Part 2). It reads on a phone *and* displays fine on desktop. The dense landscape map (`architecture-week02.*`, etc.) is **not** the feed image — it's a secondary in-Article figure (readers tap to zoom). **Part 12 is a PDF / document carousel:** swipe through the whole map one Part at a time, with links back to each area — the recap finale, and the one format where the detailed map lands legibly on mobile.
 
-> ⚠ **Open — resolve before drafting Parts 3–6.** This component-based Part order (register → gateway → models → eval → observability → costing) diverges from the concept-post topics in the sections below: Part 3 is drafted as *"routing is a safety decision"* (models / AI-LLM, not Gateway/MCP), and Part 6 as *"run where the data lives"* (identity, not Observability). Decide whether to **re-topic the posts** to follow this component order, or **keep the post topics** and re-map which box each Part lights. Until then, the schedule table above is authoritative for the **visuals**, and the per-Part `Visual:` lines in the sections below (still worded "STEP n OF 6") are superseded.
+**Resolved — the component/box order is authoritative, and the concept posts are re-topiced to follow the box that lights up** (essay and reveal always tell the same story). Post subjects:
+
+- **Part 2** — the unit is the agent; register every actor, tool & model *(drafted)*
+- **Part 3** — how agents reach tools & each other: the gateway (MCP/A2A lanes, policy, credentials, **identity carried end-to-end**)
+- **Part 4** — routing a cheaper model inside an agent is a **safety decision** (+ provenance/lineage)
+- **Part 5** — confidence / out-of-distribution → escalate to the teacher
+- **Part 6** — agents **leave the path** you drew: off-path detection
+- **Part 7** — cost, metering & policy; the whole map assembled (full reveal)
+
+Relocations from the original arc: the drafted **Part 3 ("routing is a safety decision") moves to Part 4**; the old **Part 4 distillation/lineage** folds into Part 4 (models + provenance); the old **Part 6 identity/data** folds into **Part 3** (the gateway carries the person); the old **Part 5 "leave the path"** becomes Part 6. The per-Part `Visual:` lines in the sections below (worded "STEP n OF 6") are superseded by the schedule above.
 
 ---
 

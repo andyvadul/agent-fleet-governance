@@ -26,7 +26,8 @@ A 12-part build-in-public run, one part published per week: the argument that go
 - `heroweek2-mobile.svg` / `heroweek2-mobile.png` — **Part 2 feed image: portrait 4:5 (1080×1350), mobile-first.** The single image to upload (LinkedIn scales one image to all devices; this stays legible on a phone).
 - `heroweek2.svg` / `heroweek2.png` — Part 2 landscape hero (1200×627): "We register an actor, not a model." Use as the Article cover / link-preview card.
 - `architecture-week02.svg` / `.png` — the **Part 2 frame** of the fill-in map: columnar governance layer (Registry lit; Gateway / Runtime Eval / Observability / Costing & Policies greyed) over a resource layer (Agents as a card-deck fleet, MCP Servers, Models/LLMs). **Current authority for the new design.**
-- `architecture.svg` / `architecture.png` + `architecture-week03.png` — the older horizontal master map and its lit-layer variant (pre-redesign; not yet re-cut to the columnar design — see [`series-plan.md`](series-plan.md)).
+- `architecture.svg` / `architecture.png` — the columnar **full-reveal master** (all five governance boxes + all three resource columns lit; the Part 7 state). Rebuilt to match the Part 2 design.
+- `architecture-week03.png` — legacy lit-layer variant from the old horizontal map (superseded; safe to remove once Part 3 is re-cut).
 - `render/` — SVG→PNG scripts. `render.js` renders the heroes/master; `mkstep.js` is the old dim-mask lit-layer generator (predates the columnar redesign). Node + `sharp`.
 
 ## Posting checklist (per part)
