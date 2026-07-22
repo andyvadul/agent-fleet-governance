@@ -4,4 +4,4 @@ NotebookLM video overviews are **hosted on LinkedIn/YouTube, not committed here*
 
 | Part | Title | Hosted link | Local file (gitignored) |
 |---|---|---|---|
-| 2 | The Registry | _(add after upload)_ | `GovernedIntelligence_Part2_TheRegistry.mp4` |
+| 2 | The Registry | https://youtu.be/jX9rhYXTJ28 (8 min) | `GovernedIntelligence_Part2_TheRegistry.mp4` |
