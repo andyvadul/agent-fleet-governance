@@ -34,6 +34,8 @@ Authoritative order each box lights up and later gets code detail. A governance 
 
 **New since the original plan:** a fifth governance box, **Costing & Policies** (metering · cost · policy), lit in Part 7; its build detail folds into Part 10 (model metering / cost attribution).
 
+**Per-part image format (LinkedIn serves one image, scaled to every device — no mobile/desktop switch).** Each Part ships a single **portrait 4:5** image as the one uploaded/feed image: big headline + a simplified, legible version of that Part's fill-in state (see `heroweek2-mobile.*` for Part 2). It reads on a phone *and* displays fine on desktop. The dense landscape map (`architecture-week02.*`, etc.) is **not** the feed image — it's a secondary in-Article figure (readers tap to zoom). **Part 12 is a PDF / document carousel:** swipe through the whole map one Part at a time, with links back to each area — the recap finale, and the one format where the detailed map lands legibly on mobile.
+
 > ⚠ **Open — resolve before drafting Parts 3–6.** This component-based Part order (register → gateway → models → eval → observability → costing) diverges from the concept-post topics in the sections below: Part 3 is drafted as *"routing is a safety decision"* (models / AI-LLM, not Gateway/MCP), and Part 6 as *"run where the data lives"* (identity, not Observability). Decide whether to **re-topic the posts** to follow this component order, or **keep the post topics** and re-map which box each Part lights. Until then, the schedule table above is authoritative for the **visuals**, and the per-Part `Visual:` lines in the sections below (still worded "STEP n OF 6") are superseded.
 
 ---
