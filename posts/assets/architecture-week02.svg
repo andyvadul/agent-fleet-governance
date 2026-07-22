@@ -80,7 +80,7 @@
   <g filter="url(#sh)">
     <rect x="44" y="544" width="444" height="310" rx="14" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="1.8"/>
   </g>
-  <text x="68" y="596" fill="#F4F7FB" font-size="20" font-weight="700">Clinical agent</text>
+  <text x="68" y="596" fill="#F4F7FB" font-size="20" font-weight="700">Support agent</text>
   <circle cx="446" cy="588" r="4" fill="#FBBF24"/><circle cx="462" cy="588" r="4" fill="#FBBF24"/><circle cx="478" cy="588" r="4" fill="#FBBF24" fill-opacity="0.5"/>
   <text x="68" y="626" fill="#9FB0C4" font-size="13">goal &#183; tools &#183; memory &#183; autonomy to act</text>
   <text x="68" y="660" fill="#FBBF24" fill-opacity="0.9" font-size="11" font-weight="700" letter-spacing="0.5">ACTOR &#183; STANDING AUTHORITY</text>
@@ -92,7 +92,7 @@
     <text x="68" y="788">&#183; the model(s) it runs on + lineage</text>
     <text x="68" y="813">&#183; which version is live in production</text>
   </g>
-  <text x="266" y="892" text-anchor="middle" fill="#7C8AA0" font-size="12.5" font-style="italic">Operations &#183; Knowledge &#183; +9 more &#8212; each its own actor</text>
+  <text x="266" y="892" text-anchor="middle" fill="#7C8AA0" font-size="12.5" font-style="italic">Sales &#183; Procurement &#183; +9 more &#8212; each its own actor</text>
 
   <!-- COLUMN 2: MCP servers (greyed placeholder, lights up wk 6) -->
   <g opacity="0.5">
