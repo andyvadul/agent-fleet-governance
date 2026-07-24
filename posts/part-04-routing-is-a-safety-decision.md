@@ -26,7 +26,7 @@ Most organizations have built the routing. Almost none have built the escalation
 
 Model routing and agent behavior are the same governance event.
 
-Next part: distillation doesn't just make you a model maker. It makes you the manufacturer of an actor, and that changes what you owe an auditor.
+Next part: the cheap student model is fine until it reaches the edge of its competence. How do you catch that in production, and hand back to the teacher before it acts?
 
 #GovernableIntelligence
 
