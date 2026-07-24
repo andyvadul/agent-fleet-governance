@@ -4,7 +4,7 @@ Guidance for AI agents (e.g. Claude Code) working in this repo. Claude Code load
 
 ## What this is
 
-`agent-fleet-governance` — an open-source **pluggable governance layer for a fleet of AI agents** (`src/`) plus the 12-week "Open Ground" essay series that argues for it (`posts/`). Author: Andy Vadul.
+`agent-fleet-governance` — an open-source **pluggable governance layer for a fleet of AI agents** (`src/`) plus the 12-part "Open Ground" essay series that argues for it (`posts/`). Author: Andy Vadul.
 
 Thesis: cheap models solved cost; you deploy *agents* (model + tools + memory + autonomy), and governing a fleet of them is the open problem — registry, identity, lineage, routing-as-safety, runtime monitoring.
 
@@ -12,8 +12,8 @@ Thesis: cheap models solved cost; you deploy *agents* (model + tools + memory + 
 
 **Read [`HANDOFF.md`](HANDOFF.md) for current state and the next concrete actions.** Then, as needed:
 - `posts/series-plan.md` — source of truth for the series
-- `posts/source-article.md` — the full argument (weeks 4–7 posts derive from its sections)
-- `ROADMAP.md` — 12-week tracker + open decisions
+- `posts/source-article.md` — the full argument (Parts 4–7 posts derive from its sections)
+- `ROADMAP.md` — 12-part tracker + open decisions
 - `src/README.md` — architecture + design principles
 
 ## Repo map
@@ -21,22 +21,22 @@ Thesis: cheap models solved cost; you deploy *agents* (model + tools + memory + 
 ```
 posts/        the series — one folder of posts + assets (render scripts, diagrams)
 src/          the governance layer — module stubs, each with a README
-  registry/   agents, tools, models + lineage            (Week 8)
-  gateway/    three lanes: mcp/ a2a/ ai-llm/ + identity   (Weeks 9–10)
-  eval/       OOD/confidence + escalation-to-teacher       (Week 11)
-  observability/  action audit + off-path detection        (Week 11)
+  registry/   agents, tools, models + lineage            (Part 8)
+  gateway/    three lanes: mcp/ a2a/ ai-llm/ + identity   (Parts 9–10)
+  eval/       OOD/confidence + escalation-to-teacher       (Part 11)
+  observability/  action audit + off-path detection        (Part 11)
 ```
 
 ## Conventions
 
-**Posts:** one idea each, ~500–700 words; hook in the first 3 lines; plain-language lead with MCP/A2A/three-lane as support; a single quotable takeaway; CTA to next week; `#GovernableIntelligence`. Match the tone of weeks 1–3 (rigorous, honest, no hype). Own the idea — reference others tangentially, never by name.
+**Posts:** one idea each, ~500–700 words; hook in the first 3 lines; plain-language lead with MCP/A2A/three-lane as support; a single quotable takeaway; CTA to next part; `#GovernableIntelligence`. Match the tone of Parts 1–3 (rigorous, honest, no hype). Own the idea — reference others tangentially, never by name.
 
 **Code:** pluggable sidecar (the agent doesn't change); open standards (MCP, A2A); provider-agnostic; gateway off the hot path; reference-quality over production-complete. Follow each module's README as its spec.
 
-**Diagrams:** `node posts/assets/render/mkstep.js` (needs `sharp`). Edit `holes` in a week's `make(...)` call to retune what lights up (1500×1080 canvas).
+**Diagrams:** `node posts/assets/render/mkstep.js` (needs `sharp`). Edit `holes` in a part's `make(...)` call to retune what lights up (1500×1080 canvas).
 
 ## Hard constraints
 
 - **Do not implement `src/` until the stack (Python vs TypeScript) is chosen** — see the open decision in `ROADMAP.md`. Recommendation: Python.
-- **Do not push or change remotes** without the author's say-so. The repo is private until the Week 7 reveal.
+- **Do not push or change remotes** without the author's say-so. The repo is private until the Part 7 reveal.
 - Keep `posts/README.md` and `ROADMAP.md` status columns in sync when a post/module changes state.

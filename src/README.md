@@ -2,7 +2,7 @@
 
 A pluggable layer that sits **between agents and what they consume** — without changing the agent. Built on open standards (MCP, A2A) so it's framework- and provider-agnostic, and deployed as a sidecar/proxy the agent routes through.
 
-> **Stack is not yet chosen** (Python vs TypeScript — see [ROADMAP](../ROADMAP.md)). These folders define the module boundaries and contracts; language-specific scaffolding lands before Week 7.
+> **Stack is not yet chosen** (Python vs TypeScript — see [ROADMAP](../ROADMAP.md)). These folders define the module boundaries and contracts; language-specific scaffolding lands before Part 7.
 
 ## The unit of governance is the agent
 
@@ -12,12 +12,12 @@ An agent = a model + tools + memory + autonomy to act. It *acts* (touches system
 
 | Module | Governs | Ships |
 |--------|---------|-------|
-| [`registry/`](registry/) | What exists — agents, tools, models — and their lineage & authority | Week 8 |
-| [`gateway/mcp/`](gateway/mcp/) | `agent → tool` — policy, credential injection, audit | Week 9 |
-| [`gateway/a2a/`](gateway/a2a/) | `agent → agent` — discovery, authorization | Week 9 |
-| [`gateway/ai-llm/`](gateway/ai-llm/) | `agent → model` — routing, failover, token metering + cost | Week 10 |
-| [`eval/`](eval/) | Confidence/OOD checks, escalation-to-teacher, in-production evaluation | Week 11 |
-| [`observability/`](observability/) | Runtime action audit + off-path behavior detection | Week 11 |
+| [`registry/`](registry/) | What exists — agents, tools, models — and their lineage & authority | Part 8 |
+| [`gateway/mcp/`](gateway/mcp/) | `agent → tool` — policy, credential injection, audit | Part 9 |
+| [`gateway/a2a/`](gateway/a2a/) | `agent → agent` — discovery, authorization | Part 9 |
+| [`gateway/ai-llm/`](gateway/ai-llm/) | `agent → model` — routing, failover, token metering + cost | Part 10 |
+| [`eval/`](eval/) | Confidence/OOD checks, escalation-to-teacher, in-production evaluation | Part 11 |
+| [`observability/`](observability/) | Runtime action audit + off-path behavior detection | Part 11 |
 
 ## Cross-cutting
 

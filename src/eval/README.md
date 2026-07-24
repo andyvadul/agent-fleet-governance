@@ -1,6 +1,6 @@
 # eval/ — runtime evaluation & escalation
 
-*Ships: Week 11*
+*Ships: Part 11*
 
 The governance you can't buy: decide, in real time, whether the model an agent is about to use is competent for *this* input — and escalate when it isn't.
 

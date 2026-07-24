@@ -1,6 +1,6 @@
 # registry/ — the estate you can see
 
-*Ships: Week 8*
+*Ships: Part 8*
 
 You can't govern what you can't see, and you can't prove what you didn't record. The registry is the source of truth for everything in the fleet.
 

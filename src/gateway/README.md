@@ -2,9 +2,9 @@
 
 An agent consumes three things, so the gateway has three lanes — each mediating a different target, each with its own policy and telemetry:
 
-- [`mcp/`](mcp/) — **`agent → tool`**: policy, credential injection, audit. *(Week 9)*
-- [`a2a/`](a2a/) — **`agent → agent`**: discovery, authorization. *(Week 9)*
-- [`ai-llm/`](ai-llm/) — **`agent → model`**: routing, failover, token metering + cost attribution. *(Week 10)*
+- [`mcp/`](mcp/) — **`agent → tool`**: policy, credential injection, audit. *(Part 9)*
+- [`a2a/`](a2a/) — **`agent → agent`**: discovery, authorization. *(Part 9)*
+- [`ai-llm/`](ai-llm/) — **`agent → model`**: routing, failover, token metering + cost attribution. *(Part 10)*
 
 ## Identity, end-to-end
 

@@ -8,7 +8,7 @@ Kimi K3 and its successors turned cheap intelligence into a commodity. But in pr
 
 ## What's here
 
-- **[`posts/`](posts/)** — *Open Ground*, a 12-week build-in-public series: the argument (weeks 1–7), then the build (weeks 8–12). Start with the [series index](posts/README.md).
+- **[`posts/`](posts/)** — *Open Ground*, a 12-part build-in-public series: the argument (Parts 1–7), then the build (Parts 8–12). Start with the [series index](posts/README.md).
 - **[`src/`](src/)** — the governance layer itself: a registry, a three-lane gateway (agent→tool, agent→agent, agent→model), runtime evaluation, and observability. Framework- and provider-agnostic; it sits *between* agents and what they consume, without changing the agent.
 
 ## The architecture
@@ -30,7 +30,7 @@ Open standards (MCP, A2A), provider-agnostic, sidecar deploy, reference-quality 
 
 Building in the open, one component a week. See **[ROADMAP.md](ROADMAP.md)** for the week-by-week build and the [series index](posts/README.md) for the writing.
 
-**Implementation stack (Python vs TypeScript): to be decided before Week 7.** The module layout in [`src/`](src/) is language-agnostic until then.
+**Implementation stack (Python vs TypeScript): to be decided before Part 7.** The module layout in [`src/`](src/) is language-agnostic until then.
 
 ## Author
 

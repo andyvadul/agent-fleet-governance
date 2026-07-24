@@ -1,6 +1,6 @@
-# Week 1 Manifesto (ready to publish · long-form)
+# Part 1 Manifesto (ready to publish · long-form)
 
-*Publish as a LinkedIn **Article** (long-form, ~1,000 words). Cover image: `assets/hero.png` (Week 1 shows the hero only; the architecture map is *teased* here and starts assembling Week 2, revealing in full at Week 7 — don't show the map yet). A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~1,000 words). Cover image: `assets/hero.png` (Part 1 shows the hero only; the architecture map is *teased* here and starts assembling Part 2, revealing in full at Part 7 — don't show the map yet). A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 
@@ -46,7 +46,7 @@ That layer is starting to exist in pieces, behind walls. Databricks just announc
 
 Over the next twelve weeks I'm going to map that ground, one layer a week, and then build it in the open: a working, pluggable reference for an agent-fleet governance layer we can clip onto our own stack. The cost slide asks where the token bill is going. Here's the question for whoever owns the risk: when every workflow becomes an agent drawing on a shifting portfolio of models, who governs the agents, and can prove, to an auditor, what they did, on whose behalf, and with which model?
 
-Next week: why the agent, not the model alone, is the unit you actually have to govern.
+Next part: why the agent, not the model alone, is the unit you actually have to govern.
 
 Quick gut check for anyone running agents in production: are you betting on one vendor's walled garden, or stitching governance across clouds yourself? Reply **"walled"** or **"stitching"** and one line on why. I'll answer every one, and it shapes what I build first.
 

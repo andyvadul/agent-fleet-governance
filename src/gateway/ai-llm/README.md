@@ -1,6 +1,6 @@
 # gateway/ai-llm/ — agent → model lane
 
-*Ships: Week 10*
+*Ships: Part 10*
 
 Mediates an agent calling a **model**. This is where the model portfolio meets governance: which agent used which model, how much, on whose behalf.
 

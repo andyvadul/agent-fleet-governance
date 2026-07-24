@@ -1,6 +1,6 @@
 # gateway/a2a/ — agent → agent lane
 
-*Ships: Week 9 · provisional*
+*Ships: Part 9 · provisional*
 
 Mediates an agent calling **another agent** (agent-to-agent). A2A has not fully proven out in practice, so this lane is deliberately minimal and marked provisional — MCP is the reliably reusable building block today.
 

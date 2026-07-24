@@ -10,13 +10,13 @@ supersedes: n/a
 
 ## Context and Problem Statement
 
-The ROADMAP identifies an open decision: **"Implementation stack — decide before Week 7. Python (broadest reach in the agent/MCP ecosystem; safest default) vs. TypeScript (sits closer to the app/gateway tier)."**
+The ROADMAP identifies an open decision: **"Implementation stack — decide before Part 7. Python (broadest reach in the agent/MCP ecosystem; safest default) vs. TypeScript (sits closer to the app/gateway tier)."**
 
 Through design discussion the requirements have sharpened beyond a single-language choice. The system has **two distinct runtime surfaces** with different deployment models, audiences, and ecosystem dependencies:
 
 1. **The Uber Registry** — a serverless web application (admin UI, browse/search, lineage visualization, open read access, registration API) that humans and sync agents interact with.
 2. **Per-cloud sync agents** — lightweight workers deployed *inside* each cloud platform (AWS, Databricks, Azure, Workato) that watch the respective vendor registry and reconcile registrations bidirectionally back to the neutral store.
-3. **The governance backend** (Weeks 9–11) — gateway lanes (MCP proxy, A2A broker, AI/LLM router), runtime eval, and observability — agent-facing infrastructure that speaks MCP/A2A/LLM protocols.
+3. **The governance backend** (Parts 9–11) — gateway lanes (MCP proxy, A2A broker, AI/LLM router), runtime eval, and observability — agent-facing infrastructure that speaks MCP/A2A/LLM protocols.
 
 The decision must also address **deployment portability**: the reference must deploy to Vercel (primary, zero-friction) with documented alternative paths into AWS and Azure for enterprises that require everything inside their perimeter.
 
@@ -135,13 +135,13 @@ agent-fleet-governance/
 │   │   ├── shared/            # Common reconciliation logic
 │   │   └── pyproject.toml
 │   │
-│   ├── gateway/               # Python · FastAPI (Weeks 9–10)
+│   ├── gateway/               # Python · FastAPI (Parts 9–10)
 │   │   ├── mcp/              
 │   │   ├── a2a/              
 │   │   └── ai-llm/          
 │   │
-│   ├── eval/                  # Python (Week 11)
-│   └── observability/         # Python (Week 11)
+│   ├── eval/                  # Python (Part 11)
+│   └── observability/         # Python (Part 11)
 │
 ├── deploy/
 │   ├── vercel/                # vercel.json — primary (one-click)
@@ -196,11 +196,11 @@ agent-fleet-governance/
 * The registry app deploys to Vercel from a fresh fork with no configuration beyond environment variables (DB URL, auth secret).
 * Each sync agent deploys independently to its target cloud with its own IaC template.
 * The OpenAPI contract generates valid TypeScript types (for the app) and Pydantic models (for the agents) from one source.
-* Week 8 demo: an agent registered in AWS AgentCore appears in the Uber Registry UI within one sync cycle.
+* Part 8 demo: an agent registered in AWS AgentCore appears in the Uber Registry UI within one sync cycle.
 
 ## References
 
-* ROADMAP.md — open decision: "Implementation stack — decide before Week 7"
+* ROADMAP.md — open decision: "Implementation stack — decide before Part 7"
 * ADR-20260618 (internal) — PoC architecture, D1–D11, O1–O15
 * PAT-20260616 (internal) — platform selection pattern
 * Series plan — Part 8 ships the registry; "the open answer to Agent 365"

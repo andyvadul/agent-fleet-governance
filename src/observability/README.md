@@ -1,6 +1,6 @@
 # observability/ — runtime behavior monitoring
 
-*Ships: Week 11*
+*Ships: Part 11*
 
 The door check tells you what an agent was *allowed* to do. Observability tells you what it *did* — including the paths the gateway never saw.
 

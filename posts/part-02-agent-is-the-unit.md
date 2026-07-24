@@ -1,4 +1,4 @@
-# Week 2 (ready to publish · long-form): "The unit we govern is the agent, not the model"
+# Part 2 (ready to publish · long-form): "The unit we govern is the agent, not the model"
 
 *Publish as a LinkedIn **Article** (long-form, ~1,100 words). **Feed image (the single image you upload — portrait 4:5, legible on mobile): `assets/heroweek2-mobile.png`.** Article cover (landscape): `assets/heroweek2.png`. In-article full map (tap to zoom): `assets/architecture-week02.png`. A short feed post (the teaser at the bottom) links to it. Series tag: #GovernableIntelligence*
 

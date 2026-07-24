@@ -1,6 +1,6 @@
 # gateway/mcp/ — agent → tool lane
 
-*Ships: Week 9*
+*Ships: Part 9*
 
 Mediates an agent calling a tool / system of record, wrapped as an **MCP server** (Model Context Protocol).
 
