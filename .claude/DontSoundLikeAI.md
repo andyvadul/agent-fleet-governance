@@ -7,7 +7,7 @@ A writing-style reference for the *Open Ground* house voice (rigorous, human, no
 - **Top (red):** the AI *tells* to **avoid** in the posts, funnelling from the single most obvious giveaway (`delve`) down to whole-sentence patterns.
 - **Bottom (green):** the editing **skills / commands** to run the draft through **instead**, narrowing to the two that matter most (`/editor`, `/writer`).
 
-Colors mirror the original: dark red = the most flagrant tell; dark green = the core skill. Derived from `DontSoundLikeAI.png` (source: **how-to-ai.guide**).
+Colors mirror the original: dark red = the most flagrant tell; dark green = the core skill.
 
 ## ❌ Avoid these AI tells
 
@@ -69,4 +69,4 @@ flowchart TB
     style S12 fill:#193c10,color:#fff,stroke:#0f2609
 ```
 
-> Made by a human, to catch AIs pretending to be humans. Keep up: **how-to-ai.guide**
+
