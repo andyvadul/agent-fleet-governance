@@ -7,15 +7,17 @@ A 12-part build-in-public run, one part published per week: the argument that go
 
 ## Index & status
 
+> **Order & titles are derived from [`series-plan.md`](series-plan.md) — the single source of truth.** Change the part order or a part's idea there first, then re-sync this table. This table carries only the public-facing view (title, idea, visual, status); the strategy, decision-record anchors, and reveal tactics live in the plan.
+
 | Part | Post | Idea | Visual | Status |
 |----|------|------|--------|--------|
 | 1 | [Manifesto](week-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
-| 2 | [The unit is the agent](week-02-agent-is-the-unit.md) | Register actors, not models | `architecture-week02.png` | drafted |
-| 3 | [Routing is a safety decision](week-03-routing-is-a-safety-decision.md) | Model routing = agent behavior | `architecture-week03.png` | drafted |
-| 4 | Distillation makes you a manufacturer | Lineage = compliance artifact | *(registry lit)* | planned |
-| 5 | Agents leave the path | Runtime behavior monitoring | *(eval/monitoring lit)* | planned |
-| 6 | Run where the data lives | Identity carried end-to-end | *(gateway + data lit)* | planned |
-| 7 | The whole map | Reveal + "building in the open" | `architecture.png` (full) | planned |
+| 2 | [The unit is the agent](week-02-agent-is-the-unit.md) | Register actors, not models | `architecture-week02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
+| 3 | [The gateway](week-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | *(gateway + MCP lit)* | drafted |
+| 4 | [Routing is a safety decision](week-03-routing-is-a-safety-decision.md) | Model routing = agent behavior | *(models / LLMs lit)* | drafted *(file still named week-03)* |
+| 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher | *(runtime eval lit)* | planned |
+| 6 | Agents leave the path | Runtime action audit + off-path detection | *(observability lit)* | planned |
+| 7 | The whole map (full reveal) | Cost + policy; build in the open | `architecture.png` (full) | planned |
 | 8–12 | Build & ship | see [ROADMAP](../ROADMAP.md) | *(lit + code)* | planned |
 
 ## Assets
