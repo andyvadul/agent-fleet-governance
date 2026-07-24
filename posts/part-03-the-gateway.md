@@ -1,10 +1,10 @@
 # Part 3 (draft · long-form): "The gateway: an agent has to carry the person, not just the prompt"
 
-*Publish as a LinkedIn **Article** (long-form, ~900 words), like Parts 1 and 2. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heroweek3-mobile.png` (TODO: generate).** In-article full map (tap to zoom): `assets/architecture-week03.png` (TODO: re-cut as the columnar **Gateway + MCP lit** frame; the current file is the legacy horizontal variant). A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~900 words), like Parts 1 and 2. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart3-mobile.png` (TODO: generate).** In-article full map (tap to zoom): `assets/architecture-part03.png` (TODO: re-cut as the columnar **Gateway + MCP lit** frame; the current file is the legacy horizontal variant). A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 
-![Governable Intelligence — Part 3: the gateway carries the person, not just the prompt](assets/heroweek3-mobile.png)
+![Governable Intelligence, Part 3: the gateway carries the person, not just the prompt](assets/heropart3-mobile.png)
 
 **An agent doesn't just answer. It reaches.**
 
@@ -44,7 +44,7 @@ This is genuinely unfinished ground. Identity propagation across an A2A hop is n
 
 A fair objection: won't a gateway on every call throttle the fleet? It would, if it sat in the pipe. It does not have to. The gateway's job is at the door: check policy, mint a short-lived scoped token, then step aside. The agent talks to the tool directly under that grant. Enforcement at the decision point, not a bottleneck on every token. Governance you can afford to keep switched on.
 
-![The governance layer for an agent fleet. Part 3 lights up the Gateway between the fleet and the tools and agents it reaches: credentials injected, policy enforced, every call audited, the person carried end-to-end.](assets/architecture-week03.png)
+![The governance layer for an agent fleet. Part 3 lights up the Gateway between the fleet and the tools and agents it reaches: credentials injected, policy enforced, every call audited, the person carried end-to-end.](assets/architecture-part03.png)
 
 *One layer, revealed a piece at a time. Part 2 lit the Registry; Part 3 lights the Gateway over the paths every agent takes to its tools and to other agents.*
 

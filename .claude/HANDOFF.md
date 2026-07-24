@@ -14,7 +14,7 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 *Live: [LinkedIn Article](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/). Video overviews live (see `posts/assets/VideoLinks/README.md`). The refinement notes below are retained for reference / future edits.*
 
 
-**File:** [`posts/part-02-agent-is-the-unit.md`](../posts/part-02-agent-is-the-unit.md) · **Cover:** `posts/assets/architecture-week02.png` (Agent Fleet lit · STEP 1 OF 6) · **~1,080 words**, long-form Article like Part 1 · **byline 2026-07-22**.
+**File:** [`posts/part-02-agent-is-the-unit.md`](../posts/part-02-agent-is-the-unit.md) · **Cover:** `posts/assets/architecture-part02.png` (Agent Fleet lit · STEP 1 OF 6) · **~1,080 words**, long-form Article like Part 1 · **byline 2026-07-22**.
 
 **The arc:**
 1. The governed unit is the **actor** (agent), not the model — it acts, composes (A2A), carries standing authority.

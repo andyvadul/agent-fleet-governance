@@ -12,7 +12,7 @@ A 12-part build-in-public run, one part published per week: the argument that go
 | Part | Post | Idea | Visual | Status |
 |----|------|------|--------|--------|
 | 1 | [Manifesto](part-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
-| 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-week02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
+| 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-part02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
 | 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | *(gateway + MCP lit)* | drafted |
 | 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing = agent behavior | *(models / LLMs lit)* | drafted |
 | 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher | *(runtime eval lit)* | planned |
@@ -25,17 +25,17 @@ A 12-part build-in-public run, one part published per week: the argument that go
 `assets/` holds the finished images plus their editable sources:
 
 - `hero.svg` / `hero.png` — Part 1 hero (1200×627, LinkedIn ratio).
-- `heroweek2-mobile.svg` / `heroweek2-mobile.png` — **Part 2 feed image: portrait 4:5 (1080×1350), mobile-first.** The single image to upload (LinkedIn scales one image to all devices; this stays legible on a phone).
-- `heroweek2.svg` / `heroweek2.png` — Part 2 landscape hero (1200×627): "We register an actor, not a model." Use as the Article cover / link-preview card.
-- `architecture-week02.svg` / `.png` — the **Part 2 frame** of the fill-in map: columnar governance layer (Registry lit; Gateway / Runtime Eval / Observability / Costing & Policies greyed) over a resource layer (Agents as a card-deck fleet, MCP Servers, Models/LLMs). **Current authority for the new design.**
+- `heropart2-mobile.svg` / `heropart2-mobile.png` — **Part 2 feed image: portrait 4:5 (1080×1350), mobile-first.** The single image to upload (LinkedIn scales one image to all devices; this stays legible on a phone).
+- `heropart2.svg` / `heropart2.png` — Part 2 landscape hero (1200×627): "We register an actor, not a model." Use as the Article cover / link-preview card.
+- `architecture-part02.svg` / `.png` — the **Part 2 frame** of the fill-in map: columnar governance layer (Registry lit; Gateway / Runtime Eval / Observability / Costing & Policies greyed) over a resource layer (Agents as a card-deck fleet, MCP Servers, Models/LLMs). **Current authority for the new design.**
 - `architecture.svg` / `architecture.png` — the columnar **full-reveal master** (all five governance boxes + all three resource columns lit; the Part 7 state). Rebuilt to match the Part 2 design.
-- `architecture-week03.png` — legacy lit-layer variant from the old horizontal map (superseded; safe to remove once Part 3 is re-cut).
+- `architecture-part03.png` — legacy lit-layer variant from the old horizontal map (superseded; safe to remove once Part 3 is re-cut).
 - `render/` — SVG→PNG scripts. `render.js` renders the heroes/master; `mkstep.js` is the old dim-mask lit-layer generator (predates the columnar redesign). Node + `sharp`.
 
 ## Posting checklist (per part)
 
 1. Polish the post; confirm the pre-fold hook lands in the first 3 lines.
-2. Attach that part's **portrait 4:5 image** as the single feed image (`heroweek2-mobile.png` for Part 2) — LinkedIn scales one image to every device, so it must read on mobile. The dense landscape map goes *inside* the Article (tap to zoom), not as the feed image. (Part 12 ships as a PDF carousel instead.)
+2. Attach that part's **portrait 4:5 image** as the single feed image (`heropart2-mobile.png` for Part 2) — LinkedIn scales one image to every device, so it must read on mobile. The dense landscape map goes *inside* the Article (tap to zoom), not as the feed image. (Part 12 ships as a PDF carousel instead.)
 3. *(optional) Audio overview for commuters:* generate a NotebookLM Audio Overview from the post, review it for accuracy, then wrap the mp3 with the hero still as an mp4 and post as **native LinkedIn video** (or link a YouTube upload). LinkedIn can't embed audio inline. Drop the link into the post's `🎧 Listen` callout.
 4. **Post Wednesdays at 3:00 PM ET** — the standing weekly slot (consistency > volume). Block **3–5 PM ET to reply live**: LinkedIn's 2026 algorithm weights comment velocity in the first ~60 minutes, so the two-camps replies you work in that window drive the post's reach. Put the article/repo link in the first comment, not the body (LinkedIn reach).
 5. Update this table's **Status** to `posted` with the date + URL.
