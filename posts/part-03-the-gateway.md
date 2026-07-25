@@ -1,6 +1,6 @@
 # Part 3 (draft · long-form): "The gateway: an agent has to carry the person, not just the prompt"
 
-*Publish as a LinkedIn **Article** (long-form, ~900 words), like Parts 1 and 2. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart3-mobile.png` (TODO: generate).** In-article full map (tap to zoom): `assets/architecture-part03.png` (TODO: re-cut as the columnar **Gateway + MCP lit** frame; the current file is the legacy horizontal variant). A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~900 words), like Parts 1 and 2. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart3-mobile.png`.** In-article full map (tap to zoom): `assets/architecture-part03.png` — the columnar **Gateway + MCP Servers lit** frame. A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
 ---
 

@@ -1,0 +1,76 @@
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/>
+      <stop offset="0.55" stop-color="#0D172A"/>
+      <stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#1E3A5F" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#0D172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="1350" fill="url(#bg)"/>
+  <rect width="1080" height="720" fill="url(#glow)"/>
+
+  <!-- stepper -->
+  <text x="64" y="96" fill="#FBBF24" font-size="25" font-weight="700" letter-spacing="3">PART 3 OF 12 &#183; THE GATEWAY</text>
+
+  <!-- headline -->
+  <text x="60" y="204" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">We carry</text>
+  <text x="60" y="292" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">the <tspan fill="#38BDF8">person</tspan>,</text>
+  <text x="60" y="380" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">not just</text>
+  <text x="60" y="468" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">the prompt.</text>
+
+  <!-- subhead -->
+  <text x="64" y="536" fill="#B7C4D6" font-size="27" font-weight="400">One gateway for everything an agent</text>
+  <text x="64" y="574" fill="#B7C4D6" font-size="27" font-weight="400">reaches, its tools and other agents,</text>
+  <text x="64" y="612" fill="#B7C4D6" font-size="27" font-weight="400">carrying the person through every hop.</text>
+
+  <!-- governance strip -->
+  <text x="64" y="678" fill="#38BDF8" font-size="19" font-weight="800" letter-spacing="1.5">GOVERNANCE LAYER &#8212; LIT ONE PART AT A TIME</text>
+  <g>
+    <rect x="60" y="698" width="182" height="70" rx="12" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+    <text x="151" y="731" text-anchor="middle" fill="#E4ECF5" font-size="21" font-weight="700">Registry</text>
+    <text x="151" y="754" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800" letter-spacing="1">&#10003; PART 2</text>
+
+    <rect x="254" y="698" width="182" height="70" rx="12" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="2.4"/>
+    <text x="345" y="731" text-anchor="middle" fill="#F4F7FB" font-size="21" font-weight="700">Gateway</text>
+    <text x="345" y="754" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800" letter-spacing="1">&#9679; PART 3</text>
+
+    <rect x="448" y="698" width="182" height="70" rx="12" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="539" y="731" text-anchor="middle" fill="#5C7091" font-size="17" font-weight="700">Runtime Eval</text>
+    <rect x="642" y="698" width="182" height="70" rx="12" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="733" y="731" text-anchor="middle" fill="#5C7091" font-size="16.5" font-weight="700">Observability</text>
+    <rect x="836" y="698" width="182" height="70" rx="12" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="927" y="731" text-anchor="middle" fill="#5C7091" font-size="18" font-weight="700">Costing</text>
+  </g>
+
+  <!-- routes arrow -->
+  <text x="540" y="828" text-anchor="middle" fill="#38BDF8" font-size="21" font-weight="700">every agent call routes through it &#8595;</text>
+
+  <!-- resource stack -->
+  <!-- Agents (lit, deck) -->
+  <rect x="78" y="862" width="924" height="120" rx="14" fill="#101B2E" stroke="#FBBF24" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="60" y="878" width="960" height="120" rx="14" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="2"/>
+  <text x="92" y="930" fill="#F4F7FB" font-size="34" font-weight="700">Agents</text>
+  <text x="92" y="966" fill="#9FB0C4" font-size="21">the fleet &#183; every actor registered</text>
+  <rect x="800" y="906" width="196" height="46" rx="23" fill="#0A1120" stroke="#FBBF24" stroke-opacity="0.5"/>
+  <text x="898" y="936" text-anchor="middle" fill="#FBBF24" font-size="20" font-weight="700">12 REGISTERED</text>
+
+  <!-- MCP Servers (lit now) -->
+  <rect x="60" y="1016" width="960" height="120" rx="14" fill="#0F1E38" stroke="#5C7091" stroke-opacity="0.65" stroke-width="2"/>
+  <text x="92" y="1068" fill="#F4F7FB" font-size="32" font-weight="700">MCP Servers</text>
+  <text x="92" y="1104" fill="#9FB0C4" font-size="21">tools it reaches &#183; internal &amp; vendor</text>
+  <rect x="800" y="1044" width="196" height="46" rx="23" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <text x="898" y="1074" text-anchor="middle" fill="#38BDF8" font-size="18" font-weight="700">&#9679; VIA GATEWAY</text>
+
+  <!-- Models / LLMs (greyed) -->
+  <rect x="60" y="1156" width="960" height="120" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="92" y="1208" fill="#5C7091" font-size="32" font-weight="700">Models / LLMs</text>
+  <text x="92" y="1244" fill="#47566B" font-size="20">internal &#183; vendor &#183; lights up Part 4</text>
+
+  <!-- byline -->
+  <text x="64" y="1322" fill="#8A98AD" font-size="21" font-weight="600">Andy Vadul  &#183;  #GovernableIntelligence</text>
+</svg>

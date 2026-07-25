@@ -13,7 +13,7 @@ A 12-part build-in-public run, one part published per week: the argument that go
 |----|------|------|--------|--------|
 | 1 | [Manifesto](part-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-part02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
-| 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | *(gateway + MCP lit)* | drafted |
+| 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | `architecture-part03.png` | drafted |
 | 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing = agent behavior | *(models / LLMs lit)* | drafted |
 | 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher | *(runtime eval lit)* | planned |
 | 6 | Agents leave the path | Runtime action audit + off-path detection | *(observability lit)* | planned |
@@ -29,7 +29,8 @@ A 12-part build-in-public run, one part published per week: the argument that go
 - `heropart2.svg` / `heropart2.png` — Part 2 landscape hero (1200×627): "We register an actor, not a model." Use as the Article cover / link-preview card.
 - `architecture-part02.svg` / `.png` — the **Part 2 frame** of the fill-in map: columnar governance layer (Registry lit; Gateway / Runtime Eval / Observability / Costing & Policies greyed) over a resource layer (Agents as a card-deck fleet, MCP Servers, Models/LLMs). **Current authority for the new design.**
 - `architecture.svg` / `architecture.png` — the columnar **full-reveal master** (all five governance boxes + all three resource columns lit; the Part 7 state). Rebuilt to match the Part 2 design.
-- `architecture-part03.png` — legacy lit-layer variant from the old horizontal map (superseded; safe to remove once Part 3 is re-cut).
+- `heropart3-mobile.svg` / `heropart3-mobile.png` — **Part 3 feed image: portrait 4:5 (1080×1350), mobile-first.** Stepper "PART 3 OF 12 · THE GATEWAY"; headline "We carry the person, not just the prompt"; Gateway lit in the strip (Registry marked done), MCP Servers row lit.
+- `architecture-part03.svg` / `.png` — the **Part 3 frame** of the fill-in map: Registry marked done (✓ Part 2), **Gateway** lit as the focus (three lanes + identity end-to-end), **MCP Servers** column lit (internal / vendor tiers); Runtime Eval / Observability / Costing and the Models column greyed. Re-cut on the columnar design (replaces the old horizontal variant).
 - `render/` — SVG→PNG scripts. `render.js` renders the heroes/master; `mkstep.js` is the old dim-mask lit-layer generator (predates the columnar redesign). Node + `sharp`.
 
 ## Posting checklist (per part)
