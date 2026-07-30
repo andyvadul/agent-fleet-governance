@@ -69,4 +69,8 @@ flowchart TB
     style S12 fill:#193c10,color:#fff,stroke:#0f2609
 ```
 
+## House voice: we, not you
+
+The series speaks as **we**, the people governing our own fleets, not **you**, a reader being told what to do. "We" puts the author inside the problem and reads as a peer working it out; "you" reads as a vendor lecturing at an audience. Default every second person to first-person-plural: *you deploy an agent* becomes *we deploy an agent*; *your payment rail* becomes *our payment rail*; *governance you can keep on* becomes *governance we can keep on*. Reserve a direct "you" for the rare moment the post deliberately turns to challenge the reader, and even then prefer "we" unless that direct address is the whole point.
+
 

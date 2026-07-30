@@ -13,6 +13,9 @@
     <marker id="ahC" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#38BDF8"/>
     </marker>
+    <marker id="ahG" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#5C7091"/>
+    </marker>
   </defs>
 
   <rect width="1500" height="1080" fill="url(#bg2)"/>
@@ -50,7 +53,7 @@
     <text x="352" y="299">&#183; agent &#8594; model (AI-LLM) &#183; next part</text>
   </g>
   <line x1="352" y1="317" x2="680" y2="317" stroke="#5C7091" stroke-opacity="0.3" stroke-width="1"/>
-  <text x="352" y="341" fill="#7FD3F5" font-size="11.5" font-weight="600">credentials injected &#183; policy enforced &#183; every call audited</text>
+  <text x="352" y="341" fill="#7FD3F5" font-size="11.5" font-weight="600">credentials injected &#183; policy enforced &#183; every call auditable</text>
 
   <!-- Runtime Eval / Observability / Costing (greyed placeholders) -->
   <g opacity="0.5">
@@ -65,20 +68,13 @@
     <text x="1323" y="286" text-anchor="middle" fill="#47566B" font-size="11.5">metering &#183; cost &#183; policy</text>
   </g>
 
-  <!-- gateway mediates the path to what agents reach -->
-  <g fill="none" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="1.8" marker-end="url(#ahC)">
-    <path d="M516 362 C 516 432, 750 430, 750 500"/>
-  </g>
-  <rect x="452" y="418" width="372" height="22" rx="6" fill="#0A1120"/>
-  <text x="638" y="433" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-weight="700" letter-spacing="0.4">every call routes through the gateway &#8595;</text>
-
   <!-- ===== RESOURCE LAYER: three columns ===== -->
   <text x="48" y="476" fill="#FBBF24" font-size="14" font-weight="800" letter-spacing="1">AGENTS <tspan fill="#5C7091" font-weight="600">&#183; a fleet of actors we deploy</tspan></text>
   <rect x="360" y="459" width="128" height="24" rx="12" fill="#0A1120" stroke="#FBBF24" stroke-opacity="0.5"/>
   <text x="424" y="476" text-anchor="middle" fill="#FBBF24" font-size="11.5" font-weight="700">12 REGISTERED</text>
   <text x="532" y="476" fill="#93A1B5" font-size="14" font-weight="800" letter-spacing="1">MCP SERVERS <tspan fill="#5C7091" font-weight="600">&#183; what they reach</tspan></text>
   <rect x="828" y="460" width="142" height="22" rx="11" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.6"/>
-  <text x="899" y="475" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="0.6">&#9679; VIA GATEWAY</text>
+  <text x="899" y="475" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="0.6">&#9679; UNDER GRANT</text>
   <text x="1016" y="476" fill="#5C7091" fill-opacity="0.7" font-size="14" font-weight="800" letter-spacing="1">MODELS / LLMs <tspan font-weight="600">&#183; what powers them</tspan></text>
 
   <!-- COLUMN 1: agent fleet as a card-deck (LIT) -->
@@ -97,7 +93,7 @@
     <text x="68" y="738">&#183; its tools, wrapped as MCP servers</text>
     <text x="68" y="763">&#183; other agents, over A2A</text>
     <text x="68" y="788">&#183; its models (AI-LLM) &#183; next part</text>
-    <text x="68" y="813">&#183; every one of them through the gateway</text>
+    <text x="68" y="813">&#183; each under a grant from the gateway</text>
   </g>
   <text x="266" y="892" text-anchor="middle" fill="#7C8AA0" font-size="12.5" font-style="italic">Sales &#183; Procurement &#183; +9 more &#8212; each its own actor</text>
 
@@ -124,7 +120,41 @@
     <text x="1234" y="744" text-anchor="middle" fill="#47566B" font-size="12" font-style="italic">lights up Part 4</text>
   </g>
 
+  <!-- ===== RUNTIME FLOW (agent-centric): register -> get grant -> call direct ===== -->
+  <!-- gateway authorizes MCP scope: governance only, new grant, not per-call traffic -->
+  <g fill="none" stroke="#5C7091" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ahG)">
+    <path d="M672 362 C 716 410, 748 440, 750 500"/>
+  </g>
+  <text x="580" y="446" text-anchor="middle" fill="#8DA0B6" font-size="10.5" font-weight="700">authorizes scope &#183; new grant</text>
+
+  <!-- 1: agent registers with the registry (dashed setup) -->
+  <g fill="none" stroke="#5C7091" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ahG)">
+    <path d="M80 548 C 34 505, 40 445, 122 366"/>
+  </g>
+  <circle cx="62" cy="428" r="11" fill="#0A1120" stroke="#5C7091" stroke-width="1.4"/>
+  <text x="62" y="433" text-anchor="middle" fill="#93A1B5" font-size="12.5" font-weight="800">1</text>
+
+  <!-- 2: agent asks the gateway, gets a scoped grant (solid cyan) -->
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="1.9" marker-end="url(#ahC)">
+    <path d="M326 548 C 320 470, 372 415, 410 366"/>
+  </g>
+  <circle cx="352" cy="430" r="11" fill="#0A1120" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="352" y="435" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800">2</text>
+
+  <!-- 3: agent calls the tool directly under the grant (BOLD cyan, the per-call path) -->
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="3.2" marker-end="url(#ahC)">
+    <path d="M488 632 L 523 632"/>
+  </g>
+  <circle cx="506" cy="610" r="11" fill="#0A1120" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="506" y="615" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800">3</text>
+
+  <!-- legend -->
+  <line x1="120" y1="915" x2="1380" y2="915" stroke="#5C7091" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="120" y="945" fill="#7FD3F5" font-size="13.5" font-weight="800" letter-spacing="0.5">RUNTIME PATH</text>
+  <text x="256" y="945" fill="#9FB0C4" font-size="13.5"><tspan fill="#38BDF8" font-weight="800">1</tspan> register with the registry      <tspan fill="#38BDF8" font-weight="800">2</tspan> get a scoped, short-lived grant at the gateway      <tspan fill="#38BDF8" font-weight="800">3</tspan> then call the tool directly, grant reused</text>
+  <text x="120" y="972" fill="#7C8AA0" font-size="12.5" font-style="italic">The gateway is at the door, not in the pipe: it authorizes the scope on a new grant, then steps aside. The dashed lines are governance, not per-call traffic.</text>
+
   <!-- byline -->
   <text x="50" y="1030" fill="#5C7091" font-size="13.5" font-weight="600">Andy Vadul  &#183;  Principal Enterprise Architect &#8212; Applied AI &amp; Agentic Architecture</text>
-  <text x="1456" y="1030" text-anchor="end" fill="#5C7091" font-size="12.5">Carry the person &#183; inject credentials &#183; enforce policy &#183; audit every call</text>
+  <text x="1456" y="1030" text-anchor="end" fill="#5C7091" font-size="12.5">Carry the person &#183; inject credentials &#183; enforce policy &#183; make every call auditable</text>
 </svg>
