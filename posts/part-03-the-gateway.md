@@ -2,6 +2,8 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~1,100 words), like Parts 1 and 2. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart3-mobile.png`.** In-article full map (tap to zoom): `assets/architecture-part03.png` — the columnar **Gateway + MCP Servers lit** frame. A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
+*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart3.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+
 ---
 
 ![Governable Intelligence, Part 3: the gateway carries the person, not just the prompt](assets/heropart3-mobile.png)
@@ -11,6 +13,9 @@
 **Andy Vadul**
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 July 29, 2026
+
+> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 3 of the Open Ground series. [Part 1](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) enunciated that cheap models solved the cost problem and moved the risk up a layer: we no longer deploy a model, we deploy an agent, a model wired to tools, memory, and the authority to act, and governing a fleet of them is an integration problem, not a build one. [Part 2](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) named the first primitive: we register the actor, not the model. That registry tells us what exists, every agent, the tools it can touch, the models it runs on, all joined by lineage, on one record that spans every cloud and answers to no single vendor.
 
