@@ -13,7 +13,7 @@ A 12-part build-in-public run, one part published per week: the argument that go
 |----|------|------|--------|--------|
 | 1 | [Manifesto](part-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-part02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
-| 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | `architecture-part03.png` | drafted |
+| 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | `architecture-part03.png` | [posted 2026-07-29](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) |
 | 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing = agent behavior | *(models / LLMs lit)* | drafted |
 | 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher | *(runtime eval lit)* | planned |
 | 6 | Agents leave the path | Runtime action audit + off-path detection | *(observability lit)* | planned |
