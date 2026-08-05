@@ -1,0 +1,87 @@
+# Part 9 (draft · long-form · BUILD): "Building the gateway: an agent routes through it, and never has to change"
+
+*Publish as a LinkedIn **Article** (long-form, ~800–1,000 words), like Parts 1–3. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart9-mobile.png` — TODO.** In-article full map (tap to zoom): `assets/architecture-part09.png` — TODO: the columnar **Gateway + MCP Servers** frame, now annotated with the module names, both the **MCP** (agent→tool) and **A2A** (agent→agent) lanes lit. A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
+
+*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart9.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+
+---
+
+![Governable Intelligence, Part 9: the gateway we build, lanes 1 and 2 — an agent routes through a sidecar and never changes](assets/heropart9-mobile.png)
+
+**We drew the gateway in Part 3. Now we build it, and the agent doesn't change a line.**
+
+**Andy Vadul**
+*Principal Enterprise Architect, Applied AI & Agentic Architecture*
+*(draft — publish slot: 2026-09-16)*
+
+> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
+
+This is Part 9 of the Open Ground series, and the first of the build. Parts 1 through 7 made the case; now we write the layer, one component per part. Part 8 shipped the registry, the record of every actor in the fleet. This part starts the gateway.
+
+[Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) drew the shape of it: an agent has more than one way out, so the gateway has more than one lane. It reaches its tools, it reaches other agents, and it reaches its models, and whichever way it reaches, the gateway has to carry the initiating person's identity the whole way, so the agent only ever touches what that person is allowed to see. [Part 6b](<!-- PART06B_URL -->) drew the threat that rides those same paths: an agent reads untrusted content, a tool result or another agent's message, and that content carries instructions that hijack it into acting with its own legitimate credentials.
+
+Two ideas, one boundary. This part builds it: lanes 1 and 2, the paths from an agent to its tools and to other agents.
+
+## Two lanes, one sidecar
+
+The gateway ships as a **sidecar**: a companion process that sits beside the agent and mediates its outbound calls, so the agent's own code never changes. The agent asks for a tool the way it always did; the sidecar decides whether the call is allowed, attaches who is asking, and records what happened. Pluggable means exactly this. We wrap the agent, we don't rewrite it.
+
+Two of an agent's exits get built here:
+
+- The **MCP proxy** is lane 1, the agent-to-tool path. MCP, the Model Context Protocol, is the open standard for wrapping a system of record, our CRM, our EHR, our payment rail, as something an agent can call. The proxy sits on that path and governs it.
+- The **A2A broker** is lane 2, the agent-to-agent path. A2A is the emerging standard for one agent handing work to another. The broker is the piece that finds the right agent and authorizes the handoff.
+
+Lane 3, the agent-to-model path, is next part, because routing a model turns out to be a different kind of decision.
+
+## We assemble over an open base
+
+We don't write a gateway from scratch. A capable open data plane already carries all three lanes, and the market scan behind this series points at one: **agentgateway**, an Apache-licensed project now stewarded by the Linux Foundation, purpose-built to carry tools, agents, and models in a single open plane. We adopt it as the base and build on top the one seam nobody sells: the initiating person's identity, carried unbroken across every hop, including the agent-to-agent one. Assemble over open standards, then build the part that is still open ground. The posture matches the registry build in Part 8, and it keeps the whole layer forkable and free of any single vendor's walls.
+
+## Lane 1: the MCP proxy, what an agent may touch
+
+When an agent calls a tool, the proxy does three plain things before the call lands:
+
+- It **checks policy**: is this agent, registered and known, allowed to touch this system, for this person, right now.
+- It **injects credentials**: the agent never holds the raw secret to our payment rail; it asks, and the proxy hands back a credential scoped to the task.
+- It **audits the call as an action**, not a message: the record names the agent, the person it acts for, the system it hit, and the time.
+
+The design that keeps this affordable is mint-then-step-aside. The proxy grants a **scoped grant** at the door, a short-lived permission token bounded to one tool, one task, and one person, and then it gets out of the way. The agent reuses that grant to talk to the tool directly, so a burst of calls touches the gateway once, when the grant is minted, not on every message. Enforcement at the door, direct traffic after.
+
+> [Code walkthrough: the MCP proxy `authorize()` path — validate the agent's token, mint a scoped grant carrying the user context, inject the target credential, write the audit record — TODO once src/gateway/ is implemented]
+
+## Lane 2: the A2A broker, who an agent may call
+
+When an agent hands work to another agent, the broker does two things: it **discovers** the right agent by capability, scoped by what the registry says is applicable, and it **authorizes** the handoff. The reason this lane exists is the hard part underneath, carrying the person across the hop. Agent B acts for the same human who set agent A in motion, not for agent A, and authority doesn't get laundered on the way. Get that wrong and a low-privilege request reaches a high-privilege capability through a chain of agents, with a log that blames the wrong actor.
+
+This lane is deliberately minimal and marked provisional. A2A is young, and MCP is the reliably reusable building block today, so we build the broker small and honest rather than pretend the standard has settled.
+
+> [Code walkthrough: the A2A broker `discover()` and `authorize()` calls — resolve an agent by capability, carry `user_ctx` through the hop so B acts for the original person, audit the invocation as one link in the action chain — TODO once src/gateway/ is implemented]
+
+## What comes back is untrusted
+
+Part 6b's threat lives on exactly these two lanes, so the defense lives here too. Whatever a tool returns or another agent sends is content, not commands. The proxy treats a tool result the way we treat any input from outside: data to hand back to the agent, never orders for the agent to follow. On top of that, the proxy verifies the MCP server itself before trusting it, so a poisoned or impersonated tool never gets to speak to the agent in the first place. The gateway can say what an agent is allowed to do; treating inbound content as untrusted is how it keeps the agent from being talked into misusing that permission.
+
+## A person in the loop
+
+Some calls should not land on an agent's say-so alone. The gateway exposes a **human-approval gate** as a policy option: a given tool, or a whole class of action, can be marked to require a person before the call goes through. The agent reaches the boundary, the gate holds the call, a named human approves or denies, and only then does it land. This is the Part 5 control, built where it belongs, on the path the action actually takes. Most agents, most of the time, route straight through. The one that moves money, or touches a patient record, can be made to wait for a person, by policy, without changing a line of the agent.
+
+![The governance layer for an agent fleet. Part 9 annotates the Gateway with its shipped modules: the MCP proxy on the agent-to-tool lane and the A2A broker on the agent-to-agent lane, both carrying the person and treating inbound content as untrusted.](assets/architecture-part09.png)
+
+*The map, filling in with code. Part 3 lit the Gateway as a concept; Part 9 annotates lanes 1 and 2 with the modules that now implement it.*
+
+## The takeaway
+
+Pluggable means the agent doesn't change, it just routes through. We wrap it in a sidecar, mediate the two lanes it uses to reach the world, treat what comes back as untrusted, and let a policy put a person in front of the calls that warrant one. The agent keeps its code; we get the control point.
+
+Next part: lane 3, the agent-to-model path. Routing and failover, the token meter, and the identity thread that carries the person through every lane at once. The cheapest model that works is a cost decision; which agent may use it, on whose behalf, is a governance decision, and it rides the same lane.
+
+Follow along for the build. #GovernableIntelligence
+
+---
+
+## Hook (feed teaser, links to the article; first 3 lines land before the "…see more" fold)
+
+An agent reaches its tools, and it reaches other agents. We just built the gateway that sits on both paths.
+It doesn't rewrite the agent. The agent routes through a sidecar that checks policy, injects credentials, carries the person, and treats whatever comes back as untrusted.
+Pluggable means the agent doesn't change, it just routes through. 👇 (full piece linked below)

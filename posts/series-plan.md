@@ -3,7 +3,7 @@
 **Author:** Andy Vadul — Principal Enterprise Architect, Applied AI & Agentic Architecture
 **Series name (working):** *Open Ground* · topical tag **#GovernableIntelligence**
 **Cadence:** one Part per week, same day/time (consistency > volume). Labels are **Part n**, never Week n — a slipped part never desyncs the series from the calendar.
-**Arc:** concept (Parts 1–7) → reveal the map (Part 7) → build & ship the code, one component per part (Parts 8–12)
+**Arc:** concept (Parts 1–7, with Part 6 split into **6a** drift + **6b** adversary) → reveal the map (Part 7) → build & ship the code, one component per part (Parts 8–12). *The split makes the run 13 posts under the 12-part arc.*
 **Positioning goal:** move from "thinks clearly about AI governance" → "architected it" → "shipped the reference implementation." Aimed at the a peer institution Principal Enterprise Architect (Applied AI & Agentic) profile and broad industry credibility.
 
 **Why 12, not 9:** the three extra parts all go to the *build*, never the concepts. The concept parts are one-idea-tight already; splitting them thins them. But the code is what moves you from "thinker" to "builder" — and code walkthroughs are the highest-reach, most-shared posts. Giving the repo five parts (one component each) instead of two is the whole differentiation. Cost: a 12-part unbroken commitment — mitigated by drafting all seven concept parts ahead now.
@@ -24,7 +24,8 @@ Authoritative order each box lights up and later gets code detail. A governance 
 | 3 | Gateway + MCP Servers | — |
 | 4 | Models / LLMs (agent→model lane) | — |
 | 5 | Runtime Eval | — |
-| 6 | Observability | — |
+| 6a | Observability — drift | — |
+| 6b | Observability + Gateway — adversarial content | — |
 | 7 | **Costing & Policies** *(new box)* + full reveal | — |
 | 8 | — | Registry + Agents |
 | 9 | — | Gateway + MCP Servers |
@@ -51,7 +52,8 @@ Every part maps to the internal decision records in [`references/`](references/)
 | 3 | The gateway — how agents reach tools & each other, carrying identity | D3, D4, D5, D10 | O8, O11 | → WS2, WS4 |
 | 4 | Routing a model inside an agent is a safety decision (+ lineage) | D1, D5 | O1, eval/escalation gap | → WS1, WS3 |
 | 5 | Confidence / OOD → escalate to the teacher | D5, D8 | eval/escalation gap, O9 | → WS6, WS3 |
-| 6 | Agents leave the path you drew — off-path detection | D8 | **O9** (flagship), O10 | → WS6 |
+| 6a | Agents drift off the path — off-path detection + allow-and-observe | D8 | **O9** (flagship), O10 | → WS6 |
+| 6b | Agents get pushed off the path — prompt injection / adversarial content | D8 | O9, O10; **adversarial (new gap, no ADR anchor yet)** | → WS6 |
 | 7 | Cost, policy & the whole map (reveal) | D1–D11 assembled | O4; O1–O15 = the open ground | — |
 | 8 | The Registry — migrate + sync across vendor registries | D1, D2 | O1, O6 | WS1 |
 | 9 | Gateway lanes 1 & 2 (agent→tool MCP, agent→agent A2A) | D3, D5, D10 | O11 | WS2, WS4 |
@@ -59,7 +61,25 @@ Every part maps to the internal decision records in [`references/`](references/)
 | 11 | Runtime eval, escalation & observability | D8 | **O9**, O10 | WS6 |
 | 12 | Ship the assembled layer | D1–D11 realized | O14 (adoption) | WS1–WS6 |
 
-**O9 — governing non-MCP / dynamic agent behaviour — is the spine of the "open ground" claim:** it's the one item the refs mark *"ahead of the tooling,"* and Parts 6 and 11 own it end-to-end.
+**O9 — governing non-MCP / dynamic agent behaviour — is the spine of the "open ground" claim:** it's the one item the refs mark *"ahead of the tooling,"* and Parts 6a/6b and 11 own it end-to-end.
+
+## Governance-completeness pass (2026-07-30)
+
+The arc was audited against the full picture of agentic governance. The series is strong on the **operational control plane** (register · mediate · evaluate · watch · meter) but originally under-weighted three cross-cutting dimensions: **the adversary, the human, and the organization.** These gaps are now folded into the parts below, each marked **Adds:**, and **Part 6 is split into 6a (drift) + 6b (adversary).** Gap → home:
+
+| Gap | Lands in |
+|---|---|
+| Adversarial / prompt injection, tool poisoning, exfiltration (lethal trifecta) | **6b** (concept), **9** + **11** (build) |
+| Human-in-the-loop approval + **kill switch** | **5** (concept), **9** + **11** (build) |
+| Risk tiering (proportionate controls) | **7** (concept), **8** (build attribute) |
+| Lifecycle & change governance + incident response | **6a** (IR loop), **8** (lifecycle state), **11** (IR tooling) |
+| Agent memory & data governance | **8** (register the surfaces), **10** (data scoping), **11** (poisoning detection) |
+| Accountability & named owner | **7** (concept), **8** (registered attribute) |
+| Compliance / assurance framework mapping | **4** (concept), **12** (emit evidence) |
+| Operating model + culture (allow-and-observe vs lockdown) | **6a** (concept), **7** (operating model) |
+| Value, not just cost · governing the governor · containment | **7**/**10** (value), **12** (govern the governor), **6a**/**11** (contain) |
+
+**Two are load-bearing enough to be surfaced explicitly:** the adversary (now **6b**) and human control (kill switch/approval — folded into **5**, **9**, **11**). Human control is prominent enough to earn visible presence on the Part 7 map, sitting across the Gateway and Runtime Eval boxes.
 
 ---
 
@@ -91,6 +111,7 @@ Every part maps to the internal decision records in [`references/`](references/)
 - **Takeaway:** "Model routing and agent behavior are the same governance event — and cheap to run is not the same as easy to prove."
 - **CTA:** Next part: a cheap student model is fine until it hits the edge of its competence — how do you catch that in production?
 - **Aligns to (decision records):** **D5** (routing), **D1** (lineage); open **O1**, the eval/escalation gap. → **WS1, WS3.**
+- **Adds:** *Compliance mapping.* Provenance isn't just a log — map it to the frameworks an auditor uses (NIST AI RMF, EU AI Act, ISO 42001) so lineage becomes **assurance evidence**, not just an audit trail. (Also: define distillation / teacher→student in plain terms before leaning on it — the the reviewer-review note.)
 - **Visual:** map — **Models / LLMs** lit · PART 4 OF 12.
 
 ## Part 5 — Confidence, out-of-distribution, and escalation to the teacher
@@ -98,20 +119,30 @@ Every part maps to the internal decision records in [`references/`](references/)
 - **Takeaway:** "Evaluate in production, not at launch — and know when to hand back to the teacher."
 - **CTA:** Next part: detection is only half of it — you also have to watch what the agent actually *did*.
 - **Aligns to (decision records):** **D5, D8**; open the eval/escalation gap, **O9**. → **WS6, WS3.**
+- **Adds:** *Escalate to a human, and a stop button.* Escalation isn't only model→teacher: high-consequence steps escalate to a **human** (human-in-the-loop approval), and the fleet needs a **kill switch** to halt a runaway agent or the whole fleet. Detection and escalation are incomplete without a human control and an off-switch.
 - **Visual:** map — **Runtime Eval** lit · PART 5 OF 12.
 
-## Part 6 — Agents leave the path you drew for them
-- **One idea:** An agent can call any port, write its own tools, change its own runtime. A checkpoint at the door doesn't govern that; you need **runtime action audit and off-path detection** — watch what it did, not just what it was allowed to do.
-- **Takeaway:** "The door check tells you what an agent was allowed to do. Observability tells you what it did."
-- **CTA:** Next part: the whole map — plus cost, metering, and policy — and I start building it in the open.
+## Part 6a — Agents drift off the path you drew for them
+- **One idea:** An agent improvises: it can call any port, write its own tool, change its own runtime mid-task. A checkpoint at the door authorizes what it *may* do; it cannot govern what it invents. So we watch what it actually *did* — **runtime action audit and off-path detection** — and we choose **allow-and-observe over lock-it-down**, because a fleet we lock down never enters the registry in the first place. Detection is only half of it: we also have to **contain** what we catch, not just log it.
+- **Takeaway:** "The door check tells us what an agent was allowed to do. Observability tells us what it did — and whether to allow it or contain it."
+- **CTA:** Next part: agents don't only wander off the path. Sometimes they get *pushed* — what happens when the content an agent reads is an attack?
 - **Aligns to (decision records):** **D8**; open **O9** (flagship — governing non-MCP / dynamic behaviour), **O10**. → **WS6.**
-- **Visual:** map — **Observability** lit · PART 6 OF 12.
+- **Adds:** the **allow-and-observe vs lockdown** stance (matched to enterprise culture — the the reviewer theme); **containment**, not just detection; and the **incident-response loop** the observability data feeds: watch → investigate → contain → postmortem.
+- **Visual:** map — **Observability** lit · PART 6a OF 12.
+
+## Part 6b — Agents get pushed off the path: the adversary
+- **One idea:** An agent reads untrusted content — a tool result, a retrieved document, another agent's A2A message — and that content carries instructions that hijack it. It then acts with its *legitimate* credentials. **Prompt injection is the cause; the confused deputy is the symptom.** The defense: treat every tool output and agent message as **content, not commands**; guard the **lethal trifecta** (private data + untrusted input + an outbound channel); and verify the **MCP / tool supply chain**. This is the adversarial surface the door-and-observe model doesn't cover on its own — and the most-discussed agent risk in the field.
+- **Takeaway:** "The gateway governs what an agent is allowed to do. It can't stop an agent from being talked into misusing that permission — unless we treat what it reads as untrusted."
+- **CTA:** Next part: the whole map — cost, policy, and ownership — and we start building it in the open.
+- **Aligns to (decision records):** **D8**; open **O9**, **O10**; **adversarial / injection defense is a new gap with no ADR anchor yet** — a hole the reference must close. → **WS6.**
+- **Visual:** map — **Observability + Gateway** emphasis (the untrusted-content boundary) · PART 6b OF 12.
 
 ## Part 7 — Cost, policy, and the whole map (full reveal)
 - **One idea:** The last governance seam is **cost and policy** — token metering, cost attribution per agent, policy enforcement — and with it the map is complete. Assemble the six ideas into one reference architecture and commit to building it in the open.
 - **Takeaway:** "Here's the layer — registered, mediated, evaluated, watched, and metered. I'm going to build it in the open."
 - **CTA:** Over the next five parts, I build this — one component at a time. First up: the registry.
 - **Aligns to (decision records):** **D6**, **O4**; **D1–D11** assembled, **O1–O15** = the open ground.
+- **Adds:** *the governance-completeness layer, revealed with the map* — **risk tiering** (proportionate controls: an agent that drafts summaries vs one that moves money), **accountability** (a named human owner per agent), the **operating model + culture** stance (allow-and-observe vs lockdown, matched to the enterprise), and **value, not just cost** (meter the value an agent returns, not only its spend). On the map, **human control** (approval + kill switch) earns visible presence across the Gateway and Runtime Eval boxes.
 - **Visual:** full architecture diagram, full color · THE FULL MAP.
 
 ---
@@ -125,24 +156,28 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Idea:** Visibility is table stakes, and cross-cloud *sync* now ships (Agent 365) — but always *into* a vendor's registry. The open ground is a neutral source of truth *you* own, on open standards (**OASF** / official **MCP Registry** / **A2A** Agent Cards), reconciled outward so no walled garden owns the fleet's list of itself.
 - **Takeaway:** "You can't govern what you can't see — and you can't own the fleet if a vendor owns the registry."
 - **Aligns to (decision records):** **D1, D2**; closes/informs **O1** registry placement (→ neutral/hybrid), **O6** cross-account/cross-cloud discovery. **WS1.**
+- **Adds:** the registry carries the **governance attributes** everything else reads: a **risk tier**, a **named accountable owner**, **lifecycle state** (promote → version → deprecate → decommission → rollback), and the **memory / data surfaces** an agent touches. Register once; policy reads them everywhere.
 - **Visual:** map — Registry + Agents annotated with module names + sync arrows to the vendor registries.
 
 ## Part 9 — The Gateway, lanes 1 & 2 (agent→tool, agent→agent)
 - **Ships:** `gateway/` MCP proxy (agent→tool: policy, credential injection, audit) and A2A broker (agent→agent: discovery, authZ).
 - **Idea:** Pluggable means the agent doesn't change — it routes *through* a sidecar. Mediate what an agent may touch and who it may call.
 - **Takeaway:** "Pluggable means the agent doesn't change — it just routes through."
+- **Adds:** at the tool and A2A boundary, treat inbound content as **untrusted** (injection defense, MCP-server verification / trust) and expose a **human-approval gate** as a policy option — a call can require a person before it lands. This is where **6b**'s defenses and **Part 5**'s approval control get built.
 - **Visual:** map — Gateway + MCP Servers annotated (MCP & A2A lanes).
 
 ## Part 10 — The Gateway, lane 3 (agent→model) + identity + costing
 - **Ships:** AI-LLM router — model routing, failover, token metering + cost attribution; identity-propagation middleware carrying the end-user through every lane. This is where **Costing & Policies** lands: metering, per-agent cost attribution, and policy enforcement.
 - **Idea:** This is where the model portfolio meets governance: which agent used which model, how much, on whose behalf. Routing + metering + identity + policy in one lane.
 - **Takeaway:** "The cheapest model that works is a cost decision. Which agent may use it, on whose behalf, is a governance decision — same lane."
+- **Adds:** meter **value, not just cost** per agent; and enforce **data scoping** through the identity thread (what the person may see bounds what the agent returns) — data governance riding the lane that already carries identity.
 - **Visual:** map — Models/LLMs + Costing & Policies annotated (AI-LLM lane + identity thread).
 
 ## Part 11 — Runtime eval, escalation & observability
 - **Ships:** `eval/` confidence / out-of-distribution hooks + escalation-to-teacher policy with logged decisions; `observability/` runtime action audit + off-path behavior detection.
 - **Idea:** Governance you can't buy: detect the edge, escalate, and watch what agents actually do — because they improvise.
 - **Takeaway:** "The door check tells you what an agent was allowed to do. Observability tells you what it did."
+- **Adds:** build the runtime controls the concept parts promised — the **kill switch and human-approval hooks** (Part 5), **injection / exfiltration detection** and **memory-poisoning** checks (6b), and the **incident-response loop** (6a): observability data feeds investigate → contain → postmortem.
 - **Visual:** map — Runtime Eval + Observability annotated.
 
 ## Part 12 — Ship: the Agent Fleet Governance Layer (finale)
@@ -151,6 +186,7 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Idea:** Cost was solved for you by the market. Governance, you build. Here's a starting point — fork it, break it, tell me what's missing.
 - **Takeaway:** "Cost was solved for you. Governance, you build. Here's a starting point."
 - **CTA:** repo link · star/fork · feedback · "what would you add?"
+- **Adds:** **govern the governor** — the layer's own security and **tamper-evident audit** (the gateway is a single point of failure and an attack target) — and make the reference **emit compliance / assurance artifacts** (the evidence Part 4 mapped to frameworks), not just logs.
 - **Visual:** the full map as a carousel + repo/README hero card.
 
 ---
@@ -164,6 +200,8 @@ A reference implementation that sits **between agents and what they consume**, w
 - `eval/` — confidence / out-of-distribution hooks and an escalation-to-teacher policy with logged decisions. *(Part 11)*
 - `observability/` — runtime action audit and off-path behavior detection. *(Part 11)*
 - **Costing & Policies** — token metering, per-agent cost attribution, and policy enforcement. Largely realized in the gateway's AI-LLM lane (metering) plus a policy surface; a dedicated `src/` module is still an open decision (the diagram carries it as the fifth governance box). *(Part 10)*
+
+- **Cross-cutting (from the completeness pass):** **untrusted-content / injection defense** (gateway + observability), **human control** — approval gate + fleet **kill switch** (gateway + eval), **risk tier / accountable owner / lifecycle state** as registry attributes that drive policy, **memory & data governance**, and **assurance-evidence** output. These ride the five boxes rather than adding a sixth module — except **human control**, which the map surfaces as a visible cross-box control.
 
 Design stance: open standards (MCP, A2A), provider-agnostic, sidecar deploy, reference-quality (clarity over completeness).
 
