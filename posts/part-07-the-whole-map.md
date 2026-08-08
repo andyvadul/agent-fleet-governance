@@ -4,6 +4,8 @@
 
 *🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart7.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
+*⚠️ **Pre-publish gate — before flipping the repo public:** private research notes must never have entered git history. `docs/gartner/` is untracked and gitignored (as of 2026-08-06); verify `git log --all -- docs/gartner/` returns empty and `git status` shows nothing staged from that folder. The local copies stay on the machine — they just never ship.*
+
 ---
 
 ![Governable Intelligence, Part 7: the whole map. Registry, Gateway, Runtime Eval, Observability, and Costing & Policies over the agents, MCP servers, and models they govern](assets/heropart7-mobile.png)

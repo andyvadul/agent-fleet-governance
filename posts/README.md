@@ -14,7 +14,7 @@ A 12-part build-in-public run (13 posts — Part 6 splits into **6a** / **6b**),
 | 1 | [Manifesto](part-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-part02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
 | 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | `architecture-part03.png` | [posted 2026-07-29](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) |
-| 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing is agent behavior (safety, not cost) + provenance | *(models / LLMs lit)* | drafted |
+| 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing is agent behavior (safety, not cost) + provenance | `architecture-part04.png` | drafted |
 | 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher, to a human, and know the kill switch | *(runtime eval lit)* | planned |
 | 6a | Agents drift off the path | Off-path detection; allow-and-observe, not lockdown | *(observability lit)* | planned |
 | 6b | Agents get pushed off the path | Prompt injection: treat what an agent reads as content, not commands | *(observability + gateway)* | planned |
@@ -38,6 +38,9 @@ A 12-part build-in-public run (13 posts — Part 6 splits into **6a** / **6b**),
 - `architecture.svg` / `architecture.png` — the columnar **full-reveal master** (all five governance boxes + all three resource columns lit; the Part 7 state). Rebuilt to match the Part 2 design.
 - `heropart3-mobile.svg` / `heropart3-mobile.png` — **Part 3 feed image: portrait 4:5 (1080×1350), mobile-first.** Stepper "PART 3 OF 12 · THE GATEWAY"; headline "We carry the person, not just the prompt"; Gateway lit in the strip (Registry marked done), MCP Servers row lit.
 - `architecture-part03.svg` / `.png` — the **Part 3 frame** of the fill-in map: Registry marked done (✓ Part 2), **Gateway** lit as the focus (three lanes + identity end-to-end), **MCP Servers** column lit (internal / vendor tiers); Runtime Eval / Observability / Costing and the Models column greyed. Re-cut on the columnar design (replaces the old horizontal variant).
+- `heropart4-mobile.svg` / `heropart4-mobile.png` — **Part 4 feed image: portrait 4:5 (1080×1350), mobile-first.** Stepper "PART 4 OF 12 · MODELS / LLMs"; headline "Routing the model is a safety decision"; Registry + Gateway marked done in the strip; **Models / LLMs row lit** (`● PART 4`).
+- `heropart4.svg` / `heropart4.png` — Part 4 landscape hero (1200×627): agent → AI-LLM lane → teacher/student portfolio, escalation at the edge dashed. Use as link-preview card / audio wrap.
+- `architecture-part04.svg` / `.png` — the **Part 4 frame** of the fill-in map: Registry ✓ Part 2 and Gateway ✓ Part 3 marked done (AI-LLM lane flagged "this part"), **Models / LLMs column lit** as the focus — frontier teacher + distilled student with the amber escalate-at-the-edge arrow; Runtime Eval teased "lights up next part"; runtime path 1-2-3 re-pointed at the model lane, planes note in the legend.
 - `render/` — SVG→PNG scripts. `render.js` renders the heroes/master; `mkstep.js` is the old dim-mask lit-layer generator (predates the columnar redesign). Node + `sharp`.
 
 ## Posting checklist (per part)

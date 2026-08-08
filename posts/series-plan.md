@@ -81,6 +81,19 @@ The arc was audited against the full picture of agentic governance. The series i
 
 **Two are load-bearing enough to be surfaced explicitly:** the adversary (now **6b**) and human control (kill switch/approval — folded into **5**, **9**, **11**). Human control is prominent enough to earn visible presence on the Part 7 map, sitting across the Gateway and Runtime Eval boxes.
 
+## analyst cross-check (2026-08-06)
+
+The arc was checked against analyst's agentic references (multi-agent outer/inner architecture, MCP server practices, and the APIM reference architectures — synthesis in `docs/gartner/README.md`, a **local, untracked folder of private notes**). Verdict: a strong mirror. Their three AI gateways are the three lanes; their explicit data-plane/control-plane split is Parts 4/10's spine; their registries, evals, guardrails, and FinOps map onto the five governance boxes. Their own MCP reference flow even drops the person at the last hop (the back-end call runs on the MCP server's identity) — confirming the series' flagship seam. Uniquely ours and absent there: routing-as-safety, escalation-to-teacher, allow-and-observe, vendor-neutral ownership. Gaps folded in below, each marked **Adds (2026-08-06, analyst cross-check)**:
+
+| Gap | Lands in |
+|---|---|
+| Guardrails as a named runtime layer (input/behavior/**output** filtering) | **11** |
+| Tool-execution sandbox as an enforcement/containment point | **6a** (concept), **11** (build) |
+| PDP/PEP vocabulary — map the lanes onto standard IAM terms | **9** (extends **10**'s planes spine) |
+| Inbound door — the A2A broker is bidirectional | **9** |
+| Multi-agent transaction management — explicit out-of-scope note | **7** |
+| Shadow agents / shadow MCP servers + the federation argument | **8** |
+
 ---
 
 # PART I — CONCEPT (Parts 1–7)
@@ -112,6 +125,7 @@ The arc was audited against the full picture of agentic governance. The series i
 - **CTA:** Next part: a cheap student model is fine until it hits the edge of its competence — how do you catch that in production?
 - **Aligns to (decision records):** **D5** (routing), **D1** (lineage); open **O1**, the eval/escalation gap. → **WS1, WS3.**
 - **Adds:** *Compliance mapping.* Provenance isn't just a log — map it to the frameworks an auditor uses (NIST AI RMF, EU AI Act, ISO 42001) so lineage becomes **assurance evidence**, not just an audit trail. (Also: define distillation / teacher→student in plain terms before leaning on it — the the reviewer-review note.)
+- **Adds (2026-08-06):** the *control/data-plane beat* — one short paragraph after the escalation bullets: escalation **policy** is control plane (the gateway sets it at the door, off the hot path); the escalation **act** is data plane (hot path, at the agent's side, reporting back). Pre-empts the "didn't Part 3 say the gateway stays off the hot path?" objection. Vocabulary only here — the full treatment is Part 10's spine.
 - **Visual:** map — **Models / LLMs** lit · PART 4 OF 12.
 
 ## Part 5 — Confidence, out-of-distribution, and escalation to the teacher
@@ -128,6 +142,7 @@ The arc was audited against the full picture of agentic governance. The series i
 - **CTA:** Next part: agents don't only wander off the path. Sometimes they get *pushed* — what happens when the content an agent reads is an attack?
 - **Aligns to (decision records):** **D8**; open **O9** (flagship — governing non-MCP / dynamic behaviour), **O10**. → **WS6.**
 - **Adds:** the **allow-and-observe vs lockdown** stance (matched to enterprise culture — the the reviewer theme); **containment**, not just detection; and the **incident-response loop** the observability data feeds: watch → investigate → contain → postmortem.
+- **Adds (2026-08-06, analyst cross-check):** the **tool-execution sandbox** as a containment point — an agent-written tool has to run *somewhere*, and that somewhere is an enforcement point: contain the tool it invented, not just log it. Concept here; the sandbox hook ships in **Part 11**.
 - **Visual:** map — **Observability** lit · PART 6a OF 12.
 
 ## Part 6b — Agents get pushed off the path: the adversary
@@ -143,6 +158,7 @@ The arc was audited against the full picture of agentic governance. The series i
 - **CTA:** Over the next five parts, I build this — one component at a time. First up: the registry.
 - **Aligns to (decision records):** **D6**, **O4**; **D1–D11** assembled, **O1–O15** = the open ground.
 - **Adds:** *the governance-completeness layer, revealed with the map* — **risk tiering** (proportionate controls: an agent that drafts summaries vs one that moves money), **accountability** (a named human owner per agent), the **operating model + culture** stance (allow-and-observe vs lockdown, matched to the enterprise), and **value, not just cost** (meter the value an agent returns, not only its spend). On the map, **human control** (approval + kill switch) earns visible presence across the Gateway and Runtime Eval boxes.
+- **Adds (2026-08-06, analyst cross-check):** an explicit **out-of-scope** line — multi-agent coordination internals (cross-agent transaction management, rollback/compensation when a chain partially fails) are inner-architecture, not the sidecar layer's job; name the omission so it reads as a choice. And the reveal's sharpest foil: *the plumbing mirrors API management — the mainstream view is right about that. The governance doesn't, because this consumer improvises (6a), gets attacked through what it reads (6b), and acts on a person's behalf (3).*
 - **Visual:** full architecture diagram, full color · THE FULL MAP.
 
 ---
@@ -157,6 +173,7 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Takeaway:** "You can't govern what you can't see — and you can't own the fleet if a vendor owns the registry."
 - **Aligns to (decision records):** **D1, D2**; closes/informs **O1** registry placement (→ neutral/hybrid), **O6** cross-account/cross-cloud discovery. **WS1.**
 - **Adds:** the registry carries the **governance attributes** everything else reads: a **risk tier**, a **named accountable owner**, **lifecycle state** (promote → version → deprecate → decommission → rollback), and the **memory / data surfaces** an agent touches. Register once; policy reads them everywhere.
+- **Adds (2026-08-06, analyst cross-check):** borrow the vocabulary the audience already fears — **shadow agents / shadow MCP servers** (the unregistered actor is the agentic "shadow API"); and the **federation argument**: one neutral control plane over many distributed gateways is the pattern API management already proved for hybrid/multicloud — the registry is that control plane's record.
 - **Visual:** map — Registry + Agents annotated with module names + sync arrows to the vendor registries.
 
 ## Part 9 — The Gateway, lanes 1 & 2 (agent→tool, agent→agent)
@@ -164,6 +181,8 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Idea:** Pluggable means the agent doesn't change — it routes *through* a sidecar. Mediate what an agent may touch and who it may call.
 - **Takeaway:** "Pluggable means the agent doesn't change — it just routes through."
 - **Adds:** at the tool and A2A boundary, treat inbound content as **untrusted** (injection defense, MCP-server verification / trust) and expose a **human-approval gate** as a policy option — a call can require a person before it lands. This is where **6b**'s defenses and **Part 5**'s approval control get built.
+- **Adds (2026-08-06):** the **network fence** — governed MCP servers admit traffic only from the governed path (network policy: mesh/mTLS identity, security groups, private endpoints), making the gateway *mandatory rather than advisory* and the inline proxy non-bypassable for servers that can't validate grants themselves. Explicitly scoped: the fence guards the governed systems of record only; what an agent invents stays allow-and-observe (**6a**). Deployment half documented in `src/gateway/mcp/README.md`.
+- **Adds (2026-08-06, analyst cross-check):** adopt the standard IAM terms — the gateway is the **PDP** (policy decision point), the local checkpoint the **PEP** (enforcement point) — so architects can map the lanes onto the reference frames they already use (extends Part 10's control/data-plane spine). And make the A2A broker explicitly **bidirectional**: it governs external agents calling *into* the fleet, not just our agents calling out.
 - **Visual:** map — Gateway + MCP Servers annotated (MCP & A2A lanes).
 
 ## Part 10 — The Gateway, lane 3 (agent→model) + identity + costing
@@ -171,6 +190,7 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Idea:** This is where the model portfolio meets governance: which agent used which model, how much, on whose behalf. Routing + metering + identity + policy in one lane.
 - **Takeaway:** "The cheapest model that works is a cost decision. Which agent may use it, on whose behalf, is a governance decision — same lane."
 - **Adds:** meter **value, not just cost** per agent; and enforce **data scoping** through the identity thread (what the person may see bounds what the agent returns) — data governance riding the lane that already carries identity.
+- **Spine (added 2026-08-06, reframed 2026-08-08):** the **control-plane / data-plane split** — both planes belong to the gateway; it is a two-plane system. Its *control plane* is the door Part 3 drew: routing policy (allowed tiers, who may escalate, on whose behalf, within what budget), authn/authz, token minting — consulted when policy is set and when a grant is minted, off the hot path. Its *data plane* is the router at the agent's side: per-request model choice, failover, and the escalation call to the teacher — in the hot path, enforcing control-plane policy locally and streaming decisions + token counts back up; still the gateway, just its distributed half. This is how lane 3 keeps Part 3's off-the-hot-path promise without a per-token proxy tax, and it frames the market read (agentgateway et al. ship the data plane; the open ground is the control plane + the identity thread). Part 4 seeds the vocabulary in one beat; Part 10 is the full treatment.
 - **Visual:** map — Models/LLMs + Costing & Policies annotated (AI-LLM lane + identity thread).
 
 ## Part 11 — Runtime eval, escalation & observability
@@ -178,6 +198,7 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Idea:** Governance you can't buy: detect the edge, escalate, and watch what agents actually do — because they improvise.
 - **Takeaway:** "The door check tells you what an agent was allowed to do. Observability tells you what it did."
 - **Adds:** build the runtime controls the concept parts promised — the **kill switch and human-approval hooks** (Part 5), **injection / exfiltration detection** and **memory-poisoning** checks (6b), and the **incident-response loop** (6a): observability data feeds investigate → contain → postmortem.
+- **Adds (2026-08-06, analyst cross-check):** **guardrails as a named runtime layer** — input/behavior/**output** filtering hooks shipping alongside eval; the output side (filter what an agent *emits* before it lands) is the piece 6b's inbound-content stance doesn't cover. Plus the **tool-execution sandbox PEP** from 6a, built here: containment where invented tools actually run.
 - **Visual:** map — Runtime Eval + Observability annotated.
 
 ## Part 12 — Ship: the Agent Fleet Governance Layer (finale)

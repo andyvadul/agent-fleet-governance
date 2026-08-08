@@ -15,6 +15,13 @@ Mediates an agent calling a **model**. This is where the model portfolio meets g
 
 Routing a model *inside an autonomous agent* is a safety decision, not just a cost one — safe-on-the-teacher is not safe-on-the-student. This lane is where that decision is made, metered, and recorded.
 
+## Deployment: two planes
+
+The lane is a two-plane system (Part 4 seeds the vocabulary; Part 10 is the full treatment):
+
+- **Control plane** — the gateway's door: holds the routing policy (allowed model tiers, who may escalate, on whose behalf, within what budget), authn/authz, and mints the scoped token. Off the hot path.
+- **Data plane** — the **routing sidecar**: rides in the agent's deployment, makes the per-request choice (model, failover, escalation to the teacher) in the hot path, validates the token locally, and streams decisions + token counts back up. Build once, clip onto any agent regardless of framework. The gateway owns and versions the sidecar, so the escalation log is written by code the agent can't edit — audit integrity comes from ownership, not trust.
+
 ## Interface (draft)
 
 `route(request, agent_ctx, user_ctx) -> (model, response)` · `meter(agent_id, model_id, tokens, cost)` · escalation callback into `eval/`.

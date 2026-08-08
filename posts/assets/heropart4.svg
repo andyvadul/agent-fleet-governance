@@ -1,0 +1,78 @@
+<svg width="1200" height="627" viewBox="0 0 1200 627" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/>
+      <stop offset="0.55" stop-color="#0D172A"/>
+      <stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx="0.82" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#1E3A5F" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0D172A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stackGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="ahC" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#38BDF8"/>
+    </marker>
+    <marker id="ahA" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="627" fill="url(#bg)"/>
+  <rect width="1200" height="627" fill="url(#horizon)"/>
+
+  <!-- ===== right-side "one lane, two models, escalate at the edge" metaphor ===== -->
+  <ellipse cx="880" cy="322" rx="215" ry="250" fill="url(#stackGlow)"/>
+
+  <!-- Agent (left) -->
+  <rect x="648" y="286" width="120" height="76" rx="12" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="1.6"/>
+  <circle cx="668" cy="312" r="5" fill="#FBBF24"/>
+  <path d="M660 324 Q668 312 676 324" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="690" y="320" fill="#F4F7FB" font-size="17" font-weight="700">Agent</text>
+  <text x="662" y="348" fill="#9FB0C4" font-size="11.5">acts on the answer</text>
+
+  <!-- Router gate (center) -->
+  <rect x="810" y="176" width="78" height="300" rx="16" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2.2"/>
+  <text x="849" y="326" text-anchor="middle" transform="rotate(-90 849 326)" fill="#38BDF8" font-size="13.5" font-weight="800" letter-spacing="2">AI-LLM LANE</text>
+
+  <!-- agent -> lane, with the task on the wire -->
+  <line x1="770" y1="324" x2="806" y2="324" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2" marker-end="url(#ahC)"/>
+  <text x="782" y="303" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="700">the task</text>
+  <circle cx="782" cy="313" r="4.5" fill="#FBBF24"/>
+
+  <!-- two models -->
+  <!-- Teacher -->
+  <rect x="926" y="204" width="216" height="74" rx="12" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="948" y="238" fill="#F4F7FB" font-size="18" font-weight="800">Teacher <tspan fill="#8A98AD" font-size="14" font-weight="600">&#183; frontier</tspan></text>
+  <text x="948" y="261" fill="#B7C4D6" font-size="12.5">the hard cases, safe at the edges</text>
+  <path d="M888 290 C 906 264, 912 248, 922 242" fill="none" stroke="#38BDF8" stroke-opacity="0.8" stroke-width="1.8" marker-end="url(#ahC)"/>
+
+  <!-- Student -->
+  <rect x="926" y="352" width="216" height="74" rx="12" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="948" y="386" fill="#F4F7FB" font-size="18" font-weight="800">Student <tspan fill="#8A98AD" font-size="14" font-weight="600">&#183; distilled</tspan></text>
+  <text x="948" y="409" fill="#B7C4D6" font-size="12.5">cheap, fast, the routine majority</text>
+  <path d="M888 358 C 906 380, 912 388, 922 390" fill="none" stroke="#38BDF8" stroke-opacity="0.8" stroke-width="1.8" marker-end="url(#ahC)"/>
+
+  <!-- escalation: student -> teacher at the edge -->
+  <path d="M1148 348 C 1170 322, 1170 306, 1148 282" fill="none" stroke="#FBBF24" stroke-opacity="0.9" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahA)"/>
+  <text x="1034" y="320" text-anchor="middle" fill="#FBBF24" font-size="10.5" font-weight="700">at the edge, escalate &#183; logged</text>
+
+  <!-- caption -->
+  <text x="648" y="556" fill="#38BDF8" font-size="12" font-weight="700" letter-spacing="1">ONE LANE &#183; ROUTED BY POLICY &#183; ESCALATED AT THE EDGE</text>
+
+  <!-- ===== left-side text ===== -->
+  <text x="70" y="150" fill="#FBBF24" font-size="18" font-weight="700" letter-spacing="2.5">PART 4 OF 12 &#183; MODELS / LLMs</text>
+
+  <text x="68" y="238" fill="#F4F7FB" font-size="50" font-weight="800" letter-spacing="-0.5">Routing the model</text>
+  <text x="68" y="300" fill="#F4F7FB" font-size="50" font-weight="800" letter-spacing="-0.5">is a <tspan fill="#38BDF8">safety</tspan> decision.</text>
+
+  <text x="70" y="372" fill="#B7C4D6" font-size="21" font-weight="400">The cheapest model that works is a</text>
+  <text x="70" y="402" fill="#B7C4D6" font-size="21" font-weight="400">cost rule in a chatbot. Inside an agent</text>
+  <text x="70" y="432" fill="#B7C4D6" font-size="21" font-weight="400">that acts, that rule is the safety policy.</text>
+
+  <line x1="72" y1="565" x2="118" y2="565" stroke="#38BDF8" stroke-width="3"/>
+  <text x="70" y="600" fill="#8A98AD" font-size="15" font-weight="600">Andy Vadul&#160;&#160;·&#160;&#160;Principal Enterprise Architect, Applied AI &amp; Agentic Architecture</text>
+</svg>

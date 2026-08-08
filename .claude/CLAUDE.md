@@ -29,7 +29,7 @@ src/          the governance layer — module stubs, each with a README
 
 ## Conventions
 
-**Posts:** one idea each, ~500–700 words; hook in the first 3 lines; plain-language lead with MCP/A2A/three-lane as support; a single quotable takeaway; CTA to next part; `#GovernableIntelligence`. Match the tone of Parts 1–3 (rigorous, honest, no hype). Own the idea — reference others tangentially, never by name.
+**Posts:** one idea each, published as long-form LinkedIn Articles the size of Part 1 (~1,100-word body) — don't compress key arguments into one-liners; give the objection-and-answer beats room. Hook in the first 3 lines; plain-language lead with MCP/A2A/three-lane as support; a single quotable takeaway; CTA to next part; `#GovernableIntelligence`. Match the tone of Parts 1–3 (rigorous, honest, no hype). Own the idea — reference others tangentially, never by name.
 
 **Code:** pluggable sidecar (the agent doesn't change); open standards (MCP, A2A); provider-agnostic; gateway off the hot path; reference-quality over production-complete. Follow each module's README as its spec.
 

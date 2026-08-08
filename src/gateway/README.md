@@ -14,6 +14,10 @@ Every lane carries the **initiating user's identity** (impersonation-style: serv
 
 The gateway is an enforcement and metering point, not a per-message proxy. Working model: the caller gets a short-lived, scoped token, then talks **directly** to the target for the rest of the session. The gateway authorizes and records; it does not sit in the middle of every message.
 
+For the `ai-llm/` lane this refines into **two planes**, both the gateway's: policy and token minting at the door (control plane, off the hot path), and a gateway-owned **routing sidecar** in the agent's deployment making per-request decisions locally (data plane, in the hot path) — see [`ai-llm/`](ai-llm/).
+
 ## Not everything goes through the gateway
 
 An agent can call any port, write its own tools, and change its runtime. The gateway governs the paths it's on; [`observability/`](../observability/) covers the rest. Design the gateway assuming it is necessary but not sufficient.
+
+The converse holds too: on the paths it **does** govern, the gateway is mandatory, not advisory — a governed MCP server sits behind network policy that admits only the governed path (see [`mcp/`](mcp/)), so an agent can't step around the checkpoint to reach a system of record directly.

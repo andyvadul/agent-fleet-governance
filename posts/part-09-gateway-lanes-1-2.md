@@ -48,6 +48,8 @@ When an agent calls a tool, the proxy does three plain things before the call la
 
 The design that keeps this affordable is mint-then-step-aside. The proxy grants a **scoped grant** at the door, a short-lived permission token bounded to one tool, one task, and one person, and then it gets out of the way. The agent reuses that grant to talk to the tool directly, so a burst of calls touches the gateway once, when the grant is minted, not on every message. Enforcement at the door, direct traffic after.
 
+One more piece makes that honest: the **network fence**. A grant is only a lock if the door has no other key, so a governed MCP server is also fenced at the network: security policy admits only the governed path, the gateway and its sidecars, and a direct connection from anywhere else never reaches the port. The server checks the grant at the application layer; the network keeps ungoverned traffic from arriving to try. The fence matters twice over for a server that cannot validate our grants itself, a third-party MCP server, say: the proxy stays inline for those, and the fence is what stops an agent from stepping around it. And this is not lockdown creeping back in. The fence guards the systems of record we already govern; what an agent invents on its own, a port it opens, a tool it writes, stays allow-and-observe, Part 6a's ground.
+
 > [Code walkthrough: the MCP proxy `authorize()` path — validate the agent's token, mint a scoped grant carrying the user context, inject the target credential, write the audit record — TODO once src/gateway/ is implemented]
 
 ## Lane 2: the A2A broker, who an agent may call
