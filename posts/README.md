@@ -14,16 +14,16 @@ A 12-part build-in-public run (13 posts — Part 6 splits into **6a** / **6b**),
 | 1 | [Manifesto](part-01-manifesto.md) | You deploy agents, not models | `hero.png` | [posted 2026-07-19](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) |
 | 2 | [The unit is the agent](part-02-agent-is-the-unit.md) | Register actors, not models | `architecture-part02.png` | [posted 2026-07-22](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) |
 | 3 | [The gateway](part-03-the-gateway.md) | Carry the person, not just the prompt (MCP + A2A) | `architecture-part03.png` | [posted 2026-07-29](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) |
-| 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing is agent behavior (safety, not cost) + provenance | `architecture-part04.png` | drafted |
-| 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher, to a human, and know the kill switch | *(runtime eval lit)* | planned |
-| 6a | Agents drift off the path | Off-path detection; allow-and-observe, not lockdown | *(observability lit)* | planned |
-| 6b | Agents get pushed off the path | Prompt injection: treat what an agent reads as content, not commands | *(observability + gateway)* | planned |
-| 7 | The whole map (full reveal) | Cost, policy, risk & ownership; build in the open | `architecture.png` (full) | planned |
-| 8 | The Registry | Neutral registry, synced across clouds — the open answer to Agent 365 | *(registry + agents · code)* | planned |
-| 9 | The Gateway, lanes 1 & 2 | MCP proxy + A2A broker; untrusted-content defense | *(gateway + MCP · code)* | planned |
-| 10 | The Gateway, lane 3 | Model router + identity + metering (cost & value) | *(models + costing · code)* | planned |
-| 11 | Runtime eval & observability | OOD → escalate, action audit, off-path + kill switch | *(eval + observability · code)* | planned |
-| 12 | Ship it | The assembled pluggable, forkable layer (PDF carousel) | `architecture.png` (carousel) | planned |
+| 4 | [Routing is a safety decision](part-04-routing-is-a-safety-decision.md) | Model routing is agent behavior (safety, not cost) + provenance | `architecture-part04.png` | [posted 2026-08-08](https://www.linkedin.com/pulse/routing-model-inside-agent-safety-decision-andy-vadul-vvqee/) |
+| 5 | Confidence, OOD & escalation | Evaluate in production; escalate to the teacher, to a human, and know the kill switch | *(runtime eval lit)* | drafted |
+| 6a | Agents drift off the path | Off-path detection; allow-and-observe, not lockdown | *(observability lit)* | drafted |
+| 6b | Agents get pushed off the path | Prompt injection: treat what an agent reads as content, not commands | *(observability + gateway)* | drafted |
+| 7 | The whole map (full reveal) | Cost, policy, risk & ownership; build in the open | `architecture.png` (full) | drafted |
+| 8 | The Registry | Neutral registry, synced across clouds — the open answer to Agent 365 | *(registry + agents · code)* | drafted |
+| 9 | The Gateway, lanes 1 & 2 | MCP proxy + A2A broker; untrusted-content defense | *(gateway + MCP · code)* | drafted |
+| 10 | The Gateway, lane 3 | Model router + identity + metering (cost & value) | *(models + costing · code)* | drafted |
+| 11 | Runtime eval & observability | OOD → escalate, action audit, off-path + kill switch | *(eval + observability · code)* | drafted |
+| 12 | Ship it | The assembled pluggable, forkable layer (PDF carousel) | `architecture.png` (carousel) | drafted |
 
 *Build parts 8–12: module + workstream detail in [ROADMAP](../ROADMAP.md).*
 

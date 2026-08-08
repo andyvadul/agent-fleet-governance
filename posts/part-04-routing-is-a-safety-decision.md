@@ -1,4 +1,6 @@
-# Part 4: "Routing a model inside an agent is a safety decision"
+# Part 4 (posted 2026-08-08 · long-form): "Routing a model inside an agent is a safety decision"
+
+*Live: https://www.linkedin.com/pulse/routing-model-inside-agent-safety-decision-andy-vadul-vvqee/*
 
 *Publish as a LinkedIn **Article** (long-form, ~1,100 words), like Parts 1–3. **Feed image (the single portrait 4:5 image you upload, legible on mobile): `assets/heropart4-mobile.png`.** Landscape hero (link preview / audio wrap): `assets/heropart4.png`. In-article full map (tap to zoom): `assets/architecture-part04.png` — **Models/LLMs lit** (teacher + student, escalation at the edge), Registry ✓ Part 2 and Gateway ✓ Part 3 marked done, Runtime Eval teased "lights up next part" (PART 4 OF 12). Series tag: #GovernableIntelligence*
 
@@ -12,7 +14,7 @@
 
 **Andy Vadul**
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
-*(draft)*
+August 8, 2026
 
 > 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
