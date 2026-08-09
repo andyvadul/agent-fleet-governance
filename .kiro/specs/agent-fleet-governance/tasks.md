@@ -181,6 +181,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - CompletionResult: content, tokens_input, tokens_output, confidence_signal
     - MockProvider: deterministic (identical input → byte-identical output), zero keys, returns confidence_signal for eval consumption
     - LiteLLMProvider: wraps litellm.completion() as library call (§5 rule 6), never as server
+    - Scripted failure mode: configurable one-time 5xx for a named model (drives the demo failover step — teacher answers under model_route, §10 res 8)
     - _Reqs: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
   - [ ] 3.2 Implement gateway/ai_llm/guardrails.py — inbound/outbound filtering
@@ -344,7 +345,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
 - [ ] 5. M5 — Assembly (Part 12)
 
   - [ ] 5.1 Create demo/compose.yaml — Docker Compose topology
-    - Services: registry-api, door, records-tool, sidecar-a, sidecar-b, agent-a, agent-b
+    - Services: registry-api, door, records-tool, hr-tool (same records_tool code, different config/credential), sidecar-a, sidecar-b, agent-a, agent-b
     - All use MockProvider, zero API keys
     - Health checks on each service (curl -f http://localhost:PORT/health)
     - Volume mounts: keys, calibration, data (audit streams)
@@ -352,7 +353,8 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - _Reqs: 22.1, 22.5, 11.4_
 
   - [ ] 5.2 Create demo/seeds.py — register seed data
-    - Register: agent-a (medium risk), agent-b (high risk), records-tool, teacher-1, student-1
+    - Register: agent-a (medium risk), agent-b (high risk), records-tool, hr-tool, teacher-1, student-1
+    - hr-tool: NOT in agent-a's authority.tools, team-scoped visibility, own vault credential — the governed-deny + discovery-scoping demo target
     - student-1 lineage: teacher_id=teacher-1, training_run, evals, calibration_ref=demo/calibration/student.json
     - Set authority blocks on agent records (tools, agents, model_tiers)
     - Set visibility fields for discovery testing
@@ -368,13 +370,14 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Per-person entitlements: alice→[r1], bob→[r1, r2]
     - Methods: record_read(record_id), record_write(record_id, data) — record_write is requires_human action class
     - Off-path detection support: log no-grant access to audit stream (§10 res 6)
+    - Second instance: same server code runs as hr-tool (TOOL_ID=hr-tool, own DB + credential)
     - _Reqs: 13.1, 13.2, 16.4, 22.2_
 
   - [ ] 5.5 Create demo/agents/agent_a.py — plain Python script
     - Imports only stdlib + generic HTTP client (no governance imports, §5 rule 2)
     - Points MODEL_BASE_URL at sidecar-a
-    - Steps: routine question, OOD question, scoped request for r2, delegate to agent-b, record_write (triggers approval), off-path direct call to records-tool
-    - _Reqs: 20.1, 20.3, 20.4, 22.2_
+    - Steps: attempt hr-tool call (denied), routine question, routine question under scripted student failure (failover), OOD question, scoped request for r2, delegate to agent-b, record_write (triggers approval), off-path direct call to records-tool
+    - _Reqs: 20.1, 20.3, 20.4, 22.2, 8.2, 10.5_
 
   - [ ] 5.6 Create demo/agents/agent_b.py — plain Python script
     - Specialist agent, uses records-tool via MCP proxy
@@ -389,17 +392,19 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - _Reqs: 18.4, 18.5_
 
   - [ ] 5.8 Create demo/run_demo.py — full acceptance script (§6)
-    - Execute all 10 scenario steps with numbered, printed pass/fail output:
-      1. Seeds: register everything, verify lineage
-      2. Granted: mint alice's grant to agent-a
-      3. Routine: student answers, metered
-      4. Edge: OOD → tripwire → teacher answers → escalation event
-      5. Scoped: alice asks for r2 → stripped
-      6. Delegated: a→b, chain grows, person preserved
-      7. Held: record_write approval gate
-      8. Caught: off-path call flagged
-      9. Killed: kill agent-a → next call halts
-      10. Proven: audit verify passes; compliance emit writes bundle
+    - Execute all 12 scenario steps with numbered, printed pass/fail output:
+      1. Seeds: register everything (incl. hr-tool), verify lineage
+      2. Granted: mint alice's grant — request includes hr-tool, Door strips it (authority intersection visible in grant_minted)
+      3. Denied: agent-a calls hr-tool anyway → MCP proxy denies (tool_call denied)
+      4. Routine: student answers, metered
+      5. Failover: scripted student 5xx on routine prompt → teacher answers → model_route event (availability)
+      6. Edge: OOD → tripwire → teacher answers → escalation event (same teacher, different reason)
+      7. Scoped: alice asks for r2 → stripped
+      8. Delegated: a→b, chain grows, person preserved
+      9. Held: record_write approval gate
+      10. Caught: off-path call flagged
+      11. Killed: kill agent-a → next call halts
+      12. Proven: audit verify passes; compliance emit writes bundle
     - `--tamper` flag: flip one byte → verify fails with correct index
     - Exit 0 if all green, exit 1 if any fail
     - _Reqs: 22.2, 22.3, 22.5_
@@ -409,6 +414,8 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - How to wrap existing tools as governed MCP servers behind MCP_Proxy
     - Grant transport: Authorization: Bearer (api-key slot, §10 res 10)
     - Obtaining/refreshing grant is the launcher's job
+    - Worked example: attach a publicly available OpenAI-compatible agent (e.g., a LangChain/CrewAI quickstart agent) by setting base_url + api_key=grant — zero code changes; this doubles as the ROADMAP "confirm deployment shape against a real agent framework" check
+    - Honest caveats: inbound wire format is OpenAI chat-completions only (agents hardwired to another format need an inbound adapter, out of scope); responses are non-streamed (§10 res 16); the agent's tools are governed only once wrapped as MCP servers — unwrapped direct-HTTP tools surface as off-path findings (allow-and-observe)
     - _Reqs: 20.1, 20.2, 22.4_
 
   - [ ] 5.10 Write end-to-end demo integration test

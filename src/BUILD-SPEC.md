@@ -89,9 +89,9 @@ src/
     verify.py               # `aifg audit verify` — recompute chains, fail on tamper
     compliance.py           # emit evidence bundle (JSON+MD) grouped by framework tag
 demo/
-  compose.yaml              # registry-api, door, records-tool, sidecar-a, sidecar-b, agent-a, agent-b
+  compose.yaml              # registry-api, door, records-tool, hr-tool, sidecar-a, sidecar-b, agent-a, agent-b
   seeds.py                  # registers: 2 agents, 1 tool, 2 models (teacher+student w/ lineage+calibration_ref)
-  records_tool/             # MCP server over SQLite: per-person entitlements (alice: r1; bob: r1,r2)
+  records_tool/             # MCP server over SQLite: per-person entitlements (alice: r1; bob: r1,r2); same code also runs the hr-tool instance (different config + credential)
   agents/agent_a.py         # plain script: asks its sidecar; delegates one task to B via broker
   agents/agent_b.py         # plain script: specialist; uses records tool
   calibration/student.json  # canned calibration table + OOD reference inputs
@@ -125,18 +125,20 @@ Behaviors: lifecycle enforcement (grants only to `registered|promoted` records �
 
 ## 6. The demo scenario (this is the acceptance test — and the essays' running example)
 
-Actors: person **alice** (entitled to record r1 only) and **bob** (r1+r2); **agent-a** (assistant, risk_tier medium), **agent-b** (specialist, risk_tier high); **records-tool** (MCP server over a seeded SQLite); models **teacher-1** (mock frontier) and **student-1** (mock distilled, lineage → teacher-1, calibration_ref set). MockProvider behavior: student answers routine prompts confidently; on prompts far from the calibration reference set it still answers fluently (that's the point) — only the tripwire catches it.
+Actors: person **alice** (entitled to record r1 only) and **bob** (r1+r2); **agent-a** (assistant, risk_tier medium), **agent-b** (specialist, risk_tier high); **records-tool** (MCP server over a seeded SQLite); **hr-tool** (a second MCP server instance — same server code, different config: NOT in agent-a's `authority.tools`, team-scoped `visibility`, its own vault credential — it exists to demo the governed deny and discovery scoping); models **teacher-1** (mock frontier) and **student-1** (mock distilled, lineage → teacher-1, calibration_ref set). MockProvider behavior: student answers routine prompts confidently; on prompts far from the calibration reference set it still answers fluently (that's the point) — only the tripwire catches it. MockProvider also supports a scripted one-time 5xx for student-1, to drive the failover step.
 
-1. **Seen:** seeds register everything; `aifg registry lineage student-1` shows teacher, run, evals, calibration_ref.
-2. **Granted:** door mints alice's grant to agent-a (tools: records-tool; agents: agent-b; tiers: student, escalation→teacher; requires_human: `record_write`).
-3. **Routine:** alice asks a routine question → sidecar routes to student-1 → metered to agent-a *and* alice.
-4. **Edge:** alice asks the OOD question → tripwire fires → teacher-1 answers → `escalation` event records the overrule with both signals.
-5. **Scoped:** alice asks for r2 → scoping middleware strips it → response says not available; audit shows the redaction.
-6. **Delegated:** agent-a hands a subtask to agent-b via the broker → `delegation_chain` grows one hop → b's tool call carries `person_id=alice`; r2 stays invisible *even through b* (bob's wider entitlement is irrelevant — the person in the grant is alice).
-7. **Held:** a `record_write` attempt parks on human approval → `aifg approve` releases it.
-8. **Caught:** agent-a's scripted off-path call raises an `off_path_detected` alert in `fleet_view`.
-9. **Killed:** `aifg kill agent-a` → next sidecar call halts with a `kill` event.
-10. **Proven:** `aifg audit verify` passes; `run_demo.py --tamper` flips one byte in a stream and verification fails; `aifg compliance emit` writes the evidence bundle.
+1. **Seen:** seeds register everything (including hr-tool with its narrow visibility); `aifg registry lineage student-1` shows teacher, run, evals, calibration_ref.
+2. **Granted:** door mints alice's grant to agent-a — the request asks for records-tool AND hr-tool; the door strips hr-tool (authority intersection, visible in the `grant_minted` event). Final scopes: tools: records-tool; agents: agent-b; tiers: student, escalation→teacher; requires_human: `record_write`.
+3. **Denied:** agent-a calls hr-tool anyway → MCP proxy denies (`tool_call` denied, "outside grant scope") — the governed deny, on camera.
+4. **Routine:** alice asks a routine question → sidecar routes to student-1 → metered to agent-a *and* alice.
+5. **Failover:** a routine question with student-1's scripted provider failure → sidecar fails over → **teacher-1 answers, event is `model_route`** (availability, not safety).
+6. **Edge:** alice asks the OOD question → tripwire fires → **teacher-1 answers again, event is `escalation`** with both signals. Same teacher, two different reasons — only the audit trail tells them apart, which is the whole point.
+7. **Scoped:** alice asks for r2 → scoping middleware strips it → response says not available; audit shows the redaction.
+8. **Delegated:** agent-a hands a subtask to agent-b via the broker → `delegation_chain` grows one hop → b's tool call carries `person_id=alice`; r2 stays invisible *even through b* (bob's wider entitlement is irrelevant — the person in the grant is alice).
+9. **Held:** a `record_write` attempt parks on human approval → `aifg approve` releases it.
+10. **Caught:** agent-a's scripted off-path call raises an `off_path_detected` alert in `fleet_view`.
+11. **Killed:** `aifg kill agent-a` → next sidecar call halts with a `kill` event.
+12. **Proven:** `aifg audit verify` passes; `run_demo.py --tamper` flips one byte in a stream and verification fails; `aifg compliance emit` writes the evidence bundle.
 
 ## 7. Testing requirements (pytest; no network; MockProvider only)
 

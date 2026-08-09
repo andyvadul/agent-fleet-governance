@@ -1081,6 +1081,7 @@ The calibration table (`demo/calibration/student.json`) is the data file that dr
 MockProvider for `student-1`:
 - Routine inputs (close to reference_inputs): returns high confidence_signal (0.85+), low OOD distance → no escalation
 - OOD inputs (far from reference_inputs): model still answers fluently but OOD distance is high → tripwire fires regardless of student's self-reported confidence
+- Scripted failure: a configurable one-time 5xx for student-1 (env/flag), driving the demo's failover step — teacher-1 answers under a `model_route` event (availability), in deliberate contrast to the escalation step where the same teacher answers under an `escalation` event (safety)
 
 
 ## Compliance Emitter Design
@@ -1253,6 +1254,16 @@ services:
     volumes: ["./data:/data"]
     # Logs no-grant access for off-path detection (§10 res 6)
 
+  hr-tool:
+    build: ./records_tool   # same server code, different config
+    ports: ["8004:8004"]
+    environment:
+      TOOL_ID: hr-tool
+      DB_PATH: /data/hr.db
+    volumes: ["./data:/data"]
+    # NOT in agent-a's authority.tools; team-scoped visibility; own vault
+    # credential — exists to demo the governed deny + discovery scoping
+
   sidecar-a:
     build: ../src/gateway
     entrypoint: ["python", "-m", "aifg.gateway.ai_llm.sidecar"]
@@ -1318,6 +1329,10 @@ ENTITLEMENTS = {
 # If a request arrives without a valid grant (direct call bypassing proxy),
 # the server logs an event with no grant_id to its audit stream.
 # The off-path detector reads this stream and flags "no valid grant."
+
+# Second instance: the same server code runs as hr-tool (TOOL_ID=hr-tool,
+# own DB + vault credential). It is registered with team-scoped visibility
+# and is NOT in agent-a's authority.tools — the demo's governed-deny target.
 ```
 
 ### aifg CLI Commands
