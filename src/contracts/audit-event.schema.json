@@ -43,7 +43,7 @@
       "type": "object",
       "description": "Why the component did what it did — the tripwire's readings, not a judgment.",
       "properties": {
-        "outcome": { "type": "string", "enum": ["allowed", "denied", "escalated", "approved", "halted", "failed"], "description": "failed = operational failure (provider error, unreachable target), distinct from denied (a policy decision)." },
+        "outcome": { "type": "string", "enum": ["allowed", "denied", "escalated", "approved", "halted", "failed", "pending"], "description": "failed = operational failure (provider error, unreachable target), distinct from denied (a policy decision). pending = held awaiting human approval." },
         "confidence": { "type": "number", "description": "Student-reported confidence, calibrated (eval/)." },
         "ood_distance": { "type": "number", "description": "Distance of the input from the student's training distribution (eval/)." },
         "reason": { "type": "string" }

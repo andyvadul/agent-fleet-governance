@@ -138,11 +138,11 @@ A pluggable governance layer for a fleet of AI agents — a reference implementa
 1. WHEN a tool call arrives at the MCP_Proxy, THE MCP_Proxy SHALL validate the Grant's signature and expiry locally without contacting the Door.
 2. IF the requested tool is not listed in the Grant's scopes.tools array, THEN THE MCP_Proxy SHALL deny the call and emit a tool_call AuditEvent with outcome denied.
 3. IF the Grant is valid and the tool is in scope, THEN THE MCP_Proxy SHALL retrieve the credential mapped to the target MCP server identifier from the local vault and forward the request to that MCP server.
-4. WHEN a tool call completes (whether the target MCP server returns a success or an error response), THE MCP_Proxy SHALL emit a tool_call AuditEvent carrying agent_id, person_id from the Grant, and the outcome (success or error).
+4. WHEN a tool call completes (whether the target MCP server returns a success or an error response), THE MCP_Proxy SHALL emit a tool_call AuditEvent carrying agent_id, person_id from the Grant, and the outcome (allowed or failed, per the decision.outcome enum).
 5. IF the Grant's escalation.requires_human list includes the MCP method name (action class, e.g. record_write) of the tool call, THEN THE MCP_Proxy SHALL hold the call, emit a human_approval AuditEvent with pending status, and wait for explicit approval for a maximum of 5 minutes before denying the call with a timeout outcome. Note: scopes.tools holds MCP server ids; requires_human holds method names on those servers.
 6. WHEN an approval command is issued for a held call's event_id, THE MCP_Proxy SHALL release the call and emit a human_approval AuditEvent with outcome approved.
 7. WHEN a denial command is issued for a held call's event_id, THE MCP_Proxy SHALL reject the held call and emit a human_approval AuditEvent with outcome denied.
-8. IF the target MCP server returns a connection error or does not respond within 30 seconds, THEN THE MCP_Proxy SHALL deny the call and emit a tool_call AuditEvent with outcome error indicating the failure reason.
+8. IF the target MCP server returns a connection error or does not respond within 30 seconds, THEN THE MCP_Proxy SHALL deny the call and emit a tool_call AuditEvent with outcome failed indicating the failure reason.
 
 ### Requirement 9: A2A Broker (Lane 2)
 

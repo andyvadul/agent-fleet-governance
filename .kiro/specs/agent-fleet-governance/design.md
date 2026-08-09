@@ -1,156 +1,300 @@
-# Design Document: Agent Fleet Governance
+# Technical Design Document — Agent Fleet Governance
 
 ## Overview
 
-The Agent Fleet Governance (AIFG) layer is a pluggable reference implementation that clips onto a fleet of AI agents without modifying agent code. It answers provably: which agents exist, what may each touch, which model answered each step, on whose behalf, at what cost, and what did the agent actually do.
+This document details the technical design for a pluggable governance layer that attaches to a fleet of AI agents from outside — no agent code changes. The layer answers provably: which agents exist, what may each touch, which model answered each step, on whose behalf, at what cost, and what did the agent actually do.
 
-The system is structured as five independent modules (contracts, registry, gateway, eval, observability) connected exclusively through three contract schemas (Grant, AuditEvent, RegistryRecord) and HTTP. No module imports another — the contracts are the product; modules are adapters around them.
+The system comprises five modules connected solely through three shared contract schemas (Grant, AuditEvent, RegistryRecord):
 
-Key design principles:
-- **Reference-quality over production-complete** — every file readable in one sitting, every field explained
-- **Non-invasive attachment** — agents connect by pointing a base URL at their sidecar; no SDK, plugin, or code change
-- **Person identity preserved end-to-end** — delegation without impersonation through the delegation chain
-- **Control plane off the hot path** — the Door mints grants infrequently; PEPs validate locally per-request
-- **Eval is a tripwire, not a judge** — measures input confidence/OOD distance, never grades the answer
+1. **Contracts** — JSON Schemas + Pydantic v2 bindings + signing + chain hashing
+2. **Registry** — SQLite-backed store of all actors (agents, tools, models) with lifecycle management
+3. **Gateway** — Three-lane data plane (MCP proxy, A2A broker, routing sidecar) plus the Door control plane
+4. **Eval** — Two-stage tripwire (OOD distance pre-call, calibrated confidence post-call) + escalation policy
+5. **Observability** — Hash-chained audit streams, off-path detection, fleet view, compliance evidence
+
+### Key Design Resolutions (§10 BUILD-SPEC)
+
+The following resolutions override any conflicting earlier design decisions:
+
+- **Authorization source is `authority`, never `surfaces`.** The registry record's `authority` block ({tools, agents, model_tiers}) is the ceiling; `surfaces` is observability metadata only.
+- **Delegation re-mints at the Door.** The A2A broker calls a Door `delegate` endpoint; only the Door signs grants.
+- **Never fail closed on revocation-poll failure.** PEPs serve until grant expiry when Door is unreachable.
+- **Kill blocks re-minting** by transitioning the agent's registry record out of grantable states.
+- **Two-stage eval:** OOD distance pre-call (input), calibrated confidence post-call (student signal → calibration table).
+- **Failover is always `model_route`**, never `escalation`, even when failover lands on teacher.
+- **`requires_human` matches MCP method names**, not server ids.
+- **Grant transport:** `Authorization: Bearer` value (api-key slot).
+- **`escalation.may_escalate` gates the tripwire** — if false/empty, halt step (denied), never serve student answer.
+- **Lifecycle graph pinned:** registered→promoted; promoted→deprecated→decommissioned; promoted→rolled_back→(promoted|decommissioned); registered→decommissioned.
+- **Shared PEP validation lives in `contracts.signing.validate`.**
+- **Streaming: not implemented** — sidecar accepts `stream` field, returns non-streamed response.
 
 ## Architecture
 
-### High-Level System Architecture
+### High-Level Component Diagram
 
 ```mermaid
 graph TB
-    subgraph ControlPlane["Control Plane (Off Hot Path)"]
-        Door["Door (PDP)<br/>FastAPI"]
-        Registry["Registry<br/>SQLite + FastAPI"]
-        Revocations["Revocation List"]
+    subgraph ControlPlane["Control Plane (off hot path)"]
+        Door["Door (PDP)<br/>FastAPI<br/>mint · delegate · revoke"]
+        Registry["Registry<br/>SQLite<br/>lifecycle · lineage · discover"]
     end
 
-    subgraph DataPlane["Data Plane (In Hot Path)"]
-        Sidecar["Routing Sidecar<br/>(PEP, Lane 3)"]
-        MCPProxy["MCP Proxy<br/>(PEP, Lane 1)"]
-        A2ABroker["A2A Broker<br/>(PEP, Lane 2)"]
+    subgraph DataPlane["Data Plane (in hot path, per-agent)"]
+        Sidecar["Routing Sidecar (PEP)<br/>OpenAI-compatible endpoint<br/>validate · route · meter · eval hook"]
+        MCPProxy["MCP Proxy (PEP)<br/>validate · inject cred · forward · audit"]
+        A2ABroker["A2A Broker (PEP)<br/>discover · invoke with delegation"]
     end
 
-    subgraph Eval["Eval Module"]
-        Assess["assess()"]
-        Calibration["Calibration Table"]
-        OOD["OOD Scorer"]
-        Policy["Escalation Policy"]
+    subgraph Shared["Shared (import boundary)"]
+        Contracts["contracts/<br/>models · chain · signing"]
     end
 
-    subgraph Observability["Observability Module"]
-        AuditStore["Audit Store<br/>(Hash-chained JSONL)"]
+    subgraph Observability["Observability (readers)"]
+        AuditStore["Audit Store<br/>hash-chained JSONL"]
         OffPath["Off-Path Detector"]
-        FleetView["Fleet View"]
-        Verify["Chain Verifier"]
-        Compliance["Compliance Emitter"]
+        FleetView["Fleet View<br/>spend + value + escalations"]
     end
 
-    Agent["Agent (unmodified)"] -->|"POST /v1/chat/completions"| Sidecar
-    Agent -->|"tool call"| MCPProxy
-    Sidecar -->|"invoke"| A2ABroker
+    Agent["Agent (unchanged)"] -->|"Authorization: Bearer grant"| Sidecar
+    Agent -->|tool calls| MCPProxy
+    Agent -->|delegate| A2ABroker
 
-    Door -->|"mint grant"| Sidecar
-    Door -->|"reads"| Registry
-    Sidecar -->|"poll revocations (2s)"| Revocations
-    MCPProxy -->|"poll revocations (2s)"| Revocations
-    A2ABroker -->|"poll revocations (2s)"| Revocations
+    Sidecar -->|validate locally| Contracts
+    MCPProxy -->|validate locally| Contracts
+    A2ABroker -->|validate locally| Contracts
 
-    Sidecar -->|"assess()"| Assess
-    Sidecar -->|"events (async)"| AuditStore
-    MCPProxy -->|"events"| AuditStore
-    A2ABroker -->|"events"| AuditStore
-    Door -->|"events"| AuditStore
+    A2ABroker -->|"delegate endpoint"| Door
+    Door -->|reads| Registry
+    Door -->|"mints/re-signs"| Contracts
 
-    AuditStore -->|"reads"| OffPath
-    AuditStore -->|"reads"| FleetView
-    AuditStore -->|"reads"| Verify
-    AuditStore -->|"reads"| Compliance
+    Sidecar -->|events async| AuditStore
+    MCPProxy -->|events| AuditStore
+    A2ABroker -->|events| AuditStore
+    Door -->|events| AuditStore
+
+    OffPath -->|reads| AuditStore
+    FleetView -->|reads| AuditStore
 ```
 
-### PDP/PEP Separation
-
-| Component | Role | Path | Validates Grant? | Contacts Door? |
-|-----------|------|------|-----------------|----------------|
-| Door | PDP | Control plane | N/A (mints them) | N/A |
-| Routing Sidecar | PEP | Hot path (Lane 3) | Yes, locally | Only revocation poll |
-| MCP Proxy | PEP | Hot path (Lane 1) | Yes, locally | Only revocation poll |
-| A2A Broker | PEP | Hot path (Lane 2) | Yes, locally | Only revocation poll |
-
-### Request Flow (Happy Path)
+### Request Flow — Model Call (Lane 3)
 
 ```mermaid
 sequenceDiagram
-    participant Person as Person (Alice)
-    participant Door as Door (PDP)
-    participant Agent as Agent A
-    participant Sidecar as Sidecar (PEP)
-    participant Eval as Eval
-    participant Provider as MockProvider
+    participant Agent
+    participant Sidecar as Routing Sidecar
+    participant Eval as Eval Module
+    participant Provider as ModelProvider
+    participant Audit as Audit Store
+    participant Door
 
-    Person->>Door: Request grant for Agent A
-    Door->>Door: Read registry, compose scopes
-    Door->>Door: Sign with Ed25519
-    Door-->>Person: Signed Grant
-
-    Person->>Agent: Task + Grant
-    Agent->>Sidecar: POST /v1/chat/completions
-    Sidecar->>Sidecar: Validate grant (sig + expiry + scope)
-    Sidecar->>Sidecar: Guardrail-in
-    Sidecar->>Eval: assess(input, model_ctx)
-    Eval-->>Sidecar: Assessment(confidence, ood_distance)
-    Sidecar->>Sidecar: should_escalate? → No
-    Sidecar->>Provider: completion(messages, student-1)
-    Provider-->>Sidecar: Response + token counts
-    Sidecar->>Sidecar: Guardrail-out + Scoping
-    Sidecar->>Sidecar: Meter (async audit event)
-    Sidecar-->>Agent: Response
+    Agent->>Sidecar: POST /v1/chat/completions<br/>Authorization: Bearer {grant}
+    Sidecar->>Sidecar: contracts.signing.validate(grant)
+    alt Grant invalid
+        Sidecar-->>Agent: 403 denied
+        Sidecar->>Audit: model_route(denied)
+    end
+    Sidecar->>Sidecar: Guardrail inbound check
+    Sidecar->>Eval: assess_pre_call(input)
+    Eval-->>Sidecar: ood_distance
+    Sidecar->>Provider: completion(messages, student_model)
+    Provider-->>Sidecar: response + confidence_signal
+    Sidecar->>Eval: assess_post_call(confidence_signal, calibration)
+    Eval-->>Sidecar: calibrated_confidence
+    alt Tripwire fires (low confidence OR high OOD)
+        alt may_escalate=true AND to_tiers non-empty
+            Sidecar->>Sidecar: Discard student answer
+            Sidecar->>Provider: completion(messages, teacher_model)
+            Provider-->>Sidecar: teacher_response
+            Sidecar->>Audit: escalation event
+        else may_escalate=false OR to_tiers empty
+            Sidecar-->>Agent: 403 halted (denied)
+            Sidecar->>Audit: escalation(denied)
+        end
+    end
+    Sidecar->>Sidecar: Guardrail outbound + Scoping
+    Sidecar->>Audit: model_route(allowed) [async, non-blocking]
+    Sidecar-->>Agent: response
 ```
 
-### Delegation Flow (Person Preservation)
+
+### Delegation Flow (Lane 2 — A2A)
 
 ```mermaid
 sequenceDiagram
-    participant A as Agent A
+    participant AgentA as Agent A
     participant Broker as A2A Broker
-    participant B as Agent B
+    participant Door
+    participant AgentB as Agent B
     participant MCPProxy as MCP Proxy
     participant Tool as Records Tool
 
-    A->>Broker: invoke(agent-b, task, grant[person=alice])
-    Broker->>Broker: Validate grant, check delegation depth
-    Broker->>Broker: Append delegation_chain entry
-    Note over Broker: person.id = alice (unchanged)
-    Broker->>B: Delegated grant + task
-    B->>MCPProxy: tool_call(records-tool, grant[person=alice])
-    MCPProxy->>MCPProxy: Scope check: alice entitled to r1 only
-    MCPProxy->>Tool: Forward (credential injected)
-    Tool-->>MCPProxy: Response (r1 + r2)
-    MCPProxy->>MCPProxy: Scoping strips r2
-    MCPProxy-->>B: Response (r1 only)
-    Note over MCPProxy: AuditEvent.person_id = alice
+    AgentA->>Broker: invoke(target=agent-b, grant)
+    Broker->>Broker: contracts.signing.validate(grant)
+    Broker->>Broker: Check agent-b in scopes.agents
+    Broker->>Door: POST /delegate (grant, from=A, to=B)
+    Door->>Door: Verify grant signature
+    Door->>Door: Append {from:A, to:B, at:now} to delegation_chain
+    Door->>Door: Re-sign grant (Ed25519)
+    Door-->>Broker: delegated_grant (same person, new chain entry)
+    Broker->>AgentB: invoke with delegated_grant
+    AgentB->>MCPProxy: tool_call (Authorization: Bearer delegated_grant)
+    MCPProxy->>MCPProxy: validate grant, enforce person_id=alice for scoping
+    MCPProxy->>Tool: forward call
+    Tool-->>MCPProxy: response
+    MCPProxy-->>AgentB: scoped response (alice's entitlements)
+    AgentB-->>Broker: result
+    Broker->>Broker: Emit a2a_hop event (person_id=alice)
+    Broker-->>AgentA: result
+```
+
+### Kill Switch Flow
+
+```mermaid
+sequenceDiagram
+    participant Operator
+    participant Door
+    participant Registry
+    participant PEP as Sidecar/MCP/A2A (PEPs)
+
+    Operator->>Door: kill(agent_id)
+    Door->>Door: Find all active grants for agent
+    Door->>Door: Add all to revocation list
+    Door->>Registry: Transition agent → decommissioned
+    Door->>Door: Emit kill AuditEvent
+    loop Every 2 seconds
+        PEP->>Door: GET /revocations (If-None-Match: etag)
+        Door-->>PEP: 200 updated list | 304 not modified
+    end
+    Note over PEP: Grant found on revocation list
+    PEP->>PEP: Halt operation, reject subsequent requests
+    PEP->>PEP: Emit kill AuditEvent
 ```
 
 ## Components and Interfaces
 
-### 1. Contracts Module (`src/contracts/`)
+### contracts/signing.py — Shared PEP Validation
 
-The foundational module imported by all others. Provides Pydantic v2 bindings for the three schemas, hash-chain utilities, and Ed25519 signing.
-
-| File | Responsibility |
-|------|---------------|
-| `models.py` | Pydantic v2 models: `Grant`, `AuditEvent`, `RegistryRecord` validated against JSON Schemas |
-| `chain.py` | `canonical_json()`, `compute_hash()`, `append_event()`, `verify_chain()` |
-| `signing.py` | `mint_grant()` (sign), `verify_grant()` (validate signature) using Ed25519 |
-
-**Key Interfaces:**
+All PEPs import this single module for grant validation (module-isolation rule intact).
 
 ```python
-# contracts/models.py
+"""contracts/signing.py — Ed25519 signing and shared PEP validation."""
+from dataclasses import dataclass
+from typing import Literal
+
+@dataclass
+class ValidationResult:
+    valid: bool
+    reason: str | None = None  # "invalid_signature", "expired", "missing_person", etc.
+
+def mint(grant_dict: dict, private_key: bytes) -> str:
+    """Sign a Grant's canonical JSON (excluding 'signature' field) with Ed25519.
+    
+    Returns the hex-encoded signature string to attach to the grant.
+    """
+    ...
+
+def validate(
+    grant_dict: dict,
+    public_key: bytes,
+    *,
+    clock_skew_tolerance_seconds: int = 5,
+    revocation_set: set[str] | None = None,
+) -> ValidationResult:
+    """Shared PEP validation: signature + expiry + person presence + revocation check.
+    
+    Imported by MCP Proxy, A2A Broker, and Routing Sidecar.
+    Does NOT check scope (scope semantics differ per PEP).
+    
+    Checks (in order):
+    1. Ed25519 signature over canonical_json(grant minus signature field)
+    2. expires_at > now - clock_skew_tolerance
+    3. person.id is present and non-empty
+    4. grant_id not in revocation_set (if provided)
+    
+    Returns ValidationResult(valid=True) or ValidationResult(valid=False, reason=...).
+    """
+    ...
+
+def canonical_json(obj: dict, *, exclude_keys: set[str] | None = None) -> bytes:
+    """Deterministic JSON: sort_keys=True, separators=(',', ':'), UTF-8 encoded.
+    
+    If exclude_keys provided, those top-level keys are removed before serialization.
+    Used for both grant signing and audit event hashing.
+    """
+    ...
+```
+
+### contracts/chain.py — Hash-Chained Audit
+
+```python
+"""contracts/chain.py — Audit event hashing and chain verification."""
+from dataclasses import dataclass
+
+@dataclass
+class VerifyResult:
+    valid: bool
+    verified_count: int
+    first_failure_index: int | None = None
+
+def compute_hash(event_dict: dict) -> str:
+    """SHA-256 hex over canonical_json(event minus 'hash' field).
+    
+    prev_hash is a field INSIDE the event JSON and is hashed once as part of
+    the canonical representation — no separate concatenation of prev_hash bytes.
+    (§10 resolution 7)
+    """
+    ...
+
+def append(stream: list[dict], event_dict: dict) -> dict:
+    """Set prev_hash from last event (or '' for first), compute hash, return completed event."""
+    ...
+
+def verify(stream: list[dict]) -> VerifyResult:
+    """Recompute all hashes; return pass with count or fail with first divergent index."""
+    ...
+```
+
+### contracts/models.py — Pydantic v2 Bindings
+
+```python
+"""contracts/models.py — Pydantic v2 models generated from JSON Schemas."""
+from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+
+class Person(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    entitlements_ref: str | None = None
+
+class DelegationEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    from_agent: str
+    to_agent: str
+    at: datetime
+
+class Scopes(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tools: list[str] = []
+    agents: list[str] = []
+    model_tiers: list[str] = []
+
+class Budget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_tokens: int | None = None
+    max_cost_usd: float | None = None
+
+class Escalation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    may_escalate: bool = True
+    to_tiers: list[str] = []
+    requires_human: list[str] = []  # MCP method names (action classes), NOT server ids
+
 class Grant(BaseModel):
+    """Short-lived scoped authority token. Validated locally by all PEPs."""
     model_config = ConfigDict(extra="forbid")
     grant_id: str
-    version: Literal["1"]
+    version: str = "1"
     person: Person
     agent_id: str
     scopes: Scopes
@@ -162,85 +306,463 @@ class Grant(BaseModel):
     issuer: str
     signature: str | None = None
 
-class AuditEvent(BaseModel):
+class Authority(BaseModel):
+    """Standing authority ceiling on a RegistryRecord. Grant scopes = request ∩ authority."""
     model_config = ConfigDict(extra="forbid")
-    event_id: str
-    version: Literal["1"]
-    ts: datetime
-    type: AuditEventType
-    agent_id: str
-    person_id: str | None = None
-    grant_id: str | None = None
-    lane: Lane | None = None
-    model_id: str | None = None
-    tokens: TokenUsage | None = None
-    decision: Decision | None = None
-    detail: dict | None = None
-    prev_hash: str = ""
-    hash: str
+    tools: list[str] = []
+    agents: list[str] = []
+    model_tiers: list[str] = []
+
+class Owner(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    contact: str | None = None
+
+class Lineage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    teacher_id: str | None = None
+    training_run: str | None = None
+    evals: list[str] = []
+    calibration_ref: str | None = None
 
 class RegistryRecord(BaseModel):
+    """One record shape for agents, tools, and models."""
     model_config = ConfigDict(extra="forbid")
     record_id: str
-    version: Literal["1"]
-    kind: Literal["agent", "tool", "model"]
+    version: str = "1"
+    kind: str  # "agent" | "tool" | "model"
     name: str
     revision: str | None = None
     owner: Owner
-    risk_tier: Literal["low", "medium", "high", "critical"]
-    lifecycle: Lifecycle
+    risk_tier: str  # "low" | "medium" | "high" | "critical"
+    lifecycle: str = "registered"
     lineage: Lineage | None = None
-    surfaces: Surfaces | None = None
-    endpoints: Endpoints | None = None
-    sync: SyncState | None = None
-    registered_at: datetime
-    updated_at: datetime
+    authority: Authority | None = None  # The authorization ceiling (§10 resolution 1)
+    surfaces: dict | None = None  # Observability metadata ONLY, never auth input
+    endpoints: dict | None = None
+    sync: dict | None = None
+    visibility: str | None = None  # "shared" | team_id | absent=everywhere (§10 res 13)
+    registered_at: datetime | None = None
+    updated_at: datetime | None = None
 
-# contracts/chain.py
-def canonical_json(event: AuditEvent) -> bytes: ...
-def compute_hash(event: AuditEvent, prev_hash: str) -> str: ...
-def append_event(stream_path: Path, event: AuditEvent) -> AuditEvent: ...
-def verify_chain(stream_path: Path) -> VerifyResult: ...
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    outcome: str  # "allowed" | "denied" | "escalated" | "approved" | "halted"
+    confidence: float | None = None
+    ood_distance: float | None = None
+    reason: str | None = None
 
-# contracts/signing.py
-def generate_keypair() -> tuple[Ed25519PrivateKey, Ed25519PublicKey]: ...
-def sign_grant(grant: Grant, private_key: Ed25519PrivateKey) -> Grant: ...
-def verify_grant_signature(grant: Grant, public_key: Ed25519PublicKey) -> bool: ...
+class AuditEvent(BaseModel):
+    """Hash-chained record of a governed act."""
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    version: str = "1"
+    ts: datetime
+    type: str
+    agent_id: str
+    person_id: str | None = None
+    grant_id: str | None = None
+    lane: str | None = None
+    model_id: str | None = None
+    tokens: dict | None = None
+    decision: Decision | None = None
+    detail: dict | None = None  # May contain 'value' for fleet_view aggregation (§10 res 14)
+    prev_hash: str = ""
+    hash: str = ""
 ```
 
-### 2. Registry Module (`src/registry/`)
 
-SQLite-backed store for the fleet estate. FastAPI service + CLI.
-
-| File | Responsibility |
-|------|---------------|
-| `store.py` | `Store` protocol (SQLite implementation): CRUD operations on RegistryRecords |
-| `service.py` | Business logic: lifecycle transitions, lineage walks, discover, deactivate |
-| `api.py` | FastAPI endpoints: `/registry/register`, `/registry/{id}`, `/registry/lineage/{id}`, `/registry/discover` |
-| `cli.py` | `aifg registry` CLI commands, JSON output |
-| `sync.py` | `MockVendorRegistry` + reconcile loop (last-writer-wins on `updated_at`) |
-
-**Key Interfaces:**
+### gateway/door.py — Control Plane (PDP)
 
 ```python
-# registry/store.py
-class Store(Protocol):
-    def put(self, record: RegistryRecord) -> None: ...
-    def get(self, record_id: str) -> RegistryRecord | None: ...
-    def list_all(self) -> list[RegistryRecord]: ...
-    def update(self, record: RegistryRecord) -> None: ...
-    def delete(self, record_id: str) -> None: ...
+"""gateway/door.py — Policy Decision Point. Off the hot path."""
+from typing import Protocol
 
-# registry/service.py
-def register(store: Store, record: RegistryRecord, audit_fn: AuditFn) -> RegistryRecord: ...
-def get(store: Store, record_id: str) -> RegistryRecord: ...
-def lineage(store: Store, model_id: str, max_depth: int = 10) -> LineageChain: ...
-def discover(store: Store, query: str, scope: str) -> list[RegistryRecord]: ...
-def deactivate(store: Store, record_id: str, audit_fn: AuditFn) -> RegistryRecord: ...
-def transition(store: Store, record_id: str, target: Lifecycle, audit_fn: AuditFn) -> RegistryRecord: ...
+class DoorService(Protocol):
+    def mint_grant(
+        self,
+        person_id: str,
+        agent_id: str,
+        requested_scopes: dict,
+        *,
+        ttl_minutes: int = 15,
+    ) -> dict:
+        """Mint a signed grant.
+        
+        1. Look up agent's RegistryRecord
+        2. Verify lifecycle in grantable states (registered, promoted)
+        3. Compose scopes = intersection(requested, record.authority)
+           - authority = {tools, agents, model_tiers} — the ceiling
+           - surfaces is NEVER used as authorization input (§10 res 1)
+        4. Set budget ceiling from risk_tier policy
+        5. Set expires_at = issued_at + ttl (default 15min, configurable 1-60min)
+        6. Sign with Ed25519 private key
+        7. Emit grant_minted AuditEvent
+        """
+        ...
+
+    def delegate(
+        self,
+        grant_dict: dict,
+        from_agent: str,
+        to_agent: str,
+    ) -> dict:
+        """Re-mint a grant for delegation (§10 resolution 2).
+        
+        1. Verify presented grant's Ed25519 signature
+        2. Verify grant not expired and not revoked
+        3. Verify to_agent in grant's scopes.agents
+        4. Verify delegation_chain depth < 5
+        5. Append {from_agent, to_agent, at: now} to delegation_chain
+        6. Re-sign the grant (only the Door signs — broker NEVER modifies chain)
+        7. Return the re-signed grant
+        
+        The broker calls this endpoint; it never touches delegation_chain itself
+        (doing so would invalidate the Ed25519 signature).
+        """
+        ...
+
+    def revoke(self, grant_id: str) -> None:
+        """Add grant_id to revocation list. Emit kill AuditEvent."""
+        ...
+
+    def kill(self, agent_id: str) -> None:
+        """Kill an agent: revoke all active grants AND transition lifecycle (§10 res 4).
+        
+        1. Find all grants for agent where expires_at > now and not already revoked
+        2. Add all to revocation list
+        3. Transition registry record out of grantable states (→ decommissioned)
+        4. Emit kill AuditEvent with agent_id and list of revoked grant_ids
+        
+        Without the lifecycle transition, a killed agent simply requests a fresh grant.
+        """
+        ...
+
+    def get_revocations(self, etag: str | None = None) -> tuple[set[str], str]:
+        """Return current revocation set + ETag for conditional polling."""
+        ...
 ```
 
-**Lifecycle State Machine:**
+### gateway/ai_llm/sidecar.py — Routing Sidecar (PEP, Lane 3)
+
+```python
+"""gateway/ai_llm/sidecar.py — OpenAI-compatible endpoint, data plane PEP."""
+
+# FastAPI app exposing /v1/chat/completions
+# Grant arrives as Authorization: Bearer value (§10 resolution 10)
+
+async def chat_completions(request: CompletionRequest) -> CompletionResponse:
+    """OpenAI-compatible endpoint. Accepts 'stream' field, always returns non-streamed (§10 res 16).
+    
+    Flow:
+    1. Extract grant from Authorization: Bearer header
+    2. contracts.signing.validate(grant, public_key, revocation_set=last_known_revocations)
+    3. Check requested model tier in scopes.model_tiers
+    4. Guardrail inbound check
+    5. Eval pre-call: compute ood_distance from input
+    6. Call student model via ModelProvider
+    7. Eval post-call: map student's confidence_signal → calibrated_confidence
+    8. If tripwire fires:
+       a. Discard student answer BEFORE anything acts on it (§10 res 5)
+       b. If may_escalate=true AND to_tiers non-empty:
+          - Route to first available in escalation.to_tiers
+          - Emit escalation event
+       c. If may_escalate=false OR to_tiers empty (§10 res 11):
+          - Halt step (denied outcome)
+          - Emit audit event with signals
+          - NEVER serve student answer
+    9. On provider error (5xx / timeout):
+       - Failover: remaining scopes.model_tiers first, then escalation.to_tiers (§10 res 8)
+       - Event is ALWAYS model_route, never escalation (even if failover lands on teacher)
+       - Max 3 provider calls per request
+    10. Guardrail outbound check
+    11. Scoping middleware (person's entitlements)
+    12. Meter tokens (input + output), emit model_route AuditEvent [async, non-blocking]
+    13. Return response
+    """
+    ...
+```
+
+### gateway/ai_llm/providers.py — Model Provider Abstraction
+
+```python
+"""gateway/ai_llm/providers.py — ModelProvider protocol + implementations."""
+from typing import Protocol
+from dataclasses import dataclass
+
+@dataclass
+class CompletionResult:
+    content: str
+    tokens_input: int
+    tokens_output: int
+    confidence_signal: float | None = None  # Student's self-reported signal for eval
+
+class ModelProvider(Protocol):
+    def completion(self, messages: list[dict], model: str) -> CompletionResult:
+        """Single completion method. Returns content + token usage + optional confidence."""
+        ...
+
+class MockProvider:
+    """Deterministic mock: identical input → byte-identical output. Zero API keys.
+    
+    Returns confidence_signal in responses for eval module consumption.
+    """
+    ...
+
+class LiteLLMProvider:
+    """Wraps litellm.completion() as library call — never deployed as server (§5 rule 6)."""
+    ...
+```
+
+### gateway/mcp/proxy.py — MCP Proxy (PEP, Lane 1)
+
+```python
+"""gateway/mcp/proxy.py — Lane 1 PEP: validate → scope check → credential inject → forward → audit."""
+
+class MCPProxy:
+    def handle_tool_call(self, grant_dict: dict, tool_server_id: str, method: str, args: dict) -> dict:
+        """Process a governed tool call.
+        
+        1. contracts.signing.validate(grant) — local, no Door contact
+        2. Check tool_server_id in grant.scopes.tools
+        3. Check if method name is in grant.escalation.requires_human (§10 res 9):
+           - requires_human holds MCP method names (action classes like 'record_write')
+           - scopes.tools holds MCP server ids
+           - If match: hold call, emit human_approval(pending), wait up to 5min
+        4. Retrieve credential for tool_server_id from local vault
+        5. Forward request to MCP server
+        6. Emit tool_call AuditEvent with agent_id, person_id, outcome
+        """
+        ...
+```
+
+### gateway/a2a/broker.py — A2A Broker (PEP, Lane 2)
+
+```python
+"""gateway/a2a/broker.py — Lane 2 PEP: discover + invoke with delegation."""
+
+class A2ABroker:
+    def discover(self, capability: str, scope: str | None = None) -> list[dict]:
+        """Registry-backed discovery.
+        
+        Returns agents in grantable state (registered/promoted) whose capabilities
+        match and whose visibility matches scope or is absent (absent = everywhere).
+        """
+        ...
+
+    def invoke(self, grant_dict: dict, from_agent: str, to_agent: str, payload: dict) -> dict:
+        """Invoke target agent with delegation.
+        
+        1. contracts.signing.validate(grant) — local
+        2. Check to_agent in grant.scopes.agents
+        3. Call Door.delegate(grant, from_agent, to_agent) (§10 res 2)
+           - Door verifies, appends hop, re-signs
+           - Broker NEVER modifies delegation_chain (would invalidate signature)
+           - Max depth 5 hops
+        4. Forward payload to target agent with delegated grant
+        5. On success: emit a2a_hop event with person_id from original grant
+        6. On target unreachable/error: emit a2a_hop(failed), return error,
+           original grant untouched (chain not modified on failure)
+        """
+        ...
+```
+
+### eval/assess.py — Two-Stage Assessment
+
+```python
+"""eval/assess.py — The tripwire: input statistics + student signal, never answer content."""
+from dataclasses import dataclass
+
+@dataclass
+class Assessment:
+    confidence: float  # 0.0 to 1.0, from calibration table
+    ood_distance: float  # 0.0 to 1.0, higher = further from training distribution
+
+def assess_pre_call(input_text: str, reference_inputs: list[str], scorer) -> float:
+    """Stage 1 (pre-call): Compute OOD distance.
+    
+    ood_distance = 1 - max(cosine_similarity(input, ref) for ref in reference_inputs)
+    Default scorer: HashingVectorizer. Optional: SentenceTransformerScorer with [ood-st] extra.
+    """
+    ...
+
+def assess_post_call(confidence_signal: float, calibration_table: dict) -> float:
+    """Stage 2 (post-call): Map student's self-reported signal to calibrated confidence.
+    
+    The student reports a confidence signal. The calibration table (JSON file referenced
+    by model's RegistryRecord calibration_ref) maps that signal to historical accuracy.
+    
+    This NEVER judges answer content — it reads the student's self-reported signal only.
+    (§10 resolution 5)
+    """
+    ...
+
+def should_escalate(assessment: Assessment, thresholds: dict) -> bool:
+    """Returns True if confidence < threshold OR ood_distance > threshold."""
+    ...
+```
+
+### eval/policy.py — Escalation Decision
+
+```python
+"""eval/policy.py — Escalation policy enforcement."""
+from dataclasses import dataclass
+
+@dataclass
+class EscalationDecision:
+    should_escalate: bool
+    can_escalate: bool  # may_escalate=true AND to_tiers non-empty
+    halted: bool  # Tripwire fired but cannot escalate → halt (§10 res 11)
+    target_tier: str | None = None
+
+def decide(assessment, grant_escalation: dict) -> EscalationDecision:
+    """Apply escalation policy from the grant.
+    
+    If tripwire fires:
+      - If may_escalate=true AND to_tiers non-empty → escalate to first in to_tiers
+      - If may_escalate=false OR to_tiers empty → halt step (denied)
+        NEVER serve student's answer in this case (§10 resolution 11)
+    """
+    ...
+```
+
+
+### observability/offpath.py — Off-Path Detection
+
+```python
+"""observability/offpath.py — Detect ungoverned acts."""
+
+class OffPathDetector:
+    def detect(self, event: dict, known_grants: dict, registry_ids: set[str]) -> list[dict]:
+        """Flag off-path conditions on an audit event.
+        
+        Conditions checked:
+        1. Missing grant_id OR grant_id not matching any valid grant → "no valid grant"
+        2. Tool/model target outside grant's scopes → "outside grant scope"
+        3. Target record_id not in registry → "unregistered target"
+        
+        Demo trigger (§10 res 6): direct ungoverned call to records-tool bypassing MCP proxy.
+        The tool server logs no-grant access; detector flags "no valid grant."
+        No sidecar egress log — sidecar does not observe agent's raw network traffic.
+        
+        Returns one off_path_detected event per matched condition.
+        """
+        ...
+```
+
+### observability/fleet.py — Fleet View
+
+```python
+"""observability/fleet.py — Aggregate fleet observability."""
+from dataclasses import dataclass
+from datetime import datetime
+
+@dataclass
+class AgentMetrics:
+    agent_id: str
+    spend_tokens_input: int
+    spend_tokens_output: int
+    value: dict | None  # Aggregated detail.value from completion events (§10 res 14)
+    escalation_count: int
+    offpath_count: int
+    alerts: list[dict]  # kill events, etc.
+
+def fleet_view(
+    events: list[dict],
+    start: datetime,
+    end: datetime,
+) -> dict[str, AgentMetrics]:
+    """Aggregate per-agent metrics within time window.
+    
+    Meters value alongside spend (§10 resolution 14):
+    - Spend: sum tokens from model_route events
+    - Value: aggregate detail.value from completion events
+    - Escalations: count escalation events
+    - Off-path: count off_path_detected events
+    - Alerts: kill events
+    """
+    ...
+```
+
+### registry/service.py — Lifecycle Management
+
+```python
+"""registry/service.py — Registry business logic with pinned lifecycle graph."""
+
+# Pinned lifecycle transition graph (§10 resolution 12):
+VALID_TRANSITIONS: dict[str, set[str]] = {
+    "registered": {"promoted", "decommissioned"},
+    "promoted": {"deprecated", "rolled_back"},
+    "deprecated": {"decommissioned"},
+    "rolled_back": {"promoted", "decommissioned"},
+    # decommissioned is terminal — no transitions out
+}
+
+GRANTABLE_STATES: set[str] = {"registered", "promoted"}
+
+class RegistryService:
+    def register(self, record: dict) -> dict:
+        """Register a new record. Sets lifecycle='registered'. Rejects duplicate record_id."""
+        ...
+
+    def transition(self, record_id: str, target_state: str) -> dict:
+        """Transition lifecycle per pinned graph. Rejects invalid transitions."""
+        ...
+
+    def discover(self, capability: str | None = None, scope: str | None = None) -> list[dict]:
+        """Discovery respecting visibility field (§10 res 13).
+        
+        Returns records where:
+        - visibility == scope (exact match), OR
+        - visibility is absent/None (discoverable everywhere)
+        """
+        ...
+
+    def lineage(self, model_id: str, max_depth: int = 10) -> list[dict]:
+        """Walk teacher_id references up to max_depth."""
+        ...
+```
+
+## Data Models
+
+### RegistryRecord (key fields for governance)
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `record_id` | string | Unique identifier |
+| `kind` | "agent" \| "tool" \| "model" | Actor type |
+| `lifecycle` | enum | Pinned state machine (§10 res 12) |
+| `authority` | {tools, agents, model_tiers} | **Authorization ceiling** — what the Door may grant (§10 res 1) |
+| `surfaces` | {data, memory} | Observability metadata ONLY, never auth input |
+| `visibility` | string \| absent | Discovery scope: "shared" \| team_id \| absent=everywhere (§10 res 13) |
+| `risk_tier` | "low"\|"medium"\|"high"\|"critical" | Drives budget ceiling |
+| `lineage` | {teacher_id, training_run, evals, calibration_ref} | Model provenance + eval tripwire config |
+
+### Grant (key fields)
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `grant_id` | string | Unique, referenced by audit events |
+| `person` | {id, entitlements_ref} | Initiating human — NEVER replaced by agent identity |
+| `agent_id` | string | Registry id of granted agent |
+| `scopes` | {tools, agents, model_tiers} | Composed as intersection(request, authority) |
+| `escalation` | {may_escalate, to_tiers, requires_human} | `requires_human` = MCP method names (§10 res 9) |
+| `delegation_chain` | [{from_agent, to_agent, at}] | A2A hops; only Door appends + re-signs (§10 res 2) |
+| `signature` | string | Ed25519 over canonical_json(grant minus signature) |
+
+### AuditEvent (key fields)
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `type` | enum | The governed act (tool_call, model_route, escalation, kill, etc.) |
+| `person_id` | string | The human on whose behalf — always present for governed acts |
+| `grant_id` | string \| absent | Absent = off-path finding |
+| `decision` | {outcome, confidence, ood_distance, reason} | Why the component acted |
+| `detail` | object | May carry `value` for fleet_view aggregation (§10 res 14) |
+| `prev_hash` | string | Previous event's hash; "" for first event |
+| `hash` | string | SHA-256(canonical_json(event minus hash)) — prev_hash inside (§10 res 7) |
+
+### Lifecycle State Machine
 
 ```mermaid
 stateDiagram-v2
@@ -250,313 +772,38 @@ stateDiagram-v2
     promoted --> deprecated
     promoted --> rolled_back
     deprecated --> decommissioned
-    rolled_back --> registered
+    rolled_back --> promoted
+    rolled_back --> decommissioned
+    decommissioned --> [*]
+
+    note right of registered: Grantable ✓
+    note right of promoted: Grantable ✓
 ```
 
-Grantable states: `registered`, `promoted`.
+### Grant Composition Logic
 
-### 3. Gateway — Door (`src/gateway/door.py`)
-
-The control plane PDP. Mints signed grants composed from registry records.
-
-```python
-# gateway/door.py (FastAPI app)
-# POST /door/grant — mint a grant
-# POST /door/revoke — revoke a grant_id
-# POST /door/kill — revoke all grants for an agent_id
-# GET  /door/revocations — ETag-based revocation list (PEPs poll this)
-
-def mint_grant(person_id: str, agent_id: str, requested_scopes: Scopes,
-               registry: RegistryService, private_key: Ed25519PrivateKey,
-               policy: PolicyConfig) -> Grant: ...
-def revoke_grant(grant_id: str, revocation_list: RevocationList) -> None: ...
-def kill_agent(agent_id: str, active_grants: list[Grant], revocation_list: RevocationList) -> list[str]: ...
+```
+grant.scopes = {
+    tools:       intersection(requested.tools, agent_record.authority.tools),
+    agents:      intersection(requested.agents, agent_record.authority.agents),
+    model_tiers: intersection(requested.model_tiers, agent_record.authority.model_tiers),
+}
+# surfaces is NEVER consulted for this computation
 ```
 
-**Policy rules (derived from registry records, not a separate policy store):**
-- Scopes ⊆ agent's record surfaces (intersection)
-- Budget ceiling from risk_tier (higher risk → lower budget)
-- Expiry default 15 min, configurable 1–60 min
-- Refuses grants to records not in grantable lifecycle state
+### Failover vs Escalation (§10 res 8)
 
-### 4. Gateway — MCP Proxy (`src/gateway/mcp/proxy.py`)
-
-Lane 1 PEP: validates grants, injects credentials, forwards tool calls, audits.
-
-```python
-# gateway/mcp/proxy.py (FastAPI app)
-# POST /mcp/call — tool call
-
-async def handle_tool_call(request: ToolCallRequest, grant: Grant,
-                           vault: CredentialVault, audit_fn: AuditFn) -> ToolCallResponse: ...
-
-class CredentialVault(Protocol):
-    def get_credential(self, mcp_server_id: str) -> str | None: ...
 ```
-
-**Human approval gate:** When `grant.escalation.requires_human` includes the tool name, the proxy holds the call, emits `human_approval` (pending), and waits up to 5 minutes for `aifg approve <event_id>`.
-
-### 5. Gateway — A2A Broker (`src/gateway/a2a/broker.py`)
-
-Lane 2 PEP: registry-backed discovery, delegation with person preservation.
-
-```python
-# gateway/a2a/broker.py (FastAPI app)
-# POST /a2a/discover — find agents by capability
-# POST /a2a/invoke — delegate task to another agent
-
-async def discover(query: str, scope: str, registry_url: str) -> list[AgentCard]: ...
-async def invoke(from_agent: str, to_agent: str, task: dict, grant: Grant,
-                 audit_fn: AuditFn) -> InvokeResult: ...
+On provider error (5xx / timeout):
+    Try: remaining models in scopes.model_tiers
+    Then: escalation.to_tiers as last resort
+    Event type: ALWAYS "model_route" (availability)
+    
+On tripwire fire (low confidence / high OOD):
+    Discard student answer
+    Route to: escalation.to_tiers[0]
+    Event type: ALWAYS "escalation" (safety)
 ```
-
-**Delegation chain rules:**
-- Max depth: 5 hops
-- Each invoke appends exactly one `DelegationEntry(from_agent, to_agent, timestamp)`
-- `person.id` is NEVER modified — B acts on behalf of alice regardless of chain depth
-
-### 6. Gateway — Routing Sidecar (`src/gateway/ai_llm/`)
-
-Lane 3 PEP: OpenAI-compatible endpoint that agents point at as their model base URL.
-
-| File | Responsibility |
-|------|---------------|
-| `sidecar.py` | FastAPI app: `/v1/chat/completions` endpoint |
-| `providers.py` | `ModelProvider` protocol + `MockProvider` + `LiteLLMProvider` |
-| `metering.py` | Token count → AuditEvent (agent_id AND person_id) |
-| `scoping.py` | Data-scoping middleware: filter response by person's entitlements |
-| `guardrails.py` | `Guardrail` protocol + regex reference implementations |
-
-```python
-# gateway/ai_llm/sidecar.py
-# POST /v1/chat/completions — OpenAI-compatible
-
-async def handle_completion(request: CompletionRequest, grant: Grant,
-                            provider: ModelProvider, eval_fn: EvalFn,
-                            guardrails_in: list[Guardrail],
-                            guardrails_out: list[Guardrail],
-                            scoping: ScopingMiddleware,
-                            audit_queue: asyncio.Queue) -> CompletionResponse: ...
-
-# gateway/ai_llm/providers.py
-class ModelProvider(Protocol):
-    async def completion(self, messages: list[Message], model: str) -> ProviderResponse: ...
-
-class MockProvider:
-    """Deterministic responses, zero API keys, valid token counts."""
-    async def completion(self, messages: list[Message], model: str) -> ProviderResponse: ...
-
-class LiteLLMProvider:
-    """Uses litellm.acompletion() as library — never as a server."""
-    async def completion(self, messages: list[Message], model: str) -> ProviderResponse: ...
-```
-
-**Request processing pipeline:**
-1. Validate grant (signature + expiry + scope)
-2. Guardrail-in (deny/filter inbound content)
-3. Select model (student default from routing table)
-4. Eval hook: `assess()` → `should_escalate()`
-5. If escalation: route to teacher tier
-6. Call provider (failover on 5xx/timeout, max 3 attempts)
-7. Guardrail-out (filter outbound content)
-8. Scoping middleware (strip records person can't see)
-9. Meter (emit model_route event to async queue)
-10. Respond
-
-### 7. Eval Module (`src/eval/`)
-
-Tripwire that judges the INPUT, never the answer. No LLM call on the hot path.
-
-| File | Responsibility |
-|------|---------------|
-| `assess.py` | `assess(input, model_ctx)` → `Assessment(confidence, ood_distance)` |
-| `calibration.py` | Load/apply calibration bucket table from JSON |
-| `ood.py` | `OODScorer` protocol + `HashingVectorizerScorer` + optional `SentenceTransformerScorer` |
-| `policy.py` | `should_escalate(assessment, escalation_config)` → `Decision` |
-
-```python
-# eval/assess.py
-@dataclass
-class Assessment:
-    confidence: float  # 0.0–1.0, from calibration table
-    ood_distance: float  # 0.0–1.0, 1 - max_cosine_similarity
-
-def assess(input_text: str, calibration: CalibrationTable, scorer: OODScorer) -> Assessment: ...
-
-# eval/ood.py
-class OODScorer(Protocol):
-    def distance(self, input_text: str, reference_inputs: list[str]) -> float: ...
-
-class HashingVectorizerScorer:
-    """Default: sklearn HashingVectorizer + cosine similarity."""
-    def distance(self, input_text: str, reference_inputs: list[str]) -> float: ...
-
-class SentenceTransformerScorer:
-    """Optional [ood-st] extra: sentence-transformers embeddings."""
-    def distance(self, input_text: str, reference_inputs: list[str]) -> float: ...
-
-# eval/policy.py
-@dataclass
-class Decision:
-    should_escalate: bool
-    confidence: float
-    ood_distance: float
-    reason: str
-
-def should_escalate(assessment: Assessment, escalation_config: EscalationConfig) -> Decision: ...
-```
-
-### 8. Observability Module (`src/observability/`)
-
-Reads audit streams (never writes to them — components write their own). Off the hot path entirely.
-
-| File | Responsibility |
-|------|---------------|
-| `audit_store.py` | Read/query hash-chained JSONL streams (one file per component) |
-| `offpath.py` | Detect: missing/unknown grant_id, out-of-scope acts, unregistered targets |
-| `fleet.py` | `fleet_view(window)`: per-agent spend, escalations, off-path alerts |
-| `verify.py` | Recompute all chains, fail loudly on tamper |
-| `compliance.py` | Emit evidence bundle (JSON+MD) tagged to frameworks (NIST AI RMF, EU AI Act, ISO 42001) |
-
-```python
-# observability/offpath.py
-def detect(events: list[AuditEvent], grants: dict[str, Grant],
-           registry: RegistrySnapshot) -> list[OffPathFinding]: ...
-
-# observability/fleet.py
-def fleet_view(streams: list[Path], window: TimeWindow) -> FleetViewResult: ...
-
-# observability/verify.py
-def verify_all(streams_dir: Path) -> dict[str, VerifyResult]: ...
-
-# observability/compliance.py
-def emit_evidence(streams_dir: Path, window: TimeWindow,
-                  registry: RegistrySnapshot) -> EvidenceBundle: ...
-```
-
-## Data Models
-
-### Grant (contract schema)
-
-| Field | Type | Purpose |
-|-------|------|---------|
-| `grant_id` | `str` | Unique identifier, referenced in audit events |
-| `version` | `Literal["1"]` | Contract version for evolution |
-| `person` | `Person` | Initiating human (id + entitlements_ref) — never replaced |
-| `agent_id` | `str` | Registry record_id of the authorized agent |
-| `scopes` | `Scopes` | tools[], agents[], model_tiers[] the agent may reach |
-| `budget` | `Budget?` | max_tokens, max_cost_usd ceiling |
-| `escalation` | `Escalation?` | may_escalate, to_tiers[], requires_human[] |
-| `delegation_chain` | `list[DelegationEntry]` | A2A hops: from_agent, to_agent, at |
-| `issued_at` | `datetime` | Mint time |
-| `expires_at` | `datetime` | Short-lived (default 15 min) |
-| `issuer` | `str` | Door instance ID |
-| `signature` | `str?` | Ed25519 signature for local validation |
-
-### AuditEvent (contract schema)
-
-| Field | Type | Purpose |
-|-------|------|---------|
-| `event_id` | `str` | Unique event identifier |
-| `version` | `Literal["1"]` | Contract version |
-| `ts` | `datetime` | Event timestamp |
-| `type` | `AuditEventType` | One of 11 governed act types |
-| `agent_id` | `str` | Acting agent |
-| `person_id` | `str?` | Initiating human — present on every act |
-| `grant_id` | `str?` | Grant under which the act was taken (absent = off-path) |
-| `lane` | `Lane?` | mcp, a2a, ai-llm, control, runtime |
-| `model_id` | `str?` | Model that answered (for model_route/escalation) |
-| `tokens` | `TokenUsage?` | input + output counts |
-| `decision` | `Decision?` | outcome, confidence, ood_distance, reason |
-| `detail` | `dict?` | Lane-specific payload (digests, not raw content) |
-| `prev_hash` | `str` | Hash of previous event (empty for first) |
-| `hash` | `str` | SHA-256 over canonical_json + prev_hash |
-
-### RegistryRecord (contract schema)
-
-| Field | Type | Purpose |
-|-------|------|---------|
-| `record_id` | `str` | Unique identifier across agents, tools, models |
-| `version` | `Literal["1"]` | Contract version |
-| `kind` | `agent\|tool\|model` | Actor type |
-| `name` | `str` | Human-readable name |
-| `revision` | `str?` | Deployed version |
-| `owner` | `Owner` | Named accountable human (name + contact) |
-| `risk_tier` | `low\|medium\|high\|critical` | Proportionate controls |
-| `lifecycle` | `Lifecycle` | State machine state |
-| `lineage` | `Lineage?` | For models: teacher_id, training_run, evals, calibration_ref |
-| `surfaces` | `Surfaces?` | data[], memory[] the actor touches |
-| `endpoints` | `Endpoints?` | mcp, a2a_card, model_ref |
-| `sync` | `SyncState?` | Cross-registry reconciliation state |
-| `registered_at` | `datetime` | Registration time |
-| `updated_at` | `datetime` | Last modification (used for sync conflict resolution) |
-
-### Supporting Types
-
-```python
-class Person(BaseModel):
-    id: str  # Stable, never reassigned
-    entitlements_ref: str | None = None
-
-class Scopes(BaseModel):
-    tools: list[str] = []
-    agents: list[str] = []
-    model_tiers: list[str] = []
-
-class Budget(BaseModel):
-    max_tokens: int = 0
-    max_cost_usd: float = 0.0
-
-class Escalation(BaseModel):
-    may_escalate: bool = False
-    to_tiers: list[str] = []
-    requires_human: list[str] = []
-
-class DelegationEntry(BaseModel):
-    from_agent: str
-    to_agent: str
-    at: datetime
-
-class Owner(BaseModel):
-    name: str
-    contact: str | None = None
-
-class Lineage(BaseModel):
-    teacher_id: str | None = None
-    training_run: str | None = None
-    evals: list[str] = []
-    calibration_ref: str | None = None
-
-class TokenUsage(BaseModel):
-    input: int = 0
-    output: int = 0
-
-class Decision(BaseModel):
-    outcome: Literal["allowed", "denied", "escalated", "approved", "halted"]
-    confidence: float | None = None
-    ood_distance: float | None = None
-    reason: str | None = None
-
-# Enums
-AuditEventType = Literal[
-    "tool_call", "a2a_hop", "model_route", "escalation",
-    "human_approval", "kill", "grant_minted", "grant_denied",
-    "registration_change", "off_path_detected", "guardrail_triggered"
-]
-Lane = Literal["mcp", "a2a", "ai-llm", "control", "runtime"]
-Lifecycle = Literal["registered", "promoted", "deprecated", "decommissioned", "rolled_back"]
-```
-
-### Storage
-
-| Store | Technology | Scope |
-|-------|-----------|-------|
-| Registry | SQLite (single file) | All RegistryRecords |
-| Audit Streams | Hash-chained JSONL (one file per component) | Append-only event log |
-| Revocation List | In-memory (Door) + ETag-polled by PEPs | Active revoked grant_ids |
-| Credential Vault | JSON file (demo) | MCP server credentials |
-| Calibration Tables | JSON file per model | Confidence buckets + reference inputs |
-
 
 
 ## Correctness Properties
@@ -565,354 +812,201 @@ Lifecycle = Literal["registered", "promoted", "deprecated", "decommissioned", "r
 
 ### Property 1: Contract Serialization Round-Trip
 
-*For any* valid Grant, AuditEvent, or RegistryRecord instance, serializing the Pydantic model to JSON and then validating that JSON against the corresponding JSON Schema SHALL produce no validation errors, and parsing that JSON back into a Pydantic model SHALL produce an instance equal to the original.
+*For any* valid JSON document conforming to a contract schema (Grant, AuditEvent, or RegistryRecord), parsing it into its Pydantic model and serializing back to JSON SHALL produce output that still validates against the corresponding JSON Schema.
 
-**Validates: Requirements 1.1, 1.2, 1.7**
+**Validates: Requirements 1.2, 1.7**
 
-### Property 2: Contract Rejection of Invalid Documents
+### Property 2: Contract Strict Validation
 
-*For any* JSON document that contains an unknown field (not in the schema), is missing a required field, or supplies a value with an incorrect type, parsing into the corresponding Pydantic model SHALL raise a validation error identifying the offending field.
+*For any* valid JSON document with one randomly-chosen mutation (an extra field added, a required field removed, or a field's type changed), the Contract Module SHALL raise a validation error that identifies the specific violation.
 
 **Validates: Requirements 1.3, 1.4, 1.5**
 
-### Property 3: Hash-Chain Integrity Round-Trip
+### Property 3: Additive-Only Schema Evolution
 
-*For any* sequence of N audit events (1 ≤ N ≤ 10,000), appending them to a stream and then verifying the chain SHALL produce a passing result. Furthermore, altering any field value of any single stored event at index i (excluding the hash field) SHALL cause verification to fail reporting index i as the first divergence.
+*For any* valid JSON document and any subset of optional fields omitted from it, the Contract Module SHALL accept the document without raising a validation error.
 
-**Validates: Requirements 2.1, 2.3, 2.4, 2.6, 18.1, 18.2**
+**Validates: Requirements 1.6**
 
-### Property 4: Grant Signature Round-Trip
+### Property 4: Hash Chain Integrity Round-Trip
 
-*For any* valid Grant, signing it with an Ed25519 private key and then verifying with the corresponding public key SHALL succeed. Corrupting any byte of the signature SHALL cause verification to fail.
+*For any* sequence of N audit events (1 ≤ N ≤ 10,000), appending all events to a stream and then verifying SHALL produce a passing result with verified_count = N; and for any single event at index i whose any non-hash field is altered, verification SHALL fail at exactly index i.
+
+**Validates: Requirements 2.1, 2.3, 2.4, 2.6**
+
+### Property 5: Ed25519 Signing Round-Trip
+
+*For any* valid Grant dictionary, signing with a private key and then validating with the corresponding public key SHALL produce a valid result; and for any single byte changed in the canonical JSON representation, validation SHALL fail with reason "invalid_signature".
 
 **Validates: Requirements 3.1, 3.3**
 
+### Property 6: PEP Local Grant Rejection (Locality Proof)
 
-### Property 5: Grant Expiry Enforcement
+*For any* Grant that is expired (beyond 5s clock skew tolerance) OR has a tampered signature OR has a missing/empty person field OR appears in the revocation set, a PEP SHALL reject the Grant with no network call to the Door — validation passes with the Door process dead.
 
-*For any* Grant whose `expires_at` timestamp is earlier than the PEP's current UTC clock minus the 5-second clock skew tolerance, the PEP SHALL reject the Grant with a denied outcome regardless of signature validity or revocation state.
+**Validates: Requirements 3.3, 3.4, 7.5, 7.6**
 
-**Validates: Requirements 3.4, 7.5**
+### Property 7: Grant Scopes = Intersection of Request ∩ Authority
 
-### Property 6: Registry Register/Get Round-Trip
+*For any* grant request with arbitrary requested scopes and any agent RegistryRecord with an `authority` block, the minted Grant's scopes SHALL equal the set intersection of the request and the authority block across all three dimensions (tools, agents, model_tiers). The `surfaces` field SHALL never affect the computed scopes. If the agent's lifecycle is not in {registered, promoted}, the grant SHALL be denied.
 
-*For any* valid RegistryRecord submitted to register, subsequently calling get with the same `record_id` SHALL return a record whose fields are equal to the submitted record with `lifecycle` set to `registered`.
+**Validates: Requirements 6.1, 6.3, 6.7**
 
-**Validates: Requirements 4.1, 4.2**
+### Property 8: Kill Blocks Re-Minting
 
-### Property 7: Registry Lifecycle Transitions
+*For any* agent that has been killed, all its active grants SHALL appear on the revocation list AND its registry record's lifecycle SHALL be in a non-grantable state, such that any subsequent grant request for that agent SHALL be denied.
 
-*For any* RegistryRecord in lifecycle state S and any target state T, if the transition S→T is in the valid transition set, it SHALL succeed and emit a `registration_change` AuditEvent with before=S and after=T. If S→T is not in the valid set, it SHALL be rejected with an error.
+**Validates: Requirements 7.2, 4.9**
 
-**Validates: Requirements 4.3, 4.4, 4.9**
+### Property 9: Delegation Re-Mints at Door Preserving Person
 
-### Property 8: Registry Lineage Walk
+*For any* valid delegation from agent A to agent B (up to depth 5), the Door's delegate endpoint SHALL append exactly one entry to delegation_chain, re-sign the grant, and the resulting grant's `person.id` SHALL be byte-for-byte identical to the original. The broker SHALL never modify delegation_chain itself.
 
-*For any* model record with a teacher chain of depth D (where D ≤ 10), calling lineage SHALL return the full chain including teacher_id, training_run, evals, and calibration_ref at each level. For chains deeper than 10, the walk SHALL stop at depth 10.
+**Validates: Requirements 9.2, 9.3, 21.2**
 
-**Validates: Requirements 4.5**
+### Property 10: Failover is model_route, Escalation is escalation
 
-### Property 9: Registry Discover Filtering
+*For any* provider error (5xx/timeout) triggering failover — trying remaining scopes.model_tiers then escalation.to_tiers — the emitted audit event type SHALL be "model_route" (never "escalation"), even when failover lands on a teacher model. Conversely, *for any* tripwire fire triggering safety escalation, the event type SHALL be "escalation".
 
-*For any* set of RegistryRecords and a scope query, discover SHALL return exactly the records whose visibility field equals the requested scope, and an empty list if no records match.
+**Validates: Requirements 10.5, 15.4**
 
-**Validates: Requirements 4.6**
+### Property 11: Tripwire Routing Decision
 
-### Property 10: Sync Convergence
+*For any* input where the tripwire fires (confidence below threshold OR ood_distance above threshold): if `may_escalate=true` AND `to_tiers` is non-empty, the student's answer SHALL be discarded before anything acts on it and the request SHALL be re-routed to teacher; if `may_escalate=false` OR `to_tiers` is empty, the step SHALL halt with denied outcome and the student's answer SHALL never be served. *For any* input where the tripwire does not fire, the student's response SHALL be served without escalation.
 
-*For any* pair of stores (local Registry and MockVendorRegistry) with any combination of unique and shared records, running one reconcile cycle SHALL cause both stores to hold identical records for every shared `record_id`, with conflicts resolved by last-writer-wins on `updated_at` (local wins on tie).
+**Validates: Requirements 15.1, 15.3, 15.6**
 
-**Validates: Requirements 5.1, 5.2, 5.3, 5.6**
+### Property 12: Data Scoping Enforces Person Entitlements
 
-### Property 11: Door Scope Intersection
+*For any* response containing tagged records and any Grant (direct or delegated), the scoping middleware SHALL pass only records the Grant's `person.entitlements_ref` resolves to, regardless of the operating agent's own entitlements or the delegation depth. Record r2 SHALL never reach a person entitled only to r1 through any code path.
 
-*For any* agent RegistryRecord with surfaces and any set of requested scopes, the minted Grant's scopes SHALL equal the intersection of the requested scopes and the agent's allowed scopes — no scope entry outside the record's surfaces SHALL appear in the Grant.
+**Validates: Requirements 13.1, 13.2, 9.5**
 
-**Validates: Requirements 6.1, 6.7**
+### Property 13: Off-Path Detection Flags Ungoverned Acts
 
+*For any* audit event with a missing/unknown grant_id, the off-path detector SHALL flag it as "no valid grant." *For any* event recording an act targeting a resource outside the grant's scopes, the detector SHALL flag "outside grant scope." *For any* event referencing a target not in the registry, the detector SHALL flag "unregistered target."
 
-### Property 12: Door Lifecycle Gating
+**Validates: Requirements 16.1, 16.2, 16.3**
 
-*For any* agent whose lifecycle state is not `registered` or `promoted`, the Door SHALL deny the grant request and emit a `grant_denied` AuditEvent.
+### Property 14: Fleet View Aggregation Correctness
 
-**Validates: Requirements 6.2, 6.3**
+*For any* set of audit events within a time window, fleet_view SHALL produce per-agent totals where: spend = sum of tokens from model_route events; escalation_count = count of escalation events; offpath_count = count of off_path_detected events; value = aggregation of detail.value from completion events. An agent with no events in the window SHALL appear with zero counts, not be omitted.
 
-### Property 13: Door Budget-Risk Inverse
+**Validates: Requirements 17.1, 17.2, 17.3, 17.7**
 
-*For any* two agents with different `risk_tier` values where agent A has a higher risk_tier than agent B, the budget ceiling granted to A SHALL be less than or equal to the budget ceiling granted to B.
+### Property 15: Registry Lifecycle Transition Enforcement
 
-**Validates: Requirements 6.5**
+*For any* registry record in state S and any requested target state T, the transition SHALL succeed if and only if (S, T) is in the pinned transition graph: registered→{promoted, decommissioned}; promoted→{deprecated, rolled_back}; deprecated→{decommissioned}; rolled_back→{promoted, decommissioned}. All other transitions SHALL be rejected.
 
-### Property 14: Kill Switch Revocation
+**Validates: Requirements 4.9**
 
-*For any* grant that has been added to the revocation list (via revoke or kill), a PEP that has polled and received the updated list SHALL reject all subsequent requests using that grant with a denied outcome and emit a `kill` AuditEvent.
+### Property 16: Sync Convergence Round-Trip
 
-**Validates: Requirements 7.1, 7.2, 7.4**
+*For any* initial distribution of records across local and vendor stores, a single reconcile cycle SHALL result in both stores holding identical records for every shared record_id, with conflicts resolved by last-writer-wins on `updated_at` (local wins on tie).
 
-### Property 15: PEP Scope Enforcement
+**Validates: Requirements 5.1, 5.2, 5.6**
 
-*For any* PEP (MCP Proxy, A2A Broker, or Routing Sidecar) and any request targeting a resource not listed in the Grant's corresponding scope array (tools, agents, or model_tiers), the PEP SHALL deny the request and emit an AuditEvent with outcome denied.
+### Property 17: Two-Stage Eval Assessment
 
-**Validates: Requirements 8.2, 9.6, 10.3**
-
-### Property 16: Person Identity Preservation
-
-*For any* Grant minted for a person and delegated through any number of A2A hops (up to the maximum depth of 5), the `person.id` field SHALL remain byte-for-byte equal to the original Grant's `person.id` at every hop, in every AuditEvent emitted by every PEP along the chain, and in every scoping decision.
-
-**Validates: Requirements 9.3, 9.4, 9.5, 21.1, 21.2, 21.3, 21.4, 21.6**
-
-### Property 17: Delegation Chain Growth
-
-*For any* A2A invoke, the delegation_chain SHALL grow by exactly one entry containing (from_agent, to_agent, timestamp). When the chain already contains 5 entries, the next invoke SHALL be denied with reason indicating maximum delegation depth reached.
-
-**Validates: Requirements 9.2, 9.7**
-
-
-### Property 18: Data Scoping by Person Entitlements
-
-*For any* response containing tagged records and any Grant carrying a person with entitlements_ref, the Scoping Middleware SHALL pass through only records the person is entitled to see (as resolved from entitlements_ref) and strip all others. This holds regardless of delegation chain depth — the original person's entitlements are always enforced, never the downstream operator's.
-
-**Validates: Requirements 13.1, 13.3, 13.4, 13.6**
-
-### Property 19: Guardrail Correctness
-
-*For any* content and configured set of guardrail rules: if an inbound deny rule matches, the request SHALL be rejected; if an outbound filter rule matches, the matching content SHALL be redacted from the response; if no rule matches, content SHALL pass through unmodified without emitting a guardrail_triggered event.
-
-**Validates: Requirements 12.3, 12.4, 12.5**
-
-### Property 20: Escalation vs. Failover Distinction
-
-*For any* model request where the tripwire fires (confidence below threshold OR ood_distance above threshold), the Sidecar SHALL emit an `escalation` AuditEvent. For any model request where a provider returns an error triggering failover, the Sidecar SHALL emit a `model_route` AuditEvent. These two paths SHALL never produce the other's event type.
-
-**Validates: Requirements 15.1, 15.3, 15.4**
-
-### Property 21: Eval Assessment Computation
-
-*For any* input text, calibration table, and set of reference inputs, `assess()` SHALL return confidence from the calibration bucket lookup (range [0.0, 1.0]) and ood_distance as 1 minus the maximum cosine similarity to reference inputs (range [0.0, 1.0]), without making any LLM or network call.
+*For any* input text and reference set, OOD distance SHALL equal 1 minus the maximum cosine similarity between the input and any reference input. *For any* student confidence signal, the calibrated confidence SHALL equal the value looked up in the calibration table for that signal bucket. The assessment SHALL make zero LLM calls and SHALL never evaluate answer content.
 
 **Validates: Requirements 14.1, 14.2, 14.4**
-
-### Property 22: Off-Path Detection
-
-*For any* audit event with a missing/unknown grant_id, or referencing a target outside the grant's scope, or referencing a target not in the Registry, the Off-Path Detector SHALL emit one `off_path_detected` AuditEvent per matched condition carrying the original event_id, agent_id, person_id, and reason.
-
-**Validates: Requirements 16.1, 16.2, 16.3, 16.4, 16.5**
-
-### Property 23: Fleet View Aggregation
-
-*For any* set of AuditEvents within a time window, Fleet View SHALL correctly compute per-agent token spend (sum of model_route token counts grouped by agent_id and person_id), escalation counts (count of escalation events per agent_id), and off-path alert counts (count of off_path_detected events per agent_id). Agents with no events in the window SHALL appear with zero counts rather than being omitted.
-
-**Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.6**
-
-### Property 24: MockProvider Determinism
-
-*For any* input messages and model identifier, MockProvider SHALL produce byte-identical output across invocations and include valid (non-zero) token usage counts, requiring zero API keys or network access.
-
-**Validates: Requirements 11.2**
-
 
 ## Error Handling
 
 ### Grant Validation Errors (All PEPs)
 
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Invalid Ed25519 signature | Reject request, return 403 | AuditEvent: outcome=denied, reason="invalid signature" |
-| Expired grant (past clock skew) | Reject request, return 403 | AuditEvent: outcome=denied, reason="expired" |
-| Revoked grant (on revocation list) | Halt immediately, return 403 | AuditEvent: type=kill |
-| Missing/empty person field | Reject request, return 403 | AuditEvent: outcome=denied, reason="missing person identity" |
-| Resource outside grant scope | Reject request, return 403 | AuditEvent: outcome=denied, reason="outside scope" |
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| Invalid Ed25519 signature | Reject immediately, no retry | decision.outcome="denied", reason="invalid_signature" |
+| Expired (beyond 5s skew) | Reject immediately | decision.outcome="denied", reason="expired" |
+| Missing/empty person.id | Reject immediately | decision.outcome="denied", reason="missing_person" |
+| Grant on revocation list | Halt current operation | type="kill", grant_id + agent_id + person_id |
+| Door unreachable for revocation poll | **Continue serving** until grant expiry (§10 res 3) | No event — this is expected behavior |
 
 ### Door Errors
 
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Agent not in registry | Deny grant, return 404 | AuditEvent: type=grant_denied, reason="unregistered agent" |
-| Agent lifecycle not grantable | Deny grant, return 403 | AuditEvent: type=grant_denied, reason="non-grantable lifecycle" |
-| Budget exceeded | Deny grant, return 403 | AuditEvent: type=grant_denied, reason="budget exceeded" |
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| Agent not in registry | Deny grant request | type="grant_denied", reason="unregistered_agent" |
+| Agent lifecycle not grantable | Deny grant request | type="grant_denied", reason="non_grantable_lifecycle" |
+| Delegation depth > 5 | Deny delegation | Broker emits a2a_hop(denied, reason="max_depth") |
+| Delegation target not in scopes.agents | Deny delegation | Broker emits a2a_hop(denied, reason="out_of_scope") |
+
+### Provider Errors (Sidecar)
+
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| HTTP 5xx from provider | Failover: scopes.model_tiers → escalation.to_tiers (§10 res 8) | type="model_route" (never "escalation") |
+| 30s timeout | Same failover logic | type="model_route" |
+| All tiers exhausted (max 3 calls) | Return error to agent | type="model_route", outcome="failed" |
 
 ### MCP Proxy Errors
 
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Tool not in scope | Deny call, return 403 | AuditEvent: type=tool_call, outcome=denied |
-| MCP server unreachable/timeout (30s) | Deny call, return 502 | AuditEvent: type=tool_call, outcome=error |
-| Human approval timeout (5 min) | Deny held call, return 408 | AuditEvent: type=human_approval, outcome=denied |
-| Credential not found in vault | Deny call, return 500 | AuditEvent: type=tool_call, outcome=error |
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| Tool not in scopes.tools | Deny call | type="tool_call", outcome="denied" |
+| Method in requires_human | Hold 5min max, then timeout→deny | type="human_approval", outcome="pending"→"denied" |
+| Target MCP server unreachable/30s timeout | Deny call | type="tool_call", outcome="failed" |
 
-### A2A Broker Errors
+### Eval/Escalation Errors
 
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Delegation depth > 5 | Deny invoke, return 403 | AuditEvent: type=a2a_hop, outcome=denied, reason="max depth" |
-| Target agent unreachable | Return error, no chain modification | AuditEvent: type=a2a_hop, outcome=failed |
-| Target agent not in registry/grantable | Deny invoke, return 404 | AuditEvent: type=a2a_hop, outcome=denied |
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| Tripwire fires + may_escalate=true | Discard student, escalate to teacher | type="escalation" |
+| Tripwire fires + may_escalate=false/to_tiers empty | **Halt step** (§10 res 11) — never serve student answer | type="escalation", outcome="halted" |
+| calibration_ref missing | Default confidence=0.0, ood=1.0 → triggers escalation | Normal escalation flow |
+| All escalation targets fail | Deny request | type="escalation", outcome="denied" |
 
-### Routing Sidecar Errors
+### Sync Errors
 
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Provider 5xx/timeout | Failover to next tier (max 3 attempts) | AuditEvent: type=model_route, detail={failover} |
-| All tiers exhausted | Return error to agent, 503 | AuditEvent: type=model_route, outcome=failed |
-| All escalation targets failed | Return error, 503 | AuditEvent: type=escalation, outcome=denied |
-| Guardrail deny triggered | Reject request, return 403 | AuditEvent: type=guardrail_triggered, outcome=denied |
-
-### Eval Errors
-
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Missing calibration_ref | Return confidence=0.0, ood_distance=1.0 (forces escalation) | — |
-| Calibration file unreadable | Same as missing | — |
-
-
-### Observability Errors
-
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Invalid time window (start > end) | Return error, 400 | — |
-| Stream file corrupt/unreadable | Report as failed stream in verify | — |
-| Audit I/O failure (background write) | Log error, do not block response | — |
-
-### Revocation Polling Errors
-
-| Error Condition | Behavior | Event |
-|----------------|----------|-------|
-| Door unreachable 1-2 polls | Continue with last-known list | — |
-| Door unreachable 3+ consecutive polls | Reject new requests until connectivity restored | — |
-
-### General Principles
-
-1. **Fail closed on the governed path** — any validation failure results in denial, never silent pass-through.
-2. **Fail open for audit I/O** — audit writes never block the response path; failures are logged but don't degrade agent operation.
-3. **Every denial produces an AuditEvent** — the audit trail captures why any request was denied, enabling forensic review.
-4. **Graceful degradation for eval** — missing calibration data forces escalation (safe default) rather than blocking.
+| Condition | Behavior | Audit Event |
+|-----------|----------|-------------|
+| Vendor registry unreachable | Skip cycle, local unchanged | AuditEvent recording failure |
+| Equal updated_at timestamps | Local copy wins (tiebreaker) | registration_change with winning_source="local" |
 
 ## Testing Strategy
 
-### Framework and Tools
+### Property-Based Testing (PBT)
 
-- **Test framework:** pytest (Python 3.11+)
-- **Property-based testing:** Hypothesis (Python)
-- **Schema validation:** jsonschema library
-- **Mocking:** unittest.mock + MockProvider (no network in any test)
-- **Coverage:** pytest-cov
+This feature is highly suitable for property-based testing due to its rich algebraic structure: round-trips (serialization, chain verification, signing), set operations (intersection for scopes), state machines (lifecycle), and invariants (person preservation, scope enforcement).
 
-### Dual Testing Approach
+**Library:** [Hypothesis](https://hypothesis.readthedocs.io/) (Python)
 
-#### Property-Based Tests (Hypothesis)
-
-Each correctness property (Properties 1–24) is implemented as a Hypothesis property test with a minimum of 100 iterations. These validate universal properties across generated inputs.
-
-**Configuration:**
+**Configuration:** Minimum 100 iterations per property test. Each property test tagged with:
 ```python
-from hypothesis import given, settings, HealthCheck
-from hypothesis import strategies as st
-
-@settings(max_examples=100, suppress_health_check=[HealthCheck.too_slow])
+# Feature: agent-fleet-governance, Property {N}: {property_text}
 ```
 
-**Tag format:** Each property test is annotated with:
-```python
-# Feature: agent-fleet-governance, Property {N}: {title}
-```
+**Property tests implement Properties 1–17 from the Correctness Properties section above.**
 
+### Unit Tests (Example-Based)
 
-#### Unit Tests (pytest)
+Unit tests complement PBT for specific scenarios, edge cases, and integration points:
 
-Example-based tests for specific scenarios, integration points, and edge cases:
+- **First event in chain:** prev_hash is empty string (Req 2.2)
+- **Empty stream verification:** returns pass with count 0 (Req 2.5)
+- **PEP startup:** loads public key from config without network (Req 3.2)
+- **Budget ceiling mapping:** each risk_tier maps to expected ceiling (Req 6.5)
+- **Approval flow:** hold → approve → release; hold → deny → reject (Req 8.6, 8.7)
+- **Unreachable MCP server:** connection error → denied with reason (Req 8.8)
+- **Streaming field:** accepts stream=true, returns non-streamed response (Req 10.1)
+- **Student default routing:** valid request routes to student tier (Req 10.4)
+- **All tiers failed:** returns error response (Req 10.6)
+- **MockProvider determinism:** identical input → byte-identical output (Req 11.2)
+- **Off-path demo:** direct ungoverned call to records-tool flagged (Req 16.4, §10 res 6)
 
-- **Edge cases:** empty chains, expired grants at exact boundary, delegation at depth 5, unknown provider config
-- **Integration flows:** delegation end-to-end (the crown jewel `test_person_survives_the_hop`), approval gate flow, kill switch end-to-end
-- **Error conditions:** unreachable MCP server, all-tiers-failed, unresolvable entitlements_ref
-- **Smoke tests:** PEP loads public key, sidecar exposes /v1/chat/completions, MockProvider starts without keys
+### Integration Tests
 
-### Test Organization
+- **Delegation crown jewel** (`test_person_survives_the_hop`): A→B preserves person_id, grows chain by 1, B's audit events carry alice's person_id
+- **Kill end-to-end:** kill → sidecar halts within poll interval → kill event emitted
+- **Full demo scenario:** run_demo.py 10 steps pass with MockProvider and zero keys
+- **Tamper detection:** flip one byte → verification fails at correct index
+- **Module isolation:** import boundary check (no cross-module imports except contracts)
 
-```
-tests/
-  test_contracts/
-    test_models.py          # Properties 1, 2 (schema round-trip, rejection)
-    test_chain.py           # Property 3 (hash-chain integrity)
-    test_signing.py         # Property 4 (signature round-trip)
-  test_registry/
-    test_store.py           # Property 6 (register/get round-trip)
-    test_service.py         # Properties 7, 8, 9 (lifecycle, lineage, discover)
-    test_sync.py            # Property 10 (convergence)
-  test_gateway/
-    test_door.py            # Properties 11, 12, 13 (scope intersection, lifecycle gate, budget)
-    test_pep_validation.py  # Properties 5, 14, 15 (expiry, revocation, scope enforcement)
-    test_mcp_proxy.py       # MCP-specific scenarios (approval gate, credential injection)
-    test_a2a_broker.py      # Properties 16, 17 (person preservation, chain growth)
-    test_sidecar.py         # Properties 19, 20 (guardrails, escalation vs failover)
-    test_scoping.py         # Property 18 (data scoping)
-    test_providers.py       # Property 24 (MockProvider determinism)
-  test_eval/
-    test_assess.py          # Property 21 (assessment computation)
-    test_policy.py          # Escalation policy decisions
-    test_ood.py             # OOD scorer implementations
-  test_observability/
-    test_offpath.py         # Property 22 (off-path detection)
-    test_fleet.py           # Property 23 (fleet view aggregation)
-    test_verify.py          # Chain verification (shares Property 3)
-    test_compliance.py      # Evidence bundle emission
-  test_integration/
-    test_delegation.py      # test_person_survives_the_hop (crown jewel)
-    test_kill_switch.py     # End-to-end kill flow
-    test_escalation.py      # Tripwire → teacher routing
-    test_failover.py        # Failover ≠ escalation distinction
-  test_boundaries/
-    test_imports.py         # Module isolation check (no cross-module imports)
-```
+### Test Isolation
 
-### Key Test Specifications (from BUILD-SPEC §7)
-
-1. **Contract round-trips:** Every Pydantic model validates against its JSON Schema; unknown-field and missing-required cases fail.
-2. **Chain:** Append N events → verify; mutate any one → verify fails at that index.
-3. **Grant validation at a PEP:** Valid passes; expired fails; signature-tampered fails; out-of-scope tool fails; revoked fails after one poll tick — all with the door process dead (locality proof).
-4. **Delegation (`test_person_survives_the_hop`):** A→B hop preserves `person.id`, appends exactly one chain entry, and B's audit events carry alice's `person_id`.
-5. **Tripwire:** Canned calibration + reference inputs → routine prompt does not escalate, OOD prompt does; assert the `escalation` event's `decision` fields.
-6. **Failover ≠ escalation:** Provider error triggers tier failover with a `model_route` event; low confidence triggers `escalation` — assert the two paths emit different event types.
-7. **Scoping:** Alice never receives r2 through any path (direct, delegated).
-
-### Property Test ↔ Property Mapping
-
-| Test File | Properties Covered | Min Iterations |
-|-----------|-------------------|----------------|
-| test_models.py | 1, 2 | 100 |
-| test_chain.py | 3 | 100 |
-| test_signing.py | 4 | 100 |
-| test_pep_validation.py | 5, 14, 15 | 100 |
-| test_store.py | 6 | 100 |
-| test_service.py | 7, 8, 9 | 100 |
-| test_sync.py | 10 | 100 |
-| test_door.py | 11, 12, 13 | 100 |
-| test_a2a_broker.py | 16, 17 | 100 |
-| test_scoping.py | 18 | 100 |
-| test_sidecar.py | 19, 20 | 100 |
-| test_assess.py | 21 | 100 |
-| test_offpath.py | 22 | 100 |
-| test_fleet.py | 23 | 100 |
-| test_providers.py | 24 | 100 |
-
-### Import Boundary Test
-
-A dedicated test enforces the module isolation constraint (Requirement 19):
-
-```python
-# tests/test_boundaries/test_imports.py
-def test_no_cross_module_imports():
-    """Verify that no module imports another module's packages.
-    
-    Allowed: contracts, third-party libs, stdlib.
-    Forbidden: registry importing gateway, eval importing observability, etc.
-    """
-    module_dirs = ["registry", "gateway", "eval", "observability"]
-    for module in module_dirs:
-        for py_file in Path(f"src/{module}").rglob("*.py"):
-            imports = extract_imports(py_file)
-            for imp in imports:
-                for other in module_dirs:
-                    if other != module:
-                        assert not imp.startswith(f"aifg.{other}"), \
-                            f"{py_file} imports {imp} (cross-module violation)"
-```
+- All tests run with **MockProvider** — zero network, zero API keys
+- Door process dead tests prove PEP locality (§7.3)
+- No external dependencies (SQLite in-memory for registry tests)
+- Hypothesis strategies generate valid contract instances from schema constraints
