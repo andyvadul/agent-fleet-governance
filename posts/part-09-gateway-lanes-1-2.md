@@ -34,9 +34,9 @@ Two of an agent's exits get built here:
 
 Lane 3, the agent-to-model path, is next part, because routing a model turns out to be a different kind of decision.
 
-## We assemble over an open base
+## Thin lanes, open mapping
 
-We don't write a gateway from scratch. A capable open data plane already carries all three lanes, and the market scan behind this series points at one: **agentgateway**, an Apache-licensed project now stewarded by the Linux Foundation, purpose-built to carry tools, agents, and models in a single open plane. We adopt it as the base and build on top the one seam nobody sells: the initiating person's identity, carried unbroken across every hop, including the agent-to-agent one. Assemble over open standards, then build the part that is still open ground. The posture matches the registry build in Part 8, and it keeps the whole layer forkable and free of any single vendor's walls.
+We build the two lanes as thin reference proxies, small enough to read in one sitting, because every line here has to earn an explanation. That is a deliberate choice against the other road, adopting a shipped gateway as the base. A capable open data plane already exists — **agentgateway**, Apache-licensed, now stewarded by the Linux Foundation, carries all three lanes — and in production it is the right substrate: each lane's module notes map onto it directly. The reference builds its own lanes anyway, for the reason references exist: to show the seams the shipped products don't carry, the initiating person crossing the agent-to-agent hop, and escalation triggered by safety rather than availability. Run agentgateway in production; read this to know what to demand of it.
 
 ## Lane 1: the MCP proxy, what an agent may touch
 
@@ -46,7 +46,9 @@ When an agent calls a tool, the proxy does three plain things before the call la
 - It **injects credentials**: the agent never holds the raw secret to our payment rail; it asks, and the proxy hands back a credential scoped to the task.
 - It **audits the call as an action**, not a message: the record names the agent, the person it acts for, the system it hit, and the time.
 
-The design that keeps this affordable is mint-then-step-aside. The proxy grants a **scoped grant** at the door, a short-lived permission token bounded to one tool, one task, and one person, and then it gets out of the way. The agent reuses that grant to talk to the tool directly, so a burst of calls touches the gateway once, when the grant is minted, not on every message. Enforcement at the door, direct traffic after.
+The design that keeps this affordable is mint-then-step-aside, and it splits the job in two, the way identity architects split theirs. The **door** decides: it mints a **grant**, a short-lived signed token scoped to this person and this agent — which tools it may touch, which agents it may call, which model tiers it may use, with a budget and an expiry. The grant is composed by intersection: the agent's registered authority is the ceiling, the request is the ask, and the grant is what survives both, so an agent can ask for more and simply not receive it. The **proxy** enforces: it validates the grant locally — signature and expiry, no callback to the door — and steps aside, so a burst of calls touches the control plane once, at minting, not per message. In the vocabulary identity architects already use: the door is the PDP, the policy decision point; the proxy and its sibling lanes are PEPs, policy enforcement points. Decide once at the door; enforce everywhere, locally.
+
+The demo makes the deny visible: the cast's second tool is registered, discoverable to its own team, and outside our demo agent's authority. The door strips it from the grant at minting, and when the agent calls it anyway, the proxy refuses and the refusal lands in the audit trail. Most demos show the allow; the governance is the deny.
 
 One more piece makes that honest: the **network fence**. A grant is only a lock if the door has no other key, so a governed MCP server is also fenced at the network: security policy admits only the governed path, the gateway and its sidecars, and a direct connection from anywhere else never reaches the port. The server checks the grant at the application layer; the network keeps ungoverned traffic from arriving to try. The fence matters twice over for a server that cannot validate our grants itself, a third-party MCP server, say: the proxy stays inline for those, and the fence is what stops an agent from stepping around it. And this is not lockdown creeping back in. The fence guards the systems of record we already govern; what an agent invents on its own, a port it opens, a tool it writes, stays allow-and-observe, Part 6a's ground.
 
@@ -55,6 +57,8 @@ One more piece makes that honest: the **network fence**. A grant is only a lock 
 ## Lane 2: the A2A broker, who an agent may call
 
 When an agent hands work to another agent, the broker does two things: it **discovers** the right agent by capability, scoped by what the registry says is applicable, and it **authorizes** the handoff. The reason this lane exists is the hard part underneath, carrying the person across the hop. Agent B acts for the same human who set agent A in motion, not for agent A, and authority doesn't get laundered on the way. Get that wrong and a low-privilege request reaches a high-privilege capability through a chain of agents, with a log that blames the wrong actor.
+
+One mechanical detail carries the promise: the grant is a signed document, so the broker never edits it. A delegation goes back to the door, which verifies the grant, appends the hop to its delegation chain, and re-signs — the person unchanged, the handoff on the record, and nothing in the chain writable by the parties doing the handing.
 
 This lane is deliberately minimal and marked provisional. A2A is young, and MCP is the reliably reusable building block today, so we build the broker small and honest rather than pretend the standard has settled.
 

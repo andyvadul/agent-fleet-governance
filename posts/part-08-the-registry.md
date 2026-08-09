@@ -31,6 +31,12 @@ Registering a thing is not the same as advertising it. Everything gets registere
 
 > [Code walkthrough: a single `register()` call that writes one agent with its tools, its model and lineage, and its governance attributes, then a `discover()` call showing scoped visibility — TODO once src/registry/ is implemented]
 
+> [Demo: the week-8 cast — two agents, two tools, a teacher and a student model, running fully **ungoverned**: direct tool calls that the governed records server logs as access-with-no-grant. The invisible fleet, made runnable. Every following part clips one control onto this same cast — TODO once demo/ lands]
+
+## The spine under the list
+
+The registry is the first module, but the first code is smaller than a module: three shared schemas the whole layer agrees on. The **registry record** (what exists, with lineage, owner, risk tier, lifecycle), the **grant** (authority minted for an agent, on a person's behalf), and the **audit event** (one tamper-evident record of every governed act). Every component to come is an adapter around these three contracts, and no module imports another. The series has argued that governance is an integration problem; the contracts are that argument, in code.
+
 ## The part the market sells only as a wall
 
 Here is the honest state of play, because the easy version of this pitch is already out of date. Cross-cloud registry sync ships today. Microsoft Agent 365 (generally available since May 2026) pulls agents out of AWS Bedrock, Google Vertex, Salesforce Agentforce, and Databricks into one registry, with identity attached, for roughly $15 per user per month. That is a real product doing a hard thing well.
@@ -47,12 +53,19 @@ The demo makes it concrete. An agent is registered in AWS AgentCore, reconciled 
 
 The registry is also the shelf where the rest of the layer reads its policy inputs. We register these once, and every other component reads them off the same record:
 
+- a **standing authority** ceiling — the tools, agents, and model tiers this agent may ever be granted. When the gateway mints a grant it intersects the request with this ceiling, so an agent can ask for more and simply not receive it;
 - a **risk tier**, so an agent that drafts meeting summaries and one that moves money do not inherit the same controls;
 - a **named accountable owner**, a specific human rather than a team alias;
 - a **lifecycle state** (promote → version → deprecate → decommission → rollback), so a change to an agent is a governed event, not a quiet redeploy;
 - the **memory and data surfaces** an agent touches, so we know what it can read and retain before it reads or retains anything.
 
 These earn their place because the rest of the layer depends on them. The gateway reads the risk tier to decide whether a call needs a human first. The eval layer reads lineage to know which teacher to escalate a shaky answer back to. Observability reads the data surfaces to notice when an agent has wandered off them.
+
+## Registered at birth, enforced by environment
+
+A registry only governs the agents that are in it, and the ones to fear are the dev experiments that never enroll. We can't compel a process on a laptop to register itself, so the layer uses three quieter forces. **Credentials**: agents never hold raw provider keys — model access flows through the gateway under a grant, and grants are minted only for registered agents, so registration is the price of any model call, in dev too. **Reconciliation**: the same sync that keeps vendor registries in step doubles as a detector — an actor a cloud registry knows and our store doesn't is a shadow agent, surfaced by name. **The pipeline**: promotion to UAT or production gates on one registry lookup — no record, no deploy — which is what makes day-one registration a habit rather than a hope.
+
+One distinction keeps this clean. The lifecycle state (registered → promoted → deprecated → decommissioned) is the actor's *maturity*. Where it runs is a separate map on the same record — dev, UAT, prod, each with the revision live there — so "which version is in production" is a registry query, not a spreadsheet. And how strictly each environment enforces is gateway *policy*: dev observes and permits, production enforces. One identity per actor, one list, environments differing by policy rather than architecture.
 
 ![The governance layer for an agent fleet. Part 8 fills in the Registry over the Agents it governs: the registry/ module annotated with its parts, and bidirectional sync arrows out to AgentCore, Unity Catalog, Entra/Agent 365, and Workato.](assets/architecture-part08.png)
 

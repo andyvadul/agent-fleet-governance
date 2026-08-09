@@ -37,7 +37,9 @@ Neither half is intelligent, and that is a design decision, not a gap. The contr
 
 Part 4 argued that routing inside an acting agent is a safety decision. The planes say where that decision lives: governed in the control plane, executed in the data plane, in the hot path. The escalation to the teacher, the very call Part 11 builds the triggers for, is a data-plane act under a control-plane rule. And the split is why this governance is affordable to keep switched on: traffic never queues behind a central proxy, and the trail still records every decision, because the data plane reports instead of asking.
 
-It also reads the market cleanly: the open gateways Part 3 surveyed, agentgateway most explicitly, ship the data plane. The open ground is the control plane that governs it, and the person carried through it.
+It also reads the market cleanly: the open gateways Part 3 surveyed, agentgateway most explicitly, ship the data plane. The open ground is the control plane that governs it, and the person carried through it. And the vocabulary is converging faster than the architecture: LiteLLM now ships a "control plane / data plane" split of its own, but it is an operational split — the admin surface separated from the serving pods so a heavy dashboard query can't stall inference — and its data plane is still a central proxy that every message transits. Same words, different promise. The split that matters here is the one that moves enforcement to the agent's side and takes the door off the hot path.
+
+The demo stages the planes' sharpest lesson as a twin beat: the student's provider fails on a routine step and the teacher answers — a `model_route` event, availability. Two steps later the tripwire fires on an out-of-distribution input and the teacher answers again — an `escalation` event, safety. Same teacher, same answer path, two different reasons, and only the audit trail tells them apart. That distinction is Part 4's whole argument, running.
 
 ## The thread nobody sells
 
