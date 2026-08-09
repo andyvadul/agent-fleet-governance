@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-fleet-governance.dev/contracts/audit-event.schema.json",
+  "title": "AuditEvent",
+  "description": "One schema for every governed act in the fleet. Every component writes this stream; costing, observability, and the compliance emitter are readers. Hash-chained per stream so tampering is evident (Part 12: govern the governor).",
+  "type": "object",
+  "required": ["event_id", "version", "ts", "type", "agent_id", "hash"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "version": { "type": "string", "const": "1" },
+    "ts": { "type": "string", "format": "date-time" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "tool_call",
+        "a2a_hop",
+        "model_route",
+        "escalation",
+        "human_approval",
+        "kill",
+        "grant_minted",
+        "grant_denied",
+        "registration_change",
+        "off_path_detected",
+        "guardrail_triggered"
+      ],
+      "description": "The governed act. model_route covers routine routing; escalation is the overrule — the record of when and why the cheap model was handed up (Part 4)."
+    },
+    "agent_id": { "type": "string", "description": "Registry id of the acting agent." },
+    "person_id": { "type": "string", "description": "The initiating person from the grant. Present on every act taken on someone's behalf — this is what makes 'on whose behalf' answerable." },
+    "grant_id": { "type": "string", "description": "The grant under which the act was taken. Absent = off-path (an act with no grant is itself a finding)." },
+    "lane": { "type": "string", "enum": ["mcp", "a2a", "ai-llm", "control", "runtime"], "description": "Which lane (or plane) recorded the act." },
+    "model_id": { "type": "string", "description": "For model_route/escalation: the registry id of the model that answered — provenance per act (which version acted on which case)." },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "input": { "type": "integer", "minimum": 0 },
+        "output": { "type": "integer", "minimum": 0 }
+      },
+      "description": "Metering source: costing sums these by agent_id and person_id."
+    },
+    "decision": {
+      "type": "object",
+      "description": "Why the component did what it did — the tripwire's readings, not a judgment.",
+      "properties": {
+        "outcome": { "type": "string", "enum": ["allowed", "denied", "escalated", "approved", "halted"] },
+        "confidence": { "type": "number", "description": "Student-reported confidence, calibrated (eval/)." },
+        "ood_distance": { "type": "number", "description": "Distance of the input from the student's training distribution (eval/)." },
+        "reason": { "type": "string" }
+      }
+    },
+    "detail": { "type": "object", "description": "Lane-specific payload (tool name + args digest, target agent, fallback tried, etc.). Digests, not raw content — the audit stream is not a data exfiltration path." },
+    "prev_hash": { "type": "string", "description": "Hash of the previous event in this stream; empty for the first event." },
+    "hash": { "type": "string", "description": "Hash over this event's canonical form + prev_hash. The chain makes the trail tamper-evident." }
+  }
+}

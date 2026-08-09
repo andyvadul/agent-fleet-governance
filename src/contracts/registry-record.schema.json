@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-fleet-governance.dev/contracts/registry-record.schema.json",
+  "title": "RegistryRecord",
+  "description": "One record shape for all three kinds of actor — agent, tool, model — OASF-aligned, carrying the governance attributes everything else reads (Part 8: register once; policy reads it everywhere). The door composes grants from these records; it holds no policy store of its own.",
+  "type": "object",
+  "required": ["record_id", "version", "kind", "name", "owner", "risk_tier", "lifecycle"],
+  "properties": {
+    "record_id": { "type": "string" },
+    "version": { "type": "string", "const": "1", "description": "Contract version (the actor's own version lives in `revision`)." },
+    "kind": { "type": "string", "enum": ["agent", "tool", "model"] },
+    "name": { "type": "string" },
+    "revision": { "type": "string", "description": "The actor's deployed version. 'Which version acted on which case' joins audit events to this." },
+    "owner": {
+      "type": "object",
+      "required": ["name"],
+      "description": "A named accountable human — not a team alias. Governance-completeness attribute from Part 7.",
+      "properties": {
+        "name": { "type": "string" },
+        "contact": { "type": "string" }
+      }
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Drives proportionate controls: an agent that drafts summaries is not governed like one that moves money."
+    },
+    "lifecycle": {
+      "type": "string",
+      "enum": ["registered", "promoted", "deprecated", "decommissioned", "rolled_back"],
+      "description": "Lifecycle state; the door refuses grants to anything not in a grantable state."
+    },
+    "lineage": {
+      "type": "object",
+      "description": "For models (esp. self-distilled students): the provenance that Part 4 calls a compliance artifact.",
+      "properties": {
+        "teacher_id": { "type": "string", "description": "Registry id of the teacher model." },
+        "training_run": { "type": "string" },
+        "evals": { "type": "array", "items": { "type": "string" }, "description": "Eval reports backing this revision's promotion." },
+        "calibration_ref": { "type": "string", "description": "Pointer to the confidence-calibration table eval/ uses as the tripwire." }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "description": "What the actor touches — the attack/exposure surfaces observability watches.",
+      "properties": {
+        "data": { "type": "array", "items": { "type": "string" }, "description": "Systems of record / data classes reached (e.g. PHI, payments)." },
+        "memory": { "type": "array", "items": { "type": "string" }, "description": "Persistent memory stores the actor reads/writes." }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "description": "Where the actor lives, per open standard.",
+      "properties": {
+        "mcp": { "type": "string", "description": "MCP server endpoint (tools)." },
+        "a2a_card": { "type": "string", "description": "A2A Agent Card URL (agents)." },
+        "model_ref": { "type": "string", "description": "Provider/model reference the sidecar resolves (models)." }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "description": "Cross-registry reconciliation state — the neutral store you own, kept in step with vendor registries (Part 8's Agent 365 answer).",
+      "properties": {
+        "sources": { "type": "array", "items": { "type": "string" }, "description": "Vendor registries this record is reconciled with." },
+        "last_synced": { "type": "string", "format": "date-time" }
+      }
+    },
+    "registered_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

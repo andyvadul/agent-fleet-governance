@@ -37,6 +37,6 @@ src/          the governance layer — module stubs, each with a README
 
 ## Hard constraints
 
-- **Do not implement `src/` until the stack (Python vs TypeScript) is chosen** — see the open decision in `ROADMAP.md`. Recommendation: Python.
+- **Stack is decided: Python** (2026-08-08; see Decisions in `ROADMAP.md`). Build order: the three contracts in `src/contracts/` (grant, audit event, registry record) come before any module — modules are adapters around them.
 - **Do not push or change remotes** without the author's say-so. The repo is private until the Part 7 reveal.
 - Keep `posts/README.md` and `ROADMAP.md` status columns in sync when a post/module changes state.

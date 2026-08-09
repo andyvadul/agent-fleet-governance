@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-fleet-governance.dev/contracts/grant.schema.json",
+  "title": "Grant",
+  "description": "Short-lived, scoped authority minted by the gateway's door (control plane) and validated locally by every enforcement point (MCP proxy, A2A broker, routing sidecar). Carries the initiating person end to end — including across A2A hops via delegation_chain.",
+  "type": "object",
+  "required": ["grant_id", "version", "person", "agent_id", "scopes", "issued_at", "expires_at", "issuer"],
+  "properties": {
+    "grant_id": { "type": "string", "description": "Unique id; audit events reference it." },
+    "version": { "type": "string", "const": "1", "description": "Contract version." },
+    "person": {
+      "type": "object",
+      "description": "The initiating human this work is done on behalf of. Never replaced by an agent identity downstream.",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "description": "Stable person identifier (e.g. IdP subject)." },
+        "entitlements_ref": { "type": "string", "description": "Pointer to the person's entitlements source for data scoping — what the person may see bounds what the agent returns." }
+      }
+    },
+    "agent_id": { "type": "string", "description": "Registry record id of the agent this grant is issued to." },
+    "scopes": {
+      "type": "object",
+      "description": "What this agent may reach under this grant. Empty array = nothing in that lane.",
+      "properties": {
+        "tools": { "type": "array", "items": { "type": "string" }, "description": "Tool / MCP-server registry ids reachable in lane 1." },
+        "agents": { "type": "array", "items": { "type": "string" }, "description": "Agent registry ids callable in lane 2." },
+        "model_tiers": { "type": "array", "items": { "type": "string" }, "description": "Model tiers usable in lane 3 (e.g. teacher, student, hosted-open)." }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Spend ceiling for the grant's lifetime.",
+      "properties": {
+        "max_tokens": { "type": "integer", "minimum": 0 },
+        "max_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "description": "Control-plane policy for the data-plane escalation act (Part 4: policy in one plane, act in the other).",
+      "properties": {
+        "may_escalate": { "type": "boolean" },
+        "to_tiers": { "type": "array", "items": { "type": "string" }, "description": "Tiers the sidecar may hand a step up to (e.g. teacher)." },
+        "requires_human": { "type": "array", "items": { "type": "string" }, "description": "Action classes gated on human approval regardless of model confidence — escalation by cost-of-being-wrong." }
+      }
+    },
+    "delegation_chain": {
+      "type": "array",
+      "description": "A2A hops this grant has traveled, oldest first. The person never changes down the chain — delegation without impersonation.",
+      "items": {
+        "type": "object",
+        "required": ["from_agent", "to_agent", "at"],
+        "properties": {
+          "from_agent": { "type": "string" },
+          "to_agent": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time", "description": "Short-lived by design; renewal goes back through the door." },
+    "issuer": { "type": "string", "description": "The door that minted this grant (control-plane instance id)." },
+    "signature": { "type": "string", "description": "Issuer signature enabling local validation at the enforcement points — no per-request callback to the door." }
+  }
+}

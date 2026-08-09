@@ -22,10 +22,15 @@ This sharpened after Databricks shipped **Unity AI Gateway** (~2026-07-05; joine
 
 **The diagram is that seam, made visible.** Part 1 shows the problem only (the hero: a scattered, ungoverned fleet). The master map then assembles one layer per week (Parts 2–6), reveals in full at Part 7, and is annotated with code in Parts 8–12 — so it is the visual payoff of the walled-vs-stitching tension. Do **not** show the map in Part 1; the article only teases it.
 
+## Decisions
+
+- **Implementation stack: Python** (decided 2026-08-08). Broadest reach in the agent/MCP ecosystem — official MCP + A2A SDKs, LiteLLM as a *library* inside the lane-3 sidecar (its proxy half deliberately unused), FastAPI for the door.
+- **Gateway lanes 1–2: thin reference lanes** (decided 2026-08-08). Small, fully readable proxies/brokers in Python; each lane's README maps to agentgateway for production — the reference shows the seams it doesn't ship (the person across A2A). agentgateway is the documented mapping, not an embedded base.
+- **Contracts before modules.** Three shared schemas are the assembly layer: the **grant** (person + agent + scope + tiers + budget, minted at the door, validated locally by every PEP), the **audit event** (one hash-chained stream every component writes; costing, observability, and the Part 12 compliance emitter are readers), and the **registry record** (OASF-aligned, carrying lineage, risk tier, owner, lifecycle). See [`src/contracts/`](src/contracts/).
+
 ## Open decisions
 
-- **Implementation stack — decide before Part 7.** Python (broadest reach in the agent/MCP ecosystem; safest default) vs. TypeScript (sits closer to the app/gateway tier). The `src/` layout is language-agnostic until this lands.
-- **Deployment shape.** Sidecar/proxy is the working assumption; confirm against a real agent framework during Part 9.
+- **Deployment shape.** Sidecar/proxy is the working assumption (Parts 4/10 frame it as the gateway's data plane); confirm against a real agent framework during Part 9.
 - **Persistence.** Registry + lineage store — start with a file/SQLite reference, leave the interface swappable.
 
 ## Non-goals (for the reference)

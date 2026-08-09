@@ -137,7 +137,8 @@
       "Bash(./pdfenv/bin/python -)",
       "Bash(/private/tmp/claude-501/-Users-andyvadul-Documents-src-agent-fleet-governance/b0ae1b13-9b3a-454d-8a72-e33f53b4125e/scratchpad/pdfenv/bin/python -)",
       "Bash(sips -g pixelWidth -g pixelHeight architecture-part03.png heropart3.png heropart3-mobile.png)",
-      "Bash(awk '/^This is Part 4/,/^Follow along/' part-04-routing-is-a-safety-decision.md)"
+      "Bash(awk '/^This is Part 4/,/^Follow along/' part-04-routing-is-a-safety-decision.md)",
+      "Bash(python3 -c ' *)"
     ],
     "deny": [
       "Bash(sudo *)",
