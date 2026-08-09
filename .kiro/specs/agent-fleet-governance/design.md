@@ -28,6 +28,7 @@ The following resolutions override any conflicting earlier design decisions:
 - **Lifecycle graph pinned:** registered→promoted; promoted→deprecated→decommissioned; promoted→rolled_back→(promoted|decommissioned); registered→decommissioned.
 - **Shared PEP validation lives in `contracts.signing.validate`.**
 - **Streaming: not implemented** — sidecar accepts `stream` field, returns non-streamed response.
+- **Eval is an in-process library** imported by the sidecar — no eval HTTP service, no eval endpoint. The import-boundary check allowlists `contracts` and `eval` as permitted imports for the gateway module (§10 res 17).
 
 ## Architecture
 
@@ -48,6 +49,7 @@ graph TB
 
     subgraph Shared["Shared (import boundary)"]
         Contracts["contracts/<br/>models · chain · signing"]
+        EvalLib["eval/<br/>assess · calibration · ood · policy<br/>(in-process library, §10 res 17)"]
     end
 
     subgraph Observability["Observability (readers)"]
@@ -83,7 +85,7 @@ graph TB
 sequenceDiagram
     participant Agent
     participant Sidecar as Routing Sidecar
-    participant Eval as Eval Module
+    participant Eval as Eval (in-process)
     participant Provider as ModelProvider
     participant Audit as Audit Store
     participant Door
@@ -446,7 +448,12 @@ class DoorService(Protocol):
 ### gateway/ai_llm/sidecar.py — Routing Sidecar (PEP, Lane 3)
 
 ```python
-"""gateway/ai_llm/sidecar.py — OpenAI-compatible endpoint, data plane PEP."""
+"""gateway/ai_llm/sidecar.py — OpenAI-compatible endpoint, data plane PEP.
+
+Eval is imported as an in-process library (§10 res 17) — no eval HTTP service.
+The sidecar calls eval functions directly; the import-boundary check allowlists
+both contracts and eval as permitted imports for gateway modules.
+"""
 
 # FastAPI app exposing /v1/chat/completions
 # Grant arrives as Authorization: Bearer value (§10 resolution 10)
@@ -567,10 +574,15 @@ class A2ABroker:
         ...
 ```
 
-### eval/assess.py — Two-Stage Assessment
+### eval/assess.py — Two-Stage Assessment (In-Process Library)
 
 ```python
-"""eval/assess.py — The tripwire: input statistics + student signal, never answer content."""
+"""eval/assess.py — The tripwire: input statistics + student signal, never answer content.
+
+Eval is an in-process library imported directly by the sidecar (§10 res 17).
+No eval HTTP service or endpoint exists. The import-boundary check allowlists
+both contracts and eval as permitted imports for gateway modules.
+"""
 from dataclasses import dataclass
 
 @dataclass
@@ -1002,7 +1014,7 @@ Unit tests complement PBT for specific scenarios, edge cases, and integration po
 - **Kill end-to-end:** kill → sidecar halts within poll interval → kill event emitted
 - **Full demo scenario:** run_demo.py 10 steps pass with MockProvider and zero keys
 - **Tamper detection:** flip one byte → verification fails at correct index
-- **Module isolation:** import boundary check (no cross-module imports except contracts)
+- **Module isolation:** import boundary check (no cross-module imports except contracts and eval)
 
 ### Test Isolation
 

@@ -2,323 +2,439 @@
 
 ## Overview
 
-Implementation follows the BUILD-SPEC milestone order (M1→M5), representing the dependency chain. Each milestone builds on the previous: Contracts + Registry first (foundation), then Door + Lanes 1 & 2 (authorization), then Lane 3 Routing Sidecar (model routing), then Eval + Observability (safety + audit), and finally Assembly (demo + compliance). All code is Python 3.11+, using pytest + Hypothesis for testing.
+A pluggable governance layer for a fleet of AI agents — reference implementation in Python 3.11+. Build follows BUILD-SPEC §5 milestone order: Contracts+Registry → Door+Lanes 1&2 → Routing Sidecar → Eval+Observability → Assembly. Each milestone ends with its "done when" acceptance checks. All code uses MockProvider (zero API keys). Eval is an in-process library imported by the sidecar, not a service.
 
 ## Tasks
 
-- [ ] 1. Set up project structure and contracts module (M1)
-  - [ ] 1.1 Create pyproject.toml and project skeleton
-    - Create `pyproject.toml` with src-layout, package "aifg", pinned deps, extras [demo] and [ood-st]
+- [ ] 1. M1 — Contracts + Registry (Part 8)
+
+  - [ ] 1.1 Create project structure and pyproject.toml
+    - Create `pyproject.toml` with src-layout, package name "aifg", Python 3.11+, pinned deps (pydantic, cryptography, fastapi, uvicorn, httpx, litellm, jsonschema, scikit-learn, pytest, pytest-asyncio, hypothesis), extras: [demo], [ood-st] (sentence-transformers)
     - Create `src/contracts/__init__.py`, `src/registry/__init__.py`, `src/gateway/__init__.py`, `src/eval/__init__.py`, `src/observability/__init__.py`
     - Create directory structure per BUILD-SPEC §4
-    - _Requirements: 19.1, 19.3_
+    - _Reqs: 19.1, 19.3_
 
-  - [ ] 1.2 Implement contract Pydantic v2 models
-    - Create `src/contracts/models.py` with Grant, AuditEvent, RegistryRecord and all supporting types (Person, Scopes, Budget, Escalation, DelegationEntry, Owner, Lineage, TokenUsage, Decision, enums)
-    - Use `model_config = ConfigDict(extra="forbid")` on all models
-    - Validate against JSON Schema files in `src/contracts/`
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
+  - [ ] 1.2 Implement contracts/models.py — Pydantic v2 bindings
+    - Define Pydantic v2 models: Grant, AuditEvent, RegistryRecord, Person, Scopes, Budget, Escalation, DelegationEntry, Authority, Owner, Lineage, Decision
+    - All models use `ConfigDict(extra="forbid")` for strict validation
+    - RegistryRecord.authority is the authorization ceiling (§10 res 1); surfaces is observability only
+    - Escalation.requires_human holds MCP method names (§10 res 9); Scopes.tools holds server ids
+    - RegistryRecord.visibility field for discovery scoping (§10 res 13)
+    - AuditEvent.detail may contain 'value' for fleet_view aggregation (§10 res 14)
+    - _Reqs: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ]* 1.3 Write property tests for contract models (Properties 1, 2)
-    - **Property 1: Contract Serialization Round-Trip**
-    - **Property 2: Contract Rejection of Invalid Documents**
-    - **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5, 1.7**
+  - [ ] 1.3 Validate bindings against the EXISTING JSON Schemas
+    - The three schemas ALREADY EXIST and are authoritative: `src/contracts/grant.schema.json`, `src/contracts/audit-event.schema.json`, `src/contracts/registry-record.schema.json` (hyphenated filenames, committed). Do NOT create, rename, or modify them — code conforms to schemas, never the reverse (§5 rule 4)
+    - Write pytest tests: every Pydantic model validates against its JSON Schema (round-trip); unknown-field and missing-required cases fail
+    - _Reqs: 1.1, 1.2, 1.7_
 
-  - [ ] 1.4 Implement hash-chain module
-    - Create `src/contracts/chain.py` with `canonical_json()`, `compute_hash()`, `append_event()`, `verify_chain()`
-    - Hash formula: SHA-256 over canonical_json(event minus hash field) — prev_hash is inside the event
-    - Canonical form: `json.dumps(obj, sort_keys=True, separators=(",",":"))`
-    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
+  - [ ]* 1.4 Write property tests for contract schemas (Properties 1–3)
+    - **Property 1: Contract Serialization Round-Trip** — parse valid JSON → Pydantic → serialize → still validates against JSON Schema
+    - **Property 2: Contract Strict Validation** — one random mutation (extra field, missing required, wrong type) → validation error
+    - **Property 3: Additive-Only Schema Evolution** — any subset of optional fields omitted → accepted
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 1.2, 1.3, 1.4, 1.5, 1.6, 1.7**
 
-  - [ ]* 1.5 Write property test for hash-chain integrity (Property 3)
-    - **Property 3: Hash-Chain Integrity Round-Trip**
-    - **Validates: Requirements 2.1, 2.3, 2.4, 2.6, 18.1, 18.2**
+  - [ ] 1.5 Implement contracts/chain.py — hash-chained audit
+    - Use the single `canonical_json(obj, exclude_keys)` defined in contracts/signing.py (sort_keys=True, separators=(',',':'), UTF-8) — one definition shared by signing and chain, not two copies
+    - `compute_hash(event_dict)` — SHA-256 hex over canonical_json(event minus 'hash'); prev_hash is inside the JSON, hashed once (§10 res 7)
+    - `append(stream, event_dict)` — set prev_hash from last event ('' for first), compute hash
+    - `verify(stream)` → VerifyResult(valid, verified_count, first_failure_index)
+    - _Reqs: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-  - [ ] 1.6 Implement Ed25519 signing module
-    - Create `src/contracts/signing.py` with `generate_keypair()`, `sign_grant()`, `verify_grant_signature()`
-    - Include shared PEP validation helper: `validate_grant()` (signature + expiry + scope check)
-    - Uses `cryptography` library for Ed25519
-    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+  - [ ] 1.6 Write property test for hash chain integrity (Property 4)
+    - **Property 4: Hash Chain Integrity Round-Trip** — append N events → verify passes with count=N; alter any non-hash field at index i → verify fails at index i
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 2.1, 2.3, 2.4, 2.6**
 
-  - [ ]* 1.7 Write property test for grant signing (Property 4)
-    - **Property 4: Grant Signature Round-Trip**
+  - [ ] 1.7 Implement contracts/signing.py — Ed25519 signing and shared PEP validation
+    - `mint(grant_dict, private_key)` → hex-encoded Ed25519 signature over canonical_json(grant minus 'signature')
+    - `validate(grant_dict, public_key, clock_skew_tolerance_seconds=5, revocation_set=None)` → ValidationResult
+    - Validation checks: signature, expiry, person.id present, revocation_set membership
+    - This is the shared PEP validation (§10 res 15) imported by all PEPs
+    - _Reqs: 3.1, 3.2, 3.3, 3.4, 7.4, 7.5_
+
+  - [ ]* 1.8 Write property test for Ed25519 signing (Property 5)
+    - **Property 5: Ed25519 Signing Round-Trip** — sign with private key → validate with public key passes; any byte changed → "invalid_signature"
+    - Use Hypothesis with min 100 iterations
     - **Validates: Requirements 3.1, 3.3**
 
-- [ ] 2. Checkpoint - Contracts module complete
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ] 1.9 Implement registry/store.py — SQLite Store protocol
+    - Store protocol: put(record), get(record_id), list_all(), delete(record_id)
+    - SQLite implementation with in-memory option for tests
+    - _Reqs: 4.1, 4.2, 4.7, 4.8_
 
-- [ ] 3. Implement registry module (M1)
-  - [ ] 3.1 Implement registry store (SQLite)
-    - Create `src/registry/store.py` with Store protocol and SQLite implementation
-    - CRUD operations: put, get, list_all, update, delete
-    - _Requirements: 4.1, 4.2, 4.7, 4.8_
+  - [ ] 1.10 Implement registry/service.py — lifecycle + lineage + discover
+    - Pinned lifecycle graph (§10 res 12): registered→promoted; promoted→deprecated→decommissioned; promoted→rolled_back→(promoted|decommissioned); registered→decommissioned
+    - GRANTABLE_STATES = {registered, promoted}
+    - `register(record)` — sets lifecycle='registered', rejects duplicate record_id
+    - `transition(record_id, target_state)` — validates against pinned graph
+    - `lineage(model_id, max_depth=10)` — walks teacher_id references
+    - `discover(capability, scope)` — respects visibility field (§10 res 13): visibility==scope OR visibility absent
+    - Emit registration_change AuditEvent for every mutation
+    - _Reqs: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9_
 
-  - [ ]* 3.2 Write property test for registry store (Property 6)
-    - **Property 6: Registry Register/Get Round-Trip**
-    - **Validates: Requirements 4.1, 4.2**
+  - [ ]* 1.11 Write property test for lifecycle transitions (Property 15)
+    - **Property 15: Registry Lifecycle Transition Enforcement** — transition succeeds iff (S,T) in pinned graph; all other transitions rejected
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 4.9**
 
-  - [ ] 3.3 Implement registry service (business logic)
-    - Create `src/registry/service.py` with register, get, lineage, discover, deactivate, transition
-    - Implement lifecycle state machine (registered→promoted→deprecated→decommissioned; promoted→rolled_back→promoted|decommissioned; registered→decommissioned)
-    - Grantable states: registered, promoted
-    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9_
+  - [ ] 1.12 Implement registry/api.py — FastAPI app
+    - Endpoints: POST /register, GET /records/{id}, POST /transition, GET /lineage/{model_id}, GET /discover, GET /health
+    - JSON request/response using contract schemas
+    - _Reqs: 4.1, 4.2, 4.5, 4.6, 19.2_
 
-  - [ ]* 3.4 Write property tests for registry service (Properties 7, 8, 9)
-    - **Property 7: Registry Lifecycle Transitions**
-    - **Property 8: Registry Lineage Walk**
-    - **Property 9: Registry Discover Filtering**
-    - **Validates: Requirements 4.3, 4.4, 4.5, 4.6, 4.9**
+  - [ ] 1.13 Implement registry/cli.py — aifg registry commands
+    - Commands: `aifg registry register`, `get`, `lineage`, `discover`, `transition`
+    - JSON output to stdout, exit code 0/1
+    - _Reqs: 4.1, 4.2, 4.5, 4.6_
 
-  - [ ] 3.5 Implement registry API and CLI
-    - Create `src/registry/api.py` with FastAPI endpoints: /registry/register, /registry/{id}, /registry/lineage/{id}, /registry/discover
-    - Create `src/registry/cli.py` with `aifg registry register/get/lineage/discover` commands, JSON output
-    - _Requirements: 4.1, 4.2, 4.5, 4.6_
+  - [ ] 1.14 Implement registry/sync.py — reconcile loop + MockVendorRegistry
+    - MockVendorRegistry: in-memory store with same interface as local registry
+    - Reconcile: compare by record_id, copy missing records to other store
+    - Conflict resolution: last-writer-wins on updated_at; local wins on tie (§10 res)
+    - Emit registration_change AuditEvent for every conflict resolution
+    - Handle unreachable vendor: skip cycle, emit failure AuditEvent
+    - _Reqs: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
 
-  - [ ] 3.6 Implement registry sync with MockVendorRegistry
-    - Create `src/registry/sync.py` with MockVendorRegistry and reconcile loop
-    - Last-writer-wins on `updated_at`, local wins on tie
-    - Emit registration_change AuditEvent for conflicts
-    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
+  - [ ]* 1.15 Write property test for sync convergence (Property 16)
+    - **Property 16: Sync Convergence Round-Trip** — any initial distribution, single reconcile → both stores hold identical records per shared record_id
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 5.1, 5.2, 5.6**
 
-  - [ ]* 3.7 Write property test for sync convergence (Property 10)
-    - **Property 10: Sync Convergence**
-    - **Validates: Requirements 5.1, 5.2, 5.3, 5.6**
+  - [ ] 1.16 Implement observability/audit_store.py — append/read JSONL streams
+    - AuditWriter: async queue-based background writer (never blocks response)
+    - Append: dequeue → compute_hash (link prev_hash) → write one JSON line
+    - Read: load stream from JSONL file for observability consumers
+    - One file per component (door.jsonl, sidecar-a.jsonl, etc.)
+    - _Reqs: 2.1, 2.2, 10.8_
 
-- [ ] 4. Checkpoint - Registry module complete (M1 done)
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ] 1.17 M1 Checkpoint — verify contracts + registry
+    - Verify: `aifg registry register/get/lineage/discover` work against seed data
+    - Verify: sync round-trip test passes (change record on either side, reconcile converges)
+    - Verify: every mutation emits a chained audit event
+    - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement Door and Lanes 1 & 2 (M2)
-  - [ ] 5.1 Implement the Door (PDP)
-    - Create `src/gateway/door.py` with FastAPI app
-    - Endpoints: POST /door/grant, POST /door/revoke, POST /door/kill, GET /door/revocations, POST /door/delegate
-    - Grant minting: scopes from agent's authority block (intersection with request), budget ceiling from risk_tier, expiry 15min default (1-60 configurable)
-    - Revocation list: in-memory, ETag-based
-    - Kill blocks re-minting (transitions agent lifecycle out of grantable states)
-    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 7.1, 7.2_
+- [ ] 2. M2 — Door + Lanes 1 & 2 (Part 9)
 
-  - [ ]* 5.2 Write property tests for Door (Properties 11, 12, 13)
-    - **Property 11: Door Scope Intersection**
-    - **Property 12: Door Lifecycle Gating**
-    - **Property 13: Door Budget-Risk Inverse**
-    - **Validates: Requirements 6.1, 6.2, 6.3, 6.5, 6.7**
+  - [ ] 2.1 Implement gateway/door.py — Control Plane (PDP)
+    - FastAPI app with endpoints: POST /mint, POST /delegate, POST /revoke, POST /kill, GET /revocations
+    - `mint_grant`: read agent record → verify lifecycle in GRANTABLE_STATES → compose scopes = intersection(request, authority) (§10 res 1) → set budget from risk_tier → set TTL (default 15min) → sign Ed25519 → emit grant_minted event
+    - `delegate`: verify presented grant → verify to_agent in scopes.agents → verify depth < 5 → append hop → re-sign (§10 res 2) — broker NEVER modifies chain
+    - `revoke`: add to revocation list → emit kill event
+    - `kill`: revoke all active grants + transition lifecycle to decommissioned (§10 res 4) → emit kill event
+    - `get_revocations`: return set + ETag for conditional polling
+    - CLI: `aifg door grant <person_id> <agent_id> [--scopes JSON] [--ttl MINUTES]`, `aifg door revoke <grant_id>`, `aifg door kill <agent_id>` — JSON out, exit 0/1
+    - _Reqs: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 7.1, 7.2, 9.2_
 
-  - [ ] 5.3 Implement MCP Proxy (Lane 1 PEP)
-    - Create `src/gateway/mcp/proxy.py` with FastAPI app
-    - Endpoint: POST /mcp/call
-    - Grant validation (shared helper from contracts.signing), scope check against scopes.tools
-    - Credential injection from local vault (JSON file)
-    - Human approval gate: hold call when tool in requires_human, emit human_approval pending, wait 5min max
-    - CLI: `aifg approve <event_id>` releases held calls
-    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8_
+  - [ ]* 2.2 Write property tests for grant minting (Properties 6, 7, 8)
+    - **Property 6: PEP Local Grant Rejection** — expired/tampered/missing-person/revoked grants rejected with no Door network call
+    - **Property 7: Grant Scopes = Intersection** — minted scopes = request ∩ authority; surfaces never affects scopes; non-grantable lifecycle → denied
+    - **Property 8: Kill Blocks Re-Minting** — killed agent's grants on revocation list AND lifecycle non-grantable → fresh grant request denied
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 3.3, 3.4, 6.1, 6.3, 6.7, 7.2, 7.5, 7.6, 4.9**
 
-  - [ ] 5.4 Implement A2A Broker (Lane 2 PEP)
-    - Create `src/gateway/a2a/broker.py` with FastAPI app
-    - Endpoints: POST /a2a/discover, POST /a2a/invoke
-    - Delegation: calls Door /door/delegate endpoint (re-mints with appended chain entry, re-signs)
-    - Max delegation depth: 5 hops
-    - Person.id preservation: NEVER modified
-    - Registry-backed discover: grantable lifecycle + capability + visibility match
-    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
+  - [ ] 2.3 Implement gateway/mcp/proxy.py — MCP Proxy (PEP, Lane 1)
+    - `handle_tool_call`: validate grant locally (contracts.signing.validate) → check tool_server_id in scopes.tools → check method name in requires_human (§10 res 9) → inject credential from local vault → forward → emit tool_call event
+    - Human approval gate: if method in requires_human, hold call, emit human_approval(pending), wait up to 5min
+    - CLI: implement `aifg approve <event_id>` and `aifg deny <event_id>` (release / reject a held call)
+    - Revocation polling (2s interval, ETag); never fail closed on poll failure (§10 res 3)
+    - Grant arrives as Authorization: Bearer (§10 res 10)
+    - _Reqs: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 7.3, 7.4, 7.6_
 
-  - [ ]* 5.5 Write property tests for PEP validation (Properties 5, 14, 15)
-    - **Property 5: Grant Expiry Enforcement**
-    - **Property 14: Kill Switch Revocation**
-    - **Property 15: PEP Scope Enforcement**
-    - **Validates: Requirements 3.4, 7.1, 7.2, 7.4, 7.5, 8.2, 9.6, 10.3**
+  - [ ] 2.4 Implement gateway/a2a/broker.py — A2A Broker (PEP, Lane 2)
+    - `discover`: registry-backed, returns agents in grantable state matching capability + visibility (§10 res 13)
+    - `invoke`: validate grant locally → check to_agent in scopes.agents → call Door delegate endpoint (§10 res 2) → forward payload with delegated grant → emit a2a_hop event with person_id
+    - Broker NEVER modifies delegation_chain itself (would invalidate signature)
+    - Max depth 5 hops; on failure: emit a2a_hop(failed), return error, original grant untouched
+    - _Reqs: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 21.2_
 
-  - [ ]* 5.6 Write property tests for A2A Broker (Properties 16, 17)
-    - **Property 16: Person Identity Preservation**
-    - **Property 17: Delegation Chain Growth**
-    - **Validates: Requirements 9.2, 9.3, 9.4, 9.5, 9.7, 21.1, 21.2, 21.3, 21.4, 21.6**
+  - [ ]* 2.5 Write property test for delegation (Property 9)
+    - **Property 9: Delegation Re-Mints at Door Preserving Person** — Door appends exactly one entry, re-signs, person.id byte-for-byte identical; broker never modifies chain
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 9.2, 9.3, 21.2**
 
-  - [ ]* 5.7 Write integration test: test_person_survives_the_hop
-    - Crown jewel test: A→B delegation preserves person.id, appends exactly one chain entry, B's audit events carry alice's person_id
-    - Test passes with the door process dead (locality proof for PEP validation)
-    - _Requirements: 9.3, 9.4, 9.5, 21.2, 21.3_
+  - [ ] 2.6 Write integration test: test_person_survives_the_hop
+    - The delegation crown-jewel test (§7.4): A→B hop preserves person.id, appends exactly one chain entry, B's audit events carry alice's person_id
+    - Test runs with Door process alive (delegation needs Door); PEP validation is local
+    - _Reqs: 9.2, 9.3, 9.5, 21.2, 21.3_
 
-- [ ] 6. Checkpoint - Door + Lanes 1 & 2 complete (M2 done)
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ] 2.7 Write unit tests for Door and Lane 1/2
+    - Test: tampered grant rejected by PEP with Door dead (locality proof, §7.3)
+    - Test: expired grant rejected by PEP with Door dead
+    - Test: approval gate holds call, `aifg approve` releases; `aifg deny` rejects
+    - Test: tool not in scopes.tools → denied
+    - Test: delegation depth > 5 → denied
+    - Test: target agent not in scopes.agents → denied
+    - _Reqs: 3.3, 3.4, 7.6, 8.2, 8.5, 8.6, 8.7, 9.6, 9.7_
 
-- [ ] 7. Implement Routing Sidecar — Lane 3 (M3)
-  - [ ] 7.1 Implement ModelProvider protocol and MockProvider
-    - Create `src/gateway/ai_llm/providers.py` with ModelProvider protocol, MockProvider (deterministic, zero keys, valid token counts), LiteLLMProvider (library mode)
-    - MockProvider: identical input → byte-identical output; includes confidence signal for eval
-    - Provider selection from config, default to MockProvider
-    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+  - [ ] 2.8 M2 Checkpoint — verify Door + Lanes 1 & 2
+    - Verify: delegation test (test_person_survives_the_hop) passes
+    - Verify: tampered or expired grant rejected by PEP with no Door involvement
+    - Verify: approval-gated call blocks until approved
+    - Ensure all tests pass, ask the user if questions arise.
 
-  - [ ]* 7.2 Write property test for MockProvider (Property 24)
-    - **Property 24: MockProvider Determinism**
-    - **Validates: Requirements 11.2**
+- [ ] 3. M3 — Lane 3: Routing Sidecar (Part 10)
 
-  - [ ] 7.3 Implement guardrails middleware
-    - Create `src/gateway/ai_llm/guardrails.py` with Guardrail protocol and regex reference implementations
-    - Inbound: deny rules reject request, emit guardrail_triggered AuditEvent
-    - Outbound: filter rules redact content, emit guardrail_triggered AuditEvent
-    - No rule match → pass through unmodified, no event
-    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
+  - [ ] 3.1 Implement gateway/ai_llm/providers.py — ModelProvider protocol
+    - ModelProvider protocol: `completion(messages, model) → CompletionResult`
+    - CompletionResult: content, tokens_input, tokens_output, confidence_signal
+    - MockProvider: deterministic (identical input → byte-identical output), zero keys, returns confidence_signal for eval consumption
+    - LiteLLMProvider: wraps litellm.completion() as library call (§5 rule 6), never as server
+    - _Reqs: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-  - [ ]* 7.4 Write property test for guardrails (Property 19)
-    - **Property 19: Guardrail Correctness**
-    - **Validates: Requirements 12.3, 12.4, 12.5**
+  - [ ] 3.2 Implement gateway/ai_llm/guardrails.py — inbound/outbound filtering
+    - Guardrail protocol: callable accepting content, returning pass/deny/filter decision
+    - Regex reference implementations for inbound (deny) and outbound (filter/redact)
+    - On match: emit guardrail_triggered AuditEvent with lane="ai-llm", agent_id, person_id
+    - On no match: pass through unmodified, no event
+    - _Reqs: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 7.5 Implement data-scoping middleware
-    - Create `src/gateway/ai_llm/scoping.py` with ScopingMiddleware
+  - [ ] 3.3 Implement gateway/ai_llm/scoping.py — data-scoping middleware
     - Resolve person's entitlements via Grant.person.entitlements_ref
-    - Filter response to include only entitled records, strip others
-    - Enforce original person's entitlements regardless of delegation depth
-    - Deny entire response if entitlements_ref unresolvable
-    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
+    - Filter response to include only records the person is entitled to see
+    - Delegated grant: enforce original person's entitlements, not operator's (§10 res)
+    - If entitlements_ref unresolvable: deny entire response
+    - Emit guardrail_triggered AuditEvent when content is redacted
+    - _Reqs: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
 
-  - [ ]* 7.6 Write property test for data scoping (Property 18)
-    - **Property 18: Data Scoping by Person Entitlements**
-    - **Validates: Requirements 13.1, 13.3, 13.4, 13.6**
+  - [ ] 3.4 Write property test for data scoping (Property 12)
+    - **Property 12: Data Scoping Enforces Person Entitlements** — only records matching person's entitlements pass through; r2 never reaches person entitled only to r1 through any path
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 13.1, 13.2, 9.5**
 
-  - [ ] 7.7 Implement metering module
-    - Create `src/gateway/ai_llm/metering.py`
-    - Token count → AuditEvent with agent_id AND person_id
-    - Async emit via background queue (never block response on audit I/O)
-    - _Requirements: 10.7, 10.8_
+  - [ ] 3.5 Implement gateway/ai_llm/metering.py — token metering
+    - Meter tokens (input + output) per request
+    - Emit model_route AuditEvent with agent_id, person_id, model_id, token counts
+    - Async emit (non-blocking on response path)
+    - _Reqs: 10.7, 10.8, 21.4, 21.6_
 
-  - [ ] 7.8 Implement the routing sidecar FastAPI app
-    - Create `src/gateway/ai_llm/sidecar.py` with OpenAI-compatible /v1/chat/completions endpoint
-    - Request pipeline: validate grant → guardrail-in → select model → eval hook (stub returns in-distribution for now) → call provider → failover (max 3 attempts, next tier on 5xx/timeout) → guardrail-out → scoping → meter → respond
-    - Grant presented as Authorization: Bearer header
-    - Accept `stream` field but return non-streamed response
-    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 20.1, 20.5, 20.6_
+  - [ ] 3.6 Implement gateway/ai_llm/sidecar.py — OpenAI-compatible endpoint
+    - FastAPI app exposing POST /v1/chat/completions
+    - Grant arrives as Authorization: Bearer (§10 res 10)
+    - Flow: validate grant (contracts.signing.validate) → guardrail inbound → **eval stub** (returns "in distribution" until M4) → call provider → failover on error → guardrail outbound → scoping → meter → respond
+    - Failover: remaining scopes.model_tiers first, then escalation.to_tiers (§10 res 8); event ALWAYS model_route (never escalation); max 3 calls
+    - Streaming: accept `stream` field, always return non-streamed (§10 res 16)
+    - Revocation polling (2s, ETag); never fail closed on poll failure (§10 res 3)
+    - Audit events async (queue + background writer) — never block response on I/O
+    - _Reqs: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 7.3, 7.4, 7.5, 7.6, 20.1_
 
-- [ ] 8. Checkpoint - Routing Sidecar complete (M3 done)
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ] 3.7 Write property test for failover vs escalation (Property 10)
+    - **Property 10: Failover is model_route, Escalation is escalation** — provider error → model_route event (never escalation) even when failover lands on teacher; tripwire fire → escalation event
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 10.5, 15.4**
 
-- [ ] 9. Implement Eval module (M4)
-  - [ ] 9.1 Implement OOD scorer
-    - Create `src/eval/ood.py` with OODScorer protocol, HashingVectorizerScorer (default), SentenceTransformerScorer (optional [ood-st] extra)
-    - Distance = 1 - max_cosine_similarity to reference inputs
-    - _Requirements: 14.2, 14.3_
+  - [ ] 3.8 Write unit tests for sidecar
+    - Test: valid request routes to student tier (default)
+    - Test: accepts stream=true, returns non-streamed response
+    - Test: all tiers failed → error response with model_route(failed)
+    - Test: MockProvider determinism (identical input → byte-identical output)
+    - Test: invalid/unknown provider name → fail to start with error message
+    - Test: grant with model tier outside scopes → denied
+    - _Reqs: 10.1, 10.4, 10.6, 11.2, 11.5, 11.6, 10.3_
 
-  - [ ] 9.2 Implement calibration and assess
-    - Create `src/eval/calibration.py` for bucket table load/apply from JSON
-    - Create `src/eval/assess.py` with `assess(input, calibration, scorer)` → Assessment(confidence, ood_distance)
-    - Two-stage: OOD distance pre-call (input), confidence from student's reported signal post-call
-    - No LLM calls on hot path
-    - _Requirements: 14.1, 14.4, 14.5_
+  - [ ] 3.9 Implement observability/fleet.py — fleet view aggregation
+    - `fleet_view(events, start, end)` → dict[str, AgentMetrics]
+    - AgentMetrics: spend (tokens), value (detail.value aggregation, §10 res 14), escalation_count, offpath_count, alerts
+    - Per agent+person grouping from model_route events
+    - Agent with no events → zero counts, not omitted
+    - Invalid window (start > end) → error
+    - _Reqs: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
 
-  - [ ] 9.3 Implement escalation policy
-    - Create `src/eval/policy.py` with `should_escalate(assessment, escalation_config)` → Decision
-    - Fires when confidence < threshold OR ood_distance > threshold
-    - If may_escalate is false or to_tiers empty: halt step (denied outcome)
-    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
+  - [ ]* 3.10 Write property test for fleet view aggregation (Property 14)
+    - **Property 14: Fleet View Aggregation Correctness** — spend = sum tokens from model_route events; escalation_count = count escalation events; offpath_count = count off_path_detected events; value = aggregated detail.value; agent with no events → zero counts
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 17.1, 17.2, 17.3, 17.7**
 
-  - [ ]* 9.4 Write property test for eval assessment (Property 21)
-    - **Property 21: Eval Assessment Computation**
-    - **Validates: Requirements 14.1, 14.2, 14.4**
+  - [ ] 3.11 M3 Checkpoint — verify routing sidecar
+    - Verify: agent A (unchanged except base URL) gets answers via sidecar
+    - Verify: spend shows per agent AND per person in fleet_view
+    - Verify: provider failover test passes (5xx → next tier, model_route event)
+    - Verify: MockProvider makes all of this run keyless
+    - Ensure all tests pass, ask the user if questions arise.
 
-  - [ ]* 9.5 Write property test for escalation vs failover (Property 20)
-    - **Property 20: Escalation vs. Failover Distinction**
-    - **Validates: Requirements 15.1, 15.3, 15.4**
+- [ ] 4. M4 — Eval + Observability (Part 11)
 
-  - [ ] 9.6 Wire eval into the routing sidecar
-    - Replace eval stub in sidecar with real assess() + should_escalate() calls
-    - Escalation routes to first available in grant.escalation.to_tiers
-    - Emit escalation AuditEvent with decision.confidence, decision.ood_distance, student model_id, teacher model_id
-    - Student answer discarded on escalation before anything acts on it
-    - _Requirements: 15.1, 15.2, 15.3_
+  - [ ] 4.1 Implement eval/ood.py — OOD scoring
+    - OODScorer protocol
+    - HashingVectorizerScorer (default): cosine similarity between input and reference inputs
+    - SentenceTransformerScorer: optional, behind [ood-st] extra
+    - `ood_distance = 1 - max(cosine_sim(input, ref) for ref in reference_inputs)`
+    - _Reqs: 14.1, 14.3_
 
-- [ ] 10. Implement Observability module (M4)
-  - [ ] 10.1 Implement audit store reader
-    - Create `src/observability/audit_store.py` for reading/querying hash-chained JSONL streams
-    - One file per component, read-only (components write their own)
-    - _Requirements: 2.3, 2.4, 2.5_
+  - [ ] 4.2 Implement eval/calibration.py — bucket table load/apply
+    - Load calibration table JSON from path referenced by RegistryRecord.lineage.calibration_ref
+    - Map student's confidence_signal to bucket → return historical_accuracy as calibrated confidence
+    - If calibration_ref missing or file unloadable: return confidence=0.0, ood_distance=1.0 (forces escalation)
+    - _Reqs: 14.2, 14.5_
 
-  - [ ] 10.2 Implement off-path detector
-    - Create `src/observability/offpath.py` with detect() function
-    - Flags: missing/unknown grant_id, out-of-scope acts, unregistered targets
-    - Emit one off_path_detected AuditEvent per matched condition
-    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
+  - [ ] 4.3 Implement eval/assess.py — two-stage assessment
+    - `assess_pre_call(input_text, reference_inputs, scorer)` → ood_distance (stage 1, pre-call)
+    - `assess_post_call(confidence_signal, calibration_table)` → calibrated_confidence (stage 2, post-call)
+    - `should_escalate(assessment, thresholds)` → bool (confidence < threshold OR ood_distance > threshold)
+    - Zero LLM calls, never evaluates answer content (§10 res 5)
+    - Eval is in-process library imported by sidecar (§10 res 17)
+    - _Reqs: 14.1, 14.2, 14.4, 14.5_
 
-  - [ ]* 10.3 Write property test for off-path detection (Property 22)
-    - **Property 22: Off-Path Detection**
-    - **Validates: Requirements 16.1, 16.2, 16.3, 16.4, 16.5**
+  - [ ] 4.4 Implement eval/policy.py — escalation decision
+    - `decide(assessment, grant_escalation)` → EscalationDecision
+    - If tripwire fires + may_escalate=true + to_tiers non-empty → escalate to first in to_tiers
+    - If tripwire fires + may_escalate=false OR to_tiers empty → halt step (denied), never serve student answer (§10 res 11)
+    - _Reqs: 15.1, 15.3, 15.6_
 
-  - [ ] 10.4 Implement fleet view
-    - Create `src/observability/fleet.py` with fleet_view(streams, window) → FleetViewResult
-    - Per-agent: token spend (grouped by agent_id + person_id), escalation counts, off-path alerts, kill events
-    - Include detail.value aggregation alongside spend
-    - Zero counts for agents with no events (never omit)
-    - Reject invalid time window (start > end)
-    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
+  - [ ]* 4.5 Write property tests for eval (Properties 11, 17)
+    - **Property 11: Tripwire Routing Decision** — tripwire fires + may_escalate → discard student, route to teacher; tripwire fires + !may_escalate → halt; no fire → serve student
+    - **Property 17: Two-Stage Eval Assessment** — OOD = 1 - max(cosine_sim); calibrated confidence = bucket lookup; zero LLM calls; never evaluates content
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 14.1, 14.2, 14.4, 15.1, 15.3, 15.6**
 
-  - [ ]* 10.5 Write property test for fleet view (Property 23)
-    - **Property 23: Fleet View Aggregation**
-    - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.6**
+  - [ ] 4.6 Wire eval into sidecar — replace eval stub with real eval
+    - Import eval as in-process library (§10 res 17): sidecar imports eval module
+    - Pre-call: compute ood_distance from input
+    - Post-call: map student's confidence_signal → calibrated_confidence via calibration table
+    - Tripwire fires: discard student answer, route to teacher (or halt if !may_escalate)
+    - Emit escalation AuditEvent with decision.confidence, decision.ood_distance, student model_id (overruled), teacher model_id (answered)
+    - _Reqs: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
 
-  - [ ] 10.6 Implement chain verifier
-    - Create `src/observability/verify.py` with verify_all(streams_dir) → dict[str, VerifyResult]
-    - CLI: `aifg audit verify` — recompute all chains, fail loudly on tamper
-    - Per-stream result: stream_id, pass/fail, first failing index
-    - Empty chain = pass
-    - _Requirements: 18.1, 18.2, 18.3_
+  - [ ] 4.7 Write tripwire integration tests (§7.5, §7.6)
+    - Test: canned calibration + reference inputs → routine prompt does NOT escalate
+    - Test: OOD prompt DOES escalate; assert escalation event decision fields
+    - Test: provider error → model_route event (failover); low confidence → escalation event — different event types
+    - _Reqs: 15.1, 15.2, 15.4_
 
-  - [ ] 10.7 Implement kill switch end-to-end
-    - Wire PEP revocation polling (2s interval, ETag-based conditional requests)
-    - On revocation match: halt current operation, reject subsequent requests, emit kill AuditEvent
-    - PEPs continue serving on poll failure until grant expiry (never fail closed on poll failure)
-    - _Requirements: 7.3, 7.4, 7.5, 7.6_
+  - [ ] 4.8 Implement observability/offpath.py — off-path detection
+    - `detect(event, known_grants, registry_ids)` → list of off_path_detected events
+    - Conditions: missing/unknown grant_id → "no valid grant"; target outside grant scopes → "outside grant scope"; target not in registry → "unregistered target"
+    - One off_path_detected event per matched condition (multiple conditions = multiple events)
+    - _Reqs: 16.1, 16.2, 16.3, 16.4, 16.5_
 
-- [ ] 11. Checkpoint - Eval + Observability complete (M4 done)
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ]* 4.9 Write property test for off-path detection (Property 13)
+    - **Property 13: Off-Path Detection Flags Ungoverned Acts** — missing/unknown grant_id → "no valid grant"; target outside scopes → "outside grant scope"; target not in registry → "unregistered target"
+    - Use Hypothesis with min 100 iterations
+    - **Validates: Requirements 16.1, 16.2, 16.3**
 
-- [ ] 12. Assembly — Demo and Compliance (M5)
-  - [ ] 12.1 Create demo seeds and records tool
-    - Create `demo/seeds.py`: register 2 agents (agent-a medium risk, agent-b high risk), 1 tool (records-tool), 2 models (teacher-1, student-1 with lineage + calibration_ref)
-    - Create `demo/records_tool/` MCP server over SQLite: per-person entitlements (alice: r1; bob: r1,r2)
-    - Create `demo/calibration/student.json`: canned calibration table + OOD reference inputs
-    - _Requirements: 22.1, 22.2_
+  - [ ] 4.10 Implement observability/verify.py — chain verification CLI
+    - `aifg audit verify [--streams-dir PATH]`
+    - Recompute all hash chains across all streams
+    - Return per-stream result: stream_id, pass/fail, first_failure_index
+    - Empty stream → pass with count 0
+    - _Reqs: 18.1, 18.2, 18.3_
 
-  - [ ] 12.2 Create demo agents
-    - Create `demo/agents/agent_a.py`: plain Python script, asks its sidecar, delegates one task to B via broker
-    - Create `demo/agents/agent_b.py`: plain Python script, specialist, uses records tool
-    - Agents import only stdlib + HTTP client (no governance imports)
-    - _Requirements: 20.1, 20.2, 20.3, 20.4, 22.2_
+  - [ ] 4.11 Write kill switch end-to-end test
+    - Test: `aifg kill agent-a` → revoke all active grants + transition lifecycle → next sidecar call halts within poll interval → kill event emitted
+    - Test: killed agent cannot obtain fresh grant (lifecycle non-grantable)
+    - _Reqs: 7.1, 7.2, 7.4_
 
-  - [ ] 12.3 Implement compliance emitter
-    - Create `src/observability/compliance.py` with emit_evidence(streams_dir, window, registry) → EvidenceBundle
-    - JSON + Markdown bundle: grants minted, escalations, approvals, model lineage, chain-verification results
-    - Tag with framework identifiers (NIST AI RMF, EU AI Act, ISO 42001) — metadata only, no legal claims
-    - CLI: `aifg compliance emit`
-    - _Requirements: 18.4, 18.5_
+  - [ ] 4.12 Write tamper detection test
+    - Test: flip one byte in an audit stream → `aifg audit verify` fails at correct index
+    - _Reqs: 18.1, 18.2_
 
-  - [ ] 12.4 Create docker compose and run_demo.py
-    - Create `demo/compose.yaml` with services: registry-api, door, records-tool, sidecar-a, sidecar-b, agent-a, agent-b
-    - Create `demo/run_demo.py`: execute all 10 scenario steps, print pass/fail per step, exit code 0/1
-    - Include `--tamper` flag: flip one byte in stream, verify fails at that index
-    - Zero API keys, no outbound network access
-    - _Requirements: 22.1, 22.2, 22.3, 22.5_
+  - [ ] 4.13 Implement import-boundary check
+    - Test/lint that enforces module isolation (§10 res 17)
+    - Allowlist: {contracts, eval-from-gateway.ai_llm}; every other cross-module import forbidden
+    - Run as part of pytest test suite
+    - _Reqs: 19.1, 19.4_
 
-  - [ ] 12.5 Create CLIP-ON.md document
-    - How to point agent model base URL at a Routing Sidecar
-    - How to wrap existing tools as governed MCP servers behind MCP Proxy
-    - Grant transport: Authorization Bearer header (the api-key slot)
-    - _Requirements: 20.1, 20.2, 22.4_
+  - [ ] 4.14 M4 Checkpoint — verify eval + observability
+    - Verify: OOD input escalates and routine input doesn't (both asserted with canned table)
+    - Verify: tamper test fails verification loudly (correct index)
+    - Verify: kill test passes (revoke → halt → kill event)
+    - Ensure all tests pass, ask the user if questions arise.
 
-  - [ ]* 12.6 Write import boundary test
-    - Verify no cross-module imports (only contracts + third-party allowed)
-    - Check all .py files in registry, gateway, eval, observability
-    - _Requirements: 19.1, 19.4_
+- [ ] 5. M5 — Assembly (Part 12)
 
-- [ ] 13. Final checkpoint - All milestones complete
-  - Ensure all tests pass, ask the user if questions arise.
+  - [ ] 5.1 Create demo/compose.yaml — Docker Compose topology
+    - Services: registry-api, door, records-tool, sidecar-a, sidecar-b, agent-a, agent-b
+    - All use MockProvider, zero API keys
+    - Health checks on each service (curl -f http://localhost:PORT/health)
+    - Volume mounts: keys, calibration, data (audit streams)
+    - Depends_on chains per topology diagram
+    - _Reqs: 22.1, 22.5, 11.4_
+
+  - [ ] 5.2 Create demo/seeds.py — register seed data
+    - Register: agent-a (medium risk), agent-b (high risk), records-tool, teacher-1, student-1
+    - student-1 lineage: teacher_id=teacher-1, training_run, evals, calibration_ref=demo/calibration/student.json
+    - Set authority blocks on agent records (tools, agents, model_tiers)
+    - Set visibility fields for discovery testing
+    - _Reqs: 22.1, 4.1, 4.5_
+
+  - [ ] 5.3 Create demo/calibration/student.json — canned calibration table + OOD reference inputs
+    - signal_buckets mapping confidence_signal ranges to historical_accuracy
+    - thresholds: confidence_min=0.6, ood_distance_max=0.7
+    - reference_inputs: set of routine questions about records
+    - _Reqs: 14.1, 14.2, 22.2_
+
+  - [ ] 5.4 Create demo/records_tool/ — MCP server over SQLite
+    - Per-person entitlements: alice→[r1], bob→[r1, r2]
+    - Methods: record_read(record_id), record_write(record_id, data) — record_write is requires_human action class
+    - Off-path detection support: log no-grant access to audit stream (§10 res 6)
+    - _Reqs: 13.1, 13.2, 16.4, 22.2_
+
+  - [ ] 5.5 Create demo/agents/agent_a.py — plain Python script
+    - Imports only stdlib + generic HTTP client (no governance imports, §5 rule 2)
+    - Points MODEL_BASE_URL at sidecar-a
+    - Steps: routine question, OOD question, scoped request for r2, delegate to agent-b, record_write (triggers approval), off-path direct call to records-tool
+    - _Reqs: 20.1, 20.3, 20.4, 22.2_
+
+  - [ ] 5.6 Create demo/agents/agent_b.py — plain Python script
+    - Specialist agent, uses records-tool via MCP proxy
+    - Receives delegated grant, tool calls carry person_id=alice
+    - _Reqs: 20.1, 20.3, 20.4, 9.5, 22.2_
+
+  - [ ] 5.7 Implement observability/compliance.py — evidence bundle emitter
+    - `aifg compliance emit [--start DT] [--end DT] [--output-dir PATH]`
+    - Produce evidence.json (machine-readable) and evidence.md (human-readable)
+    - Content: grants minted, escalations, approvals, model lineage, kill events, chain verification
+    - Framework tags: NIST AI RMF, EU AI Act, ISO 42001 — metadata tags only, no legal assertion
+    - _Reqs: 18.4, 18.5_
+
+  - [ ] 5.8 Create demo/run_demo.py — full acceptance script (§6)
+    - Execute all 10 scenario steps with numbered, printed pass/fail output:
+      1. Seeds: register everything, verify lineage
+      2. Granted: mint alice's grant to agent-a
+      3. Routine: student answers, metered
+      4. Edge: OOD → tripwire → teacher answers → escalation event
+      5. Scoped: alice asks for r2 → stripped
+      6. Delegated: a→b, chain grows, person preserved
+      7. Held: record_write approval gate
+      8. Caught: off-path call flagged
+      9. Killed: kill agent-a → next call halts
+      10. Proven: audit verify passes; compliance emit writes bundle
+    - `--tamper` flag: flip one byte → verify fails with correct index
+    - Exit 0 if all green, exit 1 if any fail
+    - _Reqs: 22.2, 22.3, 22.5_
+
+  - [ ] 5.9 Create CLIP-ON.md — attachment instructions
+    - How to point agent's model base URL at a Routing_Sidecar instance
+    - How to wrap existing tools as governed MCP servers behind MCP_Proxy
+    - Grant transport: Authorization: Bearer (api-key slot, §10 res 10)
+    - Obtaining/refreshing grant is the launcher's job
+    - _Reqs: 20.1, 20.2, 22.4_
+
+  - [ ] 5.10 Write end-to-end demo integration test
+    - Test: run all 10 demo steps programmatically (without Docker, using in-process services)
+    - Assert: each step produces expected outcome
+    - Test: --tamper mode detects corruption at correct index
+    - Test: scoping — alice never receives r2 through any path (direct, delegated) (§7.7)
+    - _Reqs: 22.2, 22.3, 13.2_
+
+  - [ ] 5.11 M5 Checkpoint — verify assembly
+    - Verify: fresh clone → docker compose up → run_demo.py prints all 10 steps green, no keys set
+    - Verify: --tamper flips one byte, verification fails at correct index
+    - Verify: compliance emit produces evidence bundle
+    - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for faster MVP
-- Each task references specific requirements for traceability
-- Checkpoints ensure incremental validation at each milestone boundary
-- Property tests validate universal correctness properties using Hypothesis (min 100 iterations)
+- Tasks marked with `*` are optional (pure Hypothesis property suites) and can be deferred for faster MVP. Tests that implement BUILD-SPEC §7's testing requirements or that a milestone checkpoint verifies are NOT optional and carry no `*`
+- Each task references specific requirements for traceability (Reqs: X.Y)
+- Checkpoints ensure incremental validation at milestone boundaries
+- Property tests validate universal correctness properties from the design document
 - Unit tests validate specific examples and edge cases
-- All code is Python 3.11+; the design specifies Python explicitly
-- BUILD-SPEC §10 design resolutions override conflicting requirements (e.g., delegation re-mints at Door, never fail closed on revocation-poll failure, hash formula pinned)
-- MockProvider enables fully offline testing — no API keys anywhere in the test suite
-- The `test_person_survives_the_hop` integration test is the repo's crown jewel (BUILD-SPEC §7.4)
+- All tests run with MockProvider — zero network, zero API keys
+- Eval is an in-process library, NOT a service (§10 res 17)
+- The import-boundary allowlist is {contracts, eval-from-gateway.ai_llm}
+- Python 3.11+ throughout; no second language anywhere (§5 rule 1)
 
 ## Task Dependency Graph
 
@@ -326,25 +442,29 @@ Implementation follows the BUILD-SPEC milestone order (M1→M5), representing th
 {
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
-    { "id": 1, "tasks": ["1.2"] },
-    { "id": 2, "tasks": ["1.3", "1.4", "1.6"] },
-    { "id": 3, "tasks": ["1.5", "1.7", "3.1"] },
-    { "id": 4, "tasks": ["3.2", "3.3"] },
-    { "id": 5, "tasks": ["3.4", "3.5", "3.6"] },
-    { "id": 6, "tasks": ["3.7"] },
-    { "id": 7, "tasks": ["5.1", "7.1"] },
-    { "id": 8, "tasks": ["5.2", "5.3", "5.4", "7.2", "7.3"] },
-    { "id": 9, "tasks": ["5.5", "5.6", "5.7", "7.4", "7.5"] },
-    { "id": 10, "tasks": ["7.6", "7.7"] },
-    { "id": 11, "tasks": ["7.8"] },
-    { "id": 12, "tasks": ["9.1"] },
-    { "id": 13, "tasks": ["9.2", "9.3"] },
-    { "id": 14, "tasks": ["9.4", "9.5", "9.6"] },
-    { "id": 15, "tasks": ["10.1", "10.2", "10.4", "10.6"] },
-    { "id": 16, "tasks": ["10.3", "10.5", "10.7"] },
-    { "id": 17, "tasks": ["12.1"] },
-    { "id": 18, "tasks": ["12.2", "12.3"] },
-    { "id": 19, "tasks": ["12.4", "12.5", "12.6"] }
+    { "id": 1, "tasks": ["1.2", "1.9"] },
+    { "id": 2, "tasks": ["1.3", "1.5", "1.7", "1.16"] },
+    { "id": 3, "tasks": ["1.4", "1.6", "1.8", "1.10"] },
+    { "id": 4, "tasks": ["1.11", "1.12", "1.14"] },
+    { "id": 5, "tasks": ["1.13", "1.15", "1.17"] },
+    { "id": 6, "tasks": ["2.1"] },
+    { "id": 7, "tasks": ["2.2", "2.3", "2.4"] },
+    { "id": 8, "tasks": ["2.5", "2.6", "2.7"] },
+    { "id": 9, "tasks": ["2.8"] },
+    { "id": 10, "tasks": ["3.1", "3.2", "3.3", "3.5"] },
+    { "id": 11, "tasks": ["3.6", "3.9"] },
+    { "id": 12, "tasks": ["3.4", "3.7", "3.8", "3.10"] },
+    { "id": 13, "tasks": ["3.11"] },
+    { "id": 14, "tasks": ["4.1", "4.2"] },
+    { "id": 15, "tasks": ["4.3", "4.4"] },
+    { "id": 16, "tasks": ["4.5", "4.6", "4.8", "4.10"] },
+    { "id": 17, "tasks": ["4.7", "4.9", "4.11", "4.12", "4.13"] },
+    { "id": 18, "tasks": ["4.14"] },
+    { "id": 19, "tasks": ["5.1", "5.2", "5.3", "5.4", "5.7", "5.9"] },
+    { "id": 20, "tasks": ["5.5", "5.6"] },
+    { "id": 21, "tasks": ["5.8"] },
+    { "id": 22, "tasks": ["5.10"] },
+    { "id": 23, "tasks": ["5.11"] }
   ]
 }
 ```
