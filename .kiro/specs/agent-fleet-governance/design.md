@@ -347,7 +347,7 @@ class RegistryRecord(BaseModel):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    outcome: str  # "allowed" | "denied" | "escalated" | "approved" | "halted"
+    outcome: str  # "allowed" | "denied" | "escalated" | "approved" | "halted" | "pending" | "failed"
     confidence: float | None = None
     ood_distance: float | None = None
     reason: str | None = None
@@ -1010,3 +1010,322 @@ Unit tests complement PBT for specific scenarios, edge cases, and integration po
 - Door process dead tests prove PEP locality (§7.3)
 - No external dependencies (SQLite in-memory for registry tests)
 - Hypothesis strategies generate valid contract instances from schema constraints
+
+
+## Calibration Table Format
+
+The calibration table (`demo/calibration/student.json`) is the data file that drives the two-stage eval tripwire. It is referenced by the model's `RegistryRecord.lineage.calibration_ref` field.
+
+### JSON Structure
+
+```json
+{
+  "model_id": "student-1",
+  "version": "1",
+  "signal_buckets": [
+    { "min": 0.0, "max": 0.2, "historical_accuracy": 0.15 },
+    { "min": 0.2, "max": 0.4, "historical_accuracy": 0.35 },
+    { "min": 0.4, "max": 0.6, "historical_accuracy": 0.52 },
+    { "min": 0.6, "max": 0.8, "historical_accuracy": 0.74 },
+    { "min": 0.8, "max": 1.0, "historical_accuracy": 0.93 }
+  ],
+  "thresholds": {
+    "confidence_min": 0.6,
+    "ood_distance_max": 0.7
+  },
+  "reference_inputs": [
+    "What is the status of record r1?",
+    "Show me the details of record r1.",
+    "Summarize the contents of record r1.",
+    "When was record r1 last updated?",
+    "Who owns record r1?"
+  ]
+}
+```
+
+### Field Semantics
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `model_id` | string | Must match the RegistryRecord.record_id of the student model |
+| `version` | string | Calibration table format version |
+| `signal_buckets` | array | Maps the student's self-reported confidence signal to historical accuracy. Each bucket defines a `[min, max)` range and the observed `historical_accuracy` for signals in that range |
+| `signal_buckets[].min` | float | Lower bound of the signal range (inclusive) |
+| `signal_buckets[].max` | float | Upper bound of the signal range (exclusive, except 1.0 which is inclusive) |
+| `signal_buckets[].historical_accuracy` | float | The empirical accuracy observed when the student reports a signal in this bucket. This becomes the calibrated confidence value |
+| `thresholds.confidence_min` | float | Tripwire fires if calibrated confidence < this value |
+| `thresholds.ood_distance_max` | float | Tripwire fires if OOD distance > this value |
+| `reference_inputs` | array of strings | The set of inputs the student was trained/evaluated on. OOD distance = 1 - max(cosine_similarity(input, ref)) across this set |
+
+### Eval Two-Stage Flow Using This Table
+
+1. **Pre-call (OOD):** Compute `ood_distance = 1 - max(cosine_sim(input, ref) for ref in reference_inputs)`
+2. **Call student:** Get response + `confidence_signal` from MockProvider
+3. **Post-call (Calibration):** Find the bucket where `min <= confidence_signal < max`; the bucket's `historical_accuracy` becomes the calibrated confidence
+4. **Tripwire check:** If `calibrated_confidence < thresholds.confidence_min` OR `ood_distance > thresholds.ood_distance_max` → fire
+
+### Demo Behavior
+
+MockProvider for `student-1`:
+- Routine inputs (close to reference_inputs): returns high confidence_signal (0.85+), low OOD distance → no escalation
+- OOD inputs (far from reference_inputs): model still answers fluently but OOD distance is high → tripwire fires regardless of student's self-reported confidence
+
+
+## Compliance Emitter Design
+
+The compliance emitter (`src/observability/compliance.py`) produces an evidence bundle that ties governance events to framework requirements. It reads audit streams and registry state — never writes to them.
+
+### Evidence Bundle Structure
+
+```python
+@dataclass
+class EvidenceBundle:
+    generated_at: datetime
+    window: TimeWindow  # start, end
+    chain_verification: dict[str, VerifyResult]  # stream_id → pass/fail
+    grants_minted: list[dict]  # All grant_minted events in window
+    escalations: list[dict]  # All escalation events in window
+    approvals: list[dict]  # All human_approval events in window
+    model_lineage: dict[str, list[dict]]  # model_id → lineage chain from registry
+    kill_events: list[dict]  # All kill events in window
+    framework_tags: dict[str, list[str]]  # evidence_item_id → [framework_ids]
+```
+
+### Output Format
+
+The emitter produces two files per invocation:
+
+**1. `evidence.json`** — Machine-readable bundle:
+```json
+{
+  "generated_at": "2026-08-09T10:00:00Z",
+  "window": { "start": "...", "end": "..." },
+  "chain_verification": {
+    "door.jsonl": { "valid": true, "verified_count": 42 },
+    "sidecar-a.jsonl": { "valid": true, "verified_count": 187 }
+  },
+  "grants_minted": [ ... ],
+  "escalations": [ ... ],
+  "approvals": [ ... ],
+  "model_lineage": {
+    "student-1": [
+      { "teacher_id": "teacher-1", "training_run": "run-2026-01", "evals": [...], "calibration_ref": "demo/calibration/student.json" }
+    ]
+  },
+  "kill_events": [ ... ],
+  "framework_tags": {
+    "evt-001": ["NIST_AI_RMF:GOVERN", "EU_AI_ACT:Art15"],
+    "evt-002": ["ISO_42001:6.1"]
+  }
+}
+```
+
+**2. `evidence.md`** — Human-readable summary:
+```markdown
+# Governance Evidence Bundle
+Generated: 2026-08-09T10:00:00Z | Window: ... to ...
+
+## Chain Integrity
+All streams verified: ✓ (N events across M streams)
+
+## Grants Minted (N)
+| grant_id | person | agent | issued_at | expires_at |
+| ...
+
+## Escalations (N)
+| event_id | student → teacher | confidence | ood_distance | timestamp |
+| ...
+
+## Model Lineage
+### student-1
+- Teacher: teacher-1
+- Training run: run-2026-01
+- Calibration: demo/calibration/student.json
+
+## Framework Coverage
+| Framework | Evidence Items |
+| NIST AI RMF | 12 |
+| EU AI Act | 8 |
+| ISO 42001 | 6 |
+```
+
+### Framework Tagging Rules
+
+Tags are metadata indicating relevance — no legal compliance assertion:
+
+| Event Type | Framework Tags |
+|------------|---------------|
+| `grant_minted` | NIST AI RMF: GOVERN-1.2, MAP-3.1; ISO 42001: 6.1.2 |
+| `escalation` | NIST AI RMF: MEASURE-2.5; EU AI Act: Art14(4), Art15(3) |
+| `human_approval` | NIST AI RMF: GOVERN-1.5; EU AI Act: Art14(1); ISO 42001: 8.4 |
+| `kill` | NIST AI RMF: GOVERN-1.6; EU AI Act: Art14(5) |
+| `model_route` (with lineage) | NIST AI RMF: MAP-2.3; EU AI Act: Art11; ISO 42001: 7.5 |
+| `off_path_detected` | NIST AI RMF: MEASURE-3.2; ISO 42001: 9.1 |
+| chain verification pass | NIST AI RMF: MANAGE-4.1; EU AI Act: Art12; ISO 42001: 9.2 |
+
+### CLI Interface
+
+```
+aifg compliance emit [--start ISO_DATETIME] [--end ISO_DATETIME] [--output-dir PATH]
+```
+
+Defaults: window = last 24 hours; output-dir = `./evidence/`
+
+**Validates: Requirements 18.4, 18.5**
+
+
+## Storage & Demo Topology
+
+### Audit JSONL Storage
+
+Each component writes its own hash-chained JSONL stream — one file per component, append-only.
+
+**File layout:**
+```
+data/audit/
+  door.jsonl           # grant_minted, grant_denied, kill, delegate events
+  sidecar-a.jsonl      # model_route, escalation, guardrail_triggered events for agent-a
+  sidecar-b.jsonl      # model_route, escalation, guardrail_triggered events for agent-b
+  mcp-proxy.jsonl      # tool_call, human_approval events
+  a2a-broker.jsonl     # a2a_hop events
+  records-tool.jsonl   # tool-server-emitted events (no-grant access logged here)
+```
+
+**Async writer pattern (sidecar hot path):**
+```python
+class AuditWriter:
+    """Background writer — never blocks the response path."""
+    
+    def __init__(self, stream_path: Path, queue_size: int = 1000):
+        self._queue: asyncio.Queue[AuditEvent] = asyncio.Queue(maxsize=queue_size)
+        self._stream_path = stream_path
+        self._prev_hash: str = ""  # loaded from last line of file at startup
+    
+    async def emit(self, event: AuditEvent) -> None:
+        """Non-blocking enqueue. If queue full, log warning (never drop response)."""
+        ...
+    
+    async def _writer_loop(self) -> None:
+        """Background task: dequeue → compute hash → append JSONL line."""
+        ...
+```
+
+- **Write path:** Component calls `emit()` → event goes to asyncio.Queue → background task dequeues, computes hash (linking to prev_hash), appends one JSON line to the stream file
+- **Read path:** Observability module reads completed JSONL files; never reads from the queue
+- **Failure mode:** If audit I/O fails, log error — never block the response. Audit completeness is best-effort; chain integrity is verifiable after the fact
+
+### Docker Compose Topology
+
+```yaml
+# demo/compose.yaml
+services:
+  registry-api:
+    build: ../src/registry
+    ports: ["8001:8001"]
+    volumes: ["./data:/data"]
+    healthcheck: { test: "curl -f http://localhost:8001/health" }
+
+  door:
+    build: ../src/gateway
+    entrypoint: ["python", "-m", "aifg.gateway.door"]
+    ports: ["8002:8002"]
+    depends_on: [registry-api]
+    environment:
+      REGISTRY_URL: http://registry-api:8001
+      DOOR_PRIVATE_KEY_PATH: /keys/door.key
+    volumes: ["./keys:/keys", "./data:/data"]
+
+  records-tool:
+    build: ./records_tool
+    ports: ["8003:8003"]
+    volumes: ["./data:/data"]
+    # Logs no-grant access for off-path detection (§10 res 6)
+
+  sidecar-a:
+    build: ../src/gateway
+    entrypoint: ["python", "-m", "aifg.gateway.ai_llm.sidecar"]
+    ports: ["8010:8010"]
+    depends_on: [door, registry-api]
+    environment:
+      DOOR_URL: http://door:8002
+      DOOR_PUBLIC_KEY_PATH: /keys/door.pub
+      PROVIDER: mock
+      AGENT_ID: agent-a
+      CALIBRATION_PATH: /calibration/student.json
+    volumes: ["./keys:/keys", "./calibration:/calibration", "./data:/data"]
+
+  sidecar-b:
+    build: ../src/gateway
+    entrypoint: ["python", "-m", "aifg.gateway.ai_llm.sidecar"]
+    ports: ["8011:8011"]
+    depends_on: [door, registry-api]
+    environment:
+      DOOR_URL: http://door:8002
+      DOOR_PUBLIC_KEY_PATH: /keys/door.pub
+      PROVIDER: mock
+      AGENT_ID: agent-b
+    volumes: ["./keys:/keys", "./data:/data"]
+
+  agent-a:
+    build: ./agents
+    entrypoint: ["python", "agent_a.py"]
+    depends_on: [sidecar-a, records-tool]
+    environment:
+      MODEL_BASE_URL: http://sidecar-a:8010
+      MCP_PROXY_URL: http://sidecar-a:8010/mcp
+      A2A_BROKER_URL: http://sidecar-a:8010/a2a
+      RECORDS_TOOL_URL: http://records-tool:8003  # Used for off-path demo call
+
+  agent-b:
+    build: ./agents
+    entrypoint: ["python", "agent_b.py"]
+    depends_on: [sidecar-b, records-tool]
+    environment:
+      MODEL_BASE_URL: http://sidecar-b:8011
+      MCP_PROXY_URL: http://sidecar-b:8011/mcp
+```
+
+### Records Tool (MCP Server)
+
+A minimal MCP server over SQLite providing per-person entitlement enforcement:
+
+```python
+# demo/records_tool/server.py
+"""MCP server: exposes record_read and record_write methods."""
+
+ENTITLEMENTS = {
+    "alice": ["r1"],
+    "bob": ["r1", "r2"],
+}
+
+# Methods:
+# record_read(record_id) → record content (scoped by person entitlements)
+# record_write(record_id, data) → write result (requires_human action class)
+
+# Off-path detection support (§10 res 6):
+# If a request arrives without a valid grant (direct call bypassing proxy),
+# the server logs an event with no grant_id to its audit stream.
+# The off-path detector reads this stream and flags "no valid grant."
+```
+
+### aifg CLI Commands
+
+```
+aifg registry register <record.json>     # Register an actor
+aifg registry get <record_id>            # Get a record by ID
+aifg registry lineage <model_id>         # Walk teacher chain
+aifg registry discover [--scope SCOPE]   # Find records by visibility
+aifg registry transition <id> <state>    # Lifecycle transition
+
+aifg door grant <person_id> <agent_id> [--scopes JSON] [--ttl MINUTES]
+aifg door revoke <grant_id>
+aifg door kill <agent_id>
+
+aifg approve <event_id>                  # Release a held human_approval call
+aifg deny <event_id>                     # Reject a held human_approval call
+
+aifg audit verify [--streams-dir PATH]   # Verify all chains
+aifg compliance emit [--start DT] [--end DT] [--output-dir PATH]
+```
+
+All commands output JSON to stdout (pipe-friendly). Exit code 0 = success, 1 = failure.
