@@ -8,7 +8,7 @@ The build maps one-to-one onto the second half of the [*Open Ground* series](pos
 |------|-------|--------|
 | 8  | The Registry — agents, tools & models registered; teacher→student lineage; agent identity & authority | [`src/registry/`](src/registry/) |
 | 9  | Gateway lanes 1 & 2 — `agent→tool` (MCP proxy) and `agent→agent` (A2A broker) | [`src/gateway/mcp/`](src/gateway/mcp/), [`src/gateway/a2a/`](src/gateway/a2a/) |
-| 10 | Gateway lane 3 — `agent→model` (AI-LLM router: routing, failover, token metering) + identity propagation across all lanes | [`src/gateway/ai-llm/`](src/gateway/ai-llm/) |
+| 10 | Gateway lane 3 — `agent→model` (AI-LLM router: routing, failover, token metering) + identity propagation across all lanes | [`src/gateway/ai_llm/`](src/gateway/ai_llm/) |
 | 11 | Runtime eval, escalation & observability — OOD/confidence → teacher fallback; action audit; off-path detection | [`src/eval/`](src/eval/), [`src/observability/`](src/observability/) |
 | 12 | Ship — assemble the pluggable layer, clip-on guide, invite forks | (integration + top-level packaging) |
 
@@ -27,6 +27,7 @@ This sharpened after Databricks shipped **Unity AI Gateway** (~2026-07-05; joine
 - **Implementation stack: Python** (decided 2026-08-08). Broadest reach in the agent/MCP ecosystem — official MCP + A2A SDKs, LiteLLM as a *library* inside the lane-3 sidecar (its proxy half deliberately unused), FastAPI for the door.
 - **Gateway lanes 1–2: thin reference lanes** (decided 2026-08-08). Small, fully readable proxies/brokers in Python; each lane's README maps to agentgateway for production — the reference shows the seams it doesn't ship (the person across A2A). agentgateway is the documented mapping, not an embedded base.
 - **Contracts before modules.** Three shared schemas are the assembly layer: the **grant** (person + agent + scope + tiers + budget, minted at the door, validated locally by every PEP), the **audit event** (one hash-chained stream every component writes; costing, observability, and the Part 12 compliance emitter are readers), and the **registry record** (OASF-aligned, carrying lineage, risk tier, owner, lifecycle). See [`src/contracts/`](src/contracts/).
+- **Implementation spec: [`src/BUILD-SPEC.md`](src/BUILD-SPEC.md)** (2026-08-08) — the authoritative build document (hard rules, milestones M1–M5 mapped to Parts 8–12, demo scenario as acceptance, testing requirements, glossary). Written to be handed to a coding agent.
 
 ## Open decisions
 

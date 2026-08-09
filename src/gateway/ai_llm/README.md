@@ -1,4 +1,4 @@
-# gateway/ai-llm/ — agent → model lane
+# gateway/ai_llm/ — agent → model lane
 
 *Ships: Part 10*
 

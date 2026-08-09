@@ -47,7 +47,7 @@ So the piece we build here is **identity-propagation middleware**: a layer that 
 
 The hard case, the same one Part 3 flagged, is the agent-to-agent (A2A) hop. When agent A calls agent B, the identity on the work B does has to be the person's, not agent A's. That is delegation without impersonation: B acts for the same human, and the audit trail names that human at every link. No commercial or open gateway has closed this end to end. It is the reference gateway's reason to exist, and this middleware is where Part 3's hardest claim, carry the person unbroken, stops being a claim and becomes code.
 
-> [Code walkthrough: the on-behalf-of token threaded from the initiating user through a lane-3 model call and then across an A2A hop, so agent B's inference runs under the person's identity rather than agent A's — TODO once src/gateway/ai-llm/ is implemented]
+> [Code walkthrough: the on-behalf-of token threaded from the initiating user through a lane-3 model call and then across an A2A hop, so agent B's inference runs under the person's identity rather than agent A's — TODO once src/gateway/ai_llm/ is implemented]
 
 ## Meter the value, not only the spend
 
@@ -57,7 +57,7 @@ Cost attribution answers what an agent spent. It does not answer whether the spe
 
 The identity thread earns its keep a second time here. Once the initiating person travels with the request, the gateway can enforce **data scoping**: the agent may only return what that person is entitled to see. If the human cannot see a record, neither can the agent acting for them, whichever model answered or whichever tool it reached. Data governance rides the lane that already carries identity, so we do not stand up a second system to answer "was this person allowed to see this."
 
-> [Code walkthrough: data-scoping middleware reading the initiating person's entitlements off the identity thread and filtering a model or tool response down to what that person may see — TODO once src/gateway/ai-llm/ is implemented]
+> [Code walkthrough: data-scoping middleware reading the initiating person's entitlements off the identity thread and filtering a model or tool response down to what that person may see — TODO once src/gateway/ai_llm/ is implemented]
 
 ![The governance layer for an agent fleet. Part 10 lights and annotates Models/LLMs and Costing & Policies: the AI-LLM lane routes, fails over, and meters, and the identity thread runs through all three lanes.](assets/architecture-part10.png)
 

@@ -22,7 +22,7 @@ Thesis: cheap models solved cost; you deploy *agents* (model + tools + memory + 
 posts/        the series — one folder of posts + assets (render scripts, diagrams)
 src/          the governance layer — module stubs, each with a README
   registry/   agents, tools, models + lineage            (Part 8)
-  gateway/    three lanes: mcp/ a2a/ ai-llm/ + identity   (Parts 9–10)
+  gateway/    three lanes: mcp/ a2a/ ai_llm/ + identity   (Parts 9–10)
   eval/       OOD/confidence + escalation-to-teacher       (Part 11)
   observability/  action audit + off-path detection        (Part 11)
 ```

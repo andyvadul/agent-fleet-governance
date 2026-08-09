@@ -7,7 +7,7 @@ The governance you can't buy: decide, in real time, whether the model an agent i
 ## Responsibilities
 
 - **Confidence / out-of-distribution checks** — is this input at the edge of the student model's training distribution?
-- **Escalation policy** — at the edge, route the step up to the teacher model (via [`gateway/ai-llm/`](../gateway/ai-llm/)) and **log the decision** (when, why, which model overruled which).
+- **Escalation policy** — at the edge, route the step up to the teacher model (via [`gateway/ai_llm/`](../gateway/ai_llm/)) and **log the decision** (when, why, which model overruled which).
 - **Evaluation in production** — run continuously on live traffic, not once at launch on a benchmark. The distribution you validated in March is not the one you're serving in September.
 
 ## Why

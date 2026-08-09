@@ -138,7 +138,9 @@
       "Bash(/private/tmp/claude-501/-Users-andyvadul-Documents-src-agent-fleet-governance/b0ae1b13-9b3a-454d-8a72-e33f53b4125e/scratchpad/pdfenv/bin/python -)",
       "Bash(sips -g pixelWidth -g pixelHeight architecture-part03.png heropart3.png heropart3-mobile.png)",
       "Bash(awk '/^This is Part 4/,/^Follow along/' part-04-routing-is-a-safety-decision.md)",
-      "Bash(python3 -c ' *)"
+      "Bash(python3 -c ' *)",
+      "Bash(git mv *)",
+      "Bash(sed -i '' 's|gateway/ai-llm|gateway/ai_llm|g; s|`ai-llm/`|`ai_llm/`|g; s|\\\\[`ai-llm/`\\\\]\\(ai-llm/\\)|[`ai_llm/`]\\(ai_llm/\\)|g' .claude/CLAUDE.md ROADMAP.md posts/part-10-gateway-lane-3.md src/README.md src/eval/README.md src/gateway/README.md src/gateway/ai_llm/README.md)"
     ],
     "deny": [
       "Bash(sudo *)",

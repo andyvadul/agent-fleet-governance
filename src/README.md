@@ -2,7 +2,7 @@
 
 A pluggable layer that sits **between agents and what they consume** — without changing the agent. Built on open standards (MCP, A2A) so it's framework- and provider-agnostic, and deployed as a sidecar/proxy the agent routes through.
 
-> **Stack is not yet chosen** (Python vs TypeScript — see [ROADMAP](../ROADMAP.md)). These folders define the module boundaries and contracts; language-specific scaffolding lands before Part 7.
+> **Stack: Python** (decided 2026-08-08 — see Decisions in [ROADMAP](../ROADMAP.md)). **The implementation spec is [`BUILD-SPEC.md`](BUILD-SPEC.md)** — authoritative for everything under `src/` and `demo/`; the module READMEs are the per-module specs it consolidates. Shared contracts live in [`contracts/`](contracts/).
 
 ## The unit of governance is the agent
 
@@ -15,7 +15,7 @@ An agent = a model + tools + memory + autonomy to act. It *acts* (touches system
 | [`registry/`](registry/) | What exists — agents, tools, models — and their lineage & authority | Part 8 |
 | [`gateway/mcp/`](gateway/mcp/) | `agent → tool` — policy, credential injection, audit | Part 9 |
 | [`gateway/a2a/`](gateway/a2a/) | `agent → agent` — discovery, authorization | Part 9 |
-| [`gateway/ai-llm/`](gateway/ai-llm/) | `agent → model` — routing, failover, token metering + cost | Part 10 |
+| [`gateway/ai_llm/`](gateway/ai_llm/) | `agent → model` — routing, failover, token metering + cost | Part 10 |
 | [`eval/`](eval/) | Confidence/OOD checks, escalation-to-teacher, in-production evaluation | Part 11 |
 | [`observability/`](observability/) | Runtime action audit + off-path behavior detection | Part 11 |
 

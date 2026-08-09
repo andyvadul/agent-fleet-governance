@@ -4,7 +4,7 @@ An agent consumes three things, so the gateway has three lanes — each mediatin
 
 - [`mcp/`](mcp/) — **`agent → tool`**: policy, credential injection, audit. *(Part 9)*
 - [`a2a/`](a2a/) — **`agent → agent`**: discovery, authorization. *(Part 9)*
-- [`ai-llm/`](ai-llm/) — **`agent → model`**: routing, failover, token metering + cost attribution. *(Part 10)*
+- [`ai_llm/`](ai_llm/) — **`agent → model`**: routing, failover, token metering + cost attribution. *(Part 10)*
 
 ## Identity, end-to-end
 
@@ -14,7 +14,7 @@ Every lane carries the **initiating user's identity** (impersonation-style: serv
 
 The gateway is an enforcement and metering point, not a per-message proxy. Working model: the caller gets a short-lived, scoped token, then talks **directly** to the target for the rest of the session. The gateway authorizes and records; it does not sit in the middle of every message.
 
-For the `ai-llm/` lane this refines into **two planes**, both the gateway's: policy and token minting at the door (control plane, off the hot path), and a gateway-owned **routing sidecar** in the agent's deployment making per-request decisions locally (data plane, in the hot path) — see [`ai-llm/`](ai-llm/).
+For the `ai_llm/` lane this refines into **two planes**, both the gateway's: policy and token minting at the door (control plane, off the hot path), and a gateway-owned **routing sidecar** in the agent's deployment making per-request decisions locally (data plane, in the hot path) — see [`ai_llm/`](ai_llm/).
 
 ## Not everything goes through the gateway
 
