@@ -66,6 +66,17 @@
         "model_ref": { "type": "string", "description": "Provider/model reference the sidecar resolves (models)." }
       }
     },
+    "deployments": {
+      "type": "object",
+      "description": "Where this actor runs: environment name (dev, uat, prod, ...) → deployment attestation. Lifecycle expresses maturity; this map expresses location — one identity across all environments, so 'which revision is in prod' is a registry query. Per-environment enforcement posture (observe vs enforce) is door policy, not registry schema.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "revision": { "type": "string" },
+          "since": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
     "sync": {
       "type": "object",
       "description": "Cross-registry reconciliation state — the neutral store you own, kept in step with vendor registries (Part 8's Agent 365 answer).",
