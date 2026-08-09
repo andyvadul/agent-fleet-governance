@@ -109,10 +109,44 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - One file per component (door.jsonl, sidecar-a.jsonl, etc.)
     - _Reqs: 2.1, 2.2, 10.8_
 
-  - [ ] 1.17 M1 Checkpoint — verify contracts + registry
+  - [ ] 1.17 Create demo/records_tool/ — MCP server over SQLite (the demo cast, built first)
+    - Per-person entitlements: alice→[r1], bob→[r1, r2]
+    - Methods: record_read(record_id), record_write(record_id, data) — record_write is requires_human action class
+    - Off-path detection support: log no-grant access to its audit stream (§10 res 6) — in the M1 ungoverned baseline, EVERY access logs as no-grant
+    - Second instance: same server code runs as hr-tool (TOOL_ID=hr-tool, own DB + credential)
+    - _Reqs: 13.1, 13.2, 16.4, 22.2_
+
+  - [ ] 1.18 Create demo/calibration/student.json — canned calibration table + OOD reference inputs
+    - signal_buckets mapping confidence_signal ranges to historical_accuracy
+    - thresholds: confidence_min=0.6, ood_distance_max=0.7
+    - reference_inputs: set of routine questions about records
+    - _Reqs: 14.1, 14.2, 22.2_
+
+  - [ ] 1.19 Create demo/seeds.py — register the demo cast
+    - Register: agent-a (medium risk), agent-b (high risk), records-tool, hr-tool, teacher-1, student-1
+    - hr-tool: NOT in agent-a's authority.tools, team-scoped visibility, own vault credential — the governed-deny + discovery-scoping demo target
+    - student-1 lineage: teacher_id=teacher-1, training_run, evals, calibration_ref=demo/calibration/student.json
+    - Set authority blocks on agent records (tools, agents, model_tiers)
+    - Set visibility fields for discovery testing
+    - _Reqs: 22.1, 4.1, 4.5_
+
+  - [ ] 1.20 Create demo/agents/agent_a.py and agent_b.py — plain Python scripts (the cast's actors)
+    - Imports only stdlib + generic HTTP client (no governance imports, §5 rule 2)
+    - agent_a steps: attempt hr-tool call, routine question, routine question under scripted student failure, OOD question, scoped request for r2, delegate to agent-b, record_write, off-path direct call to records-tool
+    - agent_b: specialist, uses records-tool; with a delegated grant its tool calls carry person_id=alice
+    - Until governance exists, the agents run UNGOVERNED: tool calls go direct to records-tool (logged as no-grant); model calls hit a trivial demo-local canned-response endpoint (20 lines, demo fixture, not governance code). M2 routes tool calls through the proxy; M3 flips MODEL_BASE_URL to the sidecars
+    - _Reqs: 20.1, 20.3, 20.4, 22.2, 8.2, 10.5, 9.5_
+
+  - [ ] 1.21 Create demo/run_demo.py — incremental acceptance script
+    - Built at M1 with step 1 (Seen: register the cast, verify lineage + discovery scoping) plus the ungoverned-baseline demonstration (agents run; records-tool logs no-grant access — the invisible-fleet "before" picture)
+    - Each later milestone APPENDS its steps; M5 finalizes the 12-step numbering, --tamper, and the fresh-clone compose run
+    - _Reqs: 22.2_
+
+  - [ ] 1.22 M1 Checkpoint — verify contracts + registry + demo cast
     - Verify: `aifg registry register/get/lineage/discover` work against seed data
     - Verify: sync round-trip test passes (change record on either side, reconcile converges)
     - Verify: every mutation emits a chained audit event
+    - Verify: demo cast registered; ungoverned baseline runs (run_demo step 1 green, no-grant access visible)
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 2. M2 — Door + Lanes 1 & 2 (Part 9)
@@ -172,6 +206,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Verify: delegation test (test_person_survives_the_hop) passes
     - Verify: tampered or expired grant rejected by PEP with no Door involvement
     - Verify: approval-gated call blocks until approved
+    - Verify: demo cast's tool calls now route through the proxy; run_demo extended with steps 2 (Granted, authority strip visible), 3 (Denied: hr-tool), 8 (Delegated, person survives), 9 (Held: record_write approval)
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 3. M3 — Lane 3: Routing Sidecar (Part 10)
@@ -252,6 +287,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Verify: spend shows per agent AND per person in fleet_view
     - Verify: provider failover test passes (5xx → next tier, model_route event)
     - Verify: MockProvider makes all of this run keyless
+    - Verify: demo agents' MODEL_BASE_URL flipped from the demo stub to their sidecars; run_demo extended with steps 4 (Routine), 5 (Failover), 7 (Scoped) and the full r2-through-b assert on step 8
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. M4 — Eval + Observability (Part 11)
@@ -340,6 +376,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Verify: OOD input escalates and routine input doesn't (both asserted with canned table)
     - Verify: tamper test fails verification loudly (correct index)
     - Verify: kill test passes (revoke → halt → kill event)
+    - Verify: run_demo extended with steps 6 (Edge: escalation), 10 (Caught: off-path), 11 (Killed), and the audit-verify half of step 12
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. M5 — Assembly (Part 12)
@@ -352,46 +389,15 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Depends_on chains per topology diagram
     - _Reqs: 22.1, 22.5, 11.4_
 
-  - [ ] 5.2 Create demo/seeds.py — register seed data
-    - Register: agent-a (medium risk), agent-b (high risk), records-tool, hr-tool, teacher-1, student-1
-    - hr-tool: NOT in agent-a's authority.tools, team-scoped visibility, own vault credential — the governed-deny + discovery-scoping demo target
-    - student-1 lineage: teacher_id=teacher-1, training_run, evals, calibration_ref=demo/calibration/student.json
-    - Set authority blocks on agent records (tools, agents, model_tiers)
-    - Set visibility fields for discovery testing
-    - _Reqs: 22.1, 4.1, 4.5_
-
-  - [ ] 5.3 Create demo/calibration/student.json — canned calibration table + OOD reference inputs
-    - signal_buckets mapping confidence_signal ranges to historical_accuracy
-    - thresholds: confidence_min=0.6, ood_distance_max=0.7
-    - reference_inputs: set of routine questions about records
-    - _Reqs: 14.1, 14.2, 22.2_
-
-  - [ ] 5.4 Create demo/records_tool/ — MCP server over SQLite
-    - Per-person entitlements: alice→[r1], bob→[r1, r2]
-    - Methods: record_read(record_id), record_write(record_id, data) — record_write is requires_human action class
-    - Off-path detection support: log no-grant access to audit stream (§10 res 6)
-    - Second instance: same server code runs as hr-tool (TOOL_ID=hr-tool, own DB + credential)
-    - _Reqs: 13.1, 13.2, 16.4, 22.2_
-
-  - [ ] 5.5 Create demo/agents/agent_a.py — plain Python script
-    - Imports only stdlib + generic HTTP client (no governance imports, §5 rule 2)
-    - Points MODEL_BASE_URL at sidecar-a
-    - Steps: attempt hr-tool call (denied), routine question, routine question under scripted student failure (failover), OOD question, scoped request for r2, delegate to agent-b, record_write (triggers approval), off-path direct call to records-tool
-    - _Reqs: 20.1, 20.3, 20.4, 22.2, 8.2, 10.5_
-
-  - [ ] 5.6 Create demo/agents/agent_b.py — plain Python script
-    - Specialist agent, uses records-tool via MCP proxy
-    - Receives delegated grant, tool calls carry person_id=alice
-    - _Reqs: 20.1, 20.3, 20.4, 9.5, 22.2_
-
-  - [ ] 5.7 Implement observability/compliance.py — evidence bundle emitter
+  - [ ] 5.2 Implement observability/compliance.py — evidence bundle emitter
     - `aifg compliance emit [--start DT] [--end DT] [--output-dir PATH]`
     - Produce evidence.json (machine-readable) and evidence.md (human-readable)
     - Content: grants minted, escalations, approvals, model lineage, kill events, chain verification
     - Framework tags: NIST AI RMF, EU AI Act, ISO 42001 — metadata tags only, no legal assertion
     - _Reqs: 18.4, 18.5_
 
-  - [ ] 5.8 Create demo/run_demo.py — full acceptance script (§6)
+  - [ ] 5.3 Finalize demo/run_demo.py — full 12-step acceptance (§6)
+    - The script exists since M1 and grew each milestone; this task finalizes numbering, --tamper, and exit codes
     - Execute all 12 scenario steps with numbered, printed pass/fail output:
       1. Seeds: register everything (incl. hr-tool), verify lineage
       2. Granted: mint alice's grant — request includes hr-tool, Door strips it (authority intersection visible in grant_minted)
@@ -409,23 +415,24 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Exit 0 if all green, exit 1 if any fail
     - _Reqs: 22.2, 22.3, 22.5_
 
-  - [ ] 5.9 Create CLIP-ON.md — attachment instructions
+  - [ ] 5.4 Create CLIP-ON.md — attachment instructions
     - How to point agent's model base URL at a Routing_Sidecar instance
     - How to wrap existing tools as governed MCP servers behind MCP_Proxy
     - Grant transport: Authorization: Bearer (api-key slot, §10 res 10)
     - Obtaining/refreshing grant is the launcher's job
     - Worked example: attach a publicly available OpenAI-compatible agent (e.g., a LangChain/CrewAI quickstart agent) by setting base_url + api_key=grant — zero code changes; this doubles as the ROADMAP "confirm deployment shape against a real agent framework" check
     - Honest caveats: inbound wire format is OpenAI chat-completions only (agents hardwired to another format need an inbound adapter, out of scope); responses are non-streamed (§10 res 16); the agent's tools are governed only once wrapped as MCP servers — unwrapped direct-HTTP tools surface as off-path findings (allow-and-observe)
+    - Rollout posture per environment: **registration attaches at the actor's birth in every environment** (a dev agent is still SEEN — unregistered dev experiments are tomorrow's shadow agents); **enforcement attaches per environment by configuration** — dev typically observe/permissive (liberal grants, denies logged not enforced), UAT/prod enforced. Policy is data (registry records + grants), so environments differ by policy, not architecture. The M1→M5 build order doubles as the enterprise adoption path: see everything, then mediate, then evaluate and watch
     - _Reqs: 20.1, 20.2, 22.4_
 
-  - [ ] 5.10 Write end-to-end demo integration test
+  - [ ] 5.5 Write end-to-end demo integration test
     - Test: run all 10 demo steps programmatically (without Docker, using in-process services)
     - Assert: each step produces expected outcome
     - Test: --tamper mode detects corruption at correct index
     - Test: scoping — alice never receives r2 through any path (direct, delegated) (§7.7)
     - _Reqs: 22.2, 22.3, 13.2_
 
-  - [ ] 5.11 M5 Checkpoint — verify assembly
+  - [ ] 5.6 M5 Checkpoint — verify assembly
     - Verify: fresh clone → docker compose up → run_demo.py prints all 10 steps green, no keys set
     - Verify: --tamper flips one byte, verification fails at correct index
     - Verify: compliance emit produces evidence bundle
@@ -452,26 +459,27 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     { "id": 1, "tasks": ["1.2", "1.9"] },
     { "id": 2, "tasks": ["1.3", "1.5", "1.7", "1.16"] },
     { "id": 3, "tasks": ["1.4", "1.6", "1.8", "1.10"] },
-    { "id": 4, "tasks": ["1.11", "1.12", "1.14"] },
-    { "id": 5, "tasks": ["1.13", "1.15", "1.17"] },
-    { "id": 6, "tasks": ["2.1"] },
-    { "id": 7, "tasks": ["2.2", "2.3", "2.4"] },
-    { "id": 8, "tasks": ["2.5", "2.6", "2.7"] },
-    { "id": 9, "tasks": ["2.8"] },
-    { "id": 10, "tasks": ["3.1", "3.2", "3.3", "3.5"] },
-    { "id": 11, "tasks": ["3.6", "3.9"] },
-    { "id": 12, "tasks": ["3.4", "3.7", "3.8", "3.10"] },
-    { "id": 13, "tasks": ["3.11"] },
-    { "id": 14, "tasks": ["4.1", "4.2"] },
-    { "id": 15, "tasks": ["4.3", "4.4"] },
-    { "id": 16, "tasks": ["4.5", "4.6", "4.8", "4.10"] },
-    { "id": 17, "tasks": ["4.7", "4.9", "4.11", "4.12", "4.13"] },
-    { "id": 18, "tasks": ["4.14"] },
-    { "id": 19, "tasks": ["5.1", "5.2", "5.3", "5.4", "5.7", "5.9"] },
-    { "id": 20, "tasks": ["5.5", "5.6"] },
-    { "id": 21, "tasks": ["5.8"] },
-    { "id": 22, "tasks": ["5.10"] },
-    { "id": 23, "tasks": ["5.11"] }
+    { "id": 4, "tasks": ["1.11", "1.12", "1.14", "1.17", "1.18"] },
+    { "id": 5, "tasks": ["1.13", "1.15", "1.19", "1.20"] },
+    { "id": 6, "tasks": ["1.21"] },
+    { "id": 7, "tasks": ["1.22"] },
+    { "id": 8, "tasks": ["2.1"] },
+    { "id": 9, "tasks": ["2.2", "2.3", "2.4"] },
+    { "id": 10, "tasks": ["2.5", "2.6", "2.7"] },
+    { "id": 11, "tasks": ["2.8"] },
+    { "id": 12, "tasks": ["3.1", "3.2", "3.3", "3.5"] },
+    { "id": 13, "tasks": ["3.6", "3.9"] },
+    { "id": 14, "tasks": ["3.4", "3.7", "3.8", "3.10"] },
+    { "id": 15, "tasks": ["3.11"] },
+    { "id": 16, "tasks": ["4.1", "4.2"] },
+    { "id": 17, "tasks": ["4.3", "4.4"] },
+    { "id": 18, "tasks": ["4.5", "4.6", "4.8", "4.10"] },
+    { "id": 19, "tasks": ["4.7", "4.9", "4.11", "4.12", "4.13"] },
+    { "id": 20, "tasks": ["4.14"] },
+    { "id": 21, "tasks": ["5.1", "5.2", "5.4"] },
+    { "id": 22, "tasks": ["5.3"] },
+    { "id": 23, "tasks": ["5.5"] },
+    { "id": 24, "tasks": ["5.6"] }
   ]
 }
 ```
