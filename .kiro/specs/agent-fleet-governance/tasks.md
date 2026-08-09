@@ -153,7 +153,8 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
 
   - [ ] 2.1 Implement gateway/door.py — Control Plane (PDP)
     - FastAPI app with endpoints: POST /mint, POST /delegate, POST /revoke, POST /kill, GET /revocations
-    - `mint_grant`: read agent record → verify lifecycle in GRANTABLE_STATES → compose scopes = intersection(request, authority) (§10 res 1) → set budget from risk_tier → set TTL (default 15min) → sign Ed25519 → emit grant_minted event
+    - `mint_grant`: validate the person's IdP token first (signature + expiry vs configured issuer key; person.id = sub; missing/invalid → grant_denied, §10 res 18) → read agent record → verify lifecycle in GRANTABLE_STATES → compose scopes = intersection(request, authority) (§10 res 1) → set budget from risk_tier → set TTL (default 15min) → sign Ed25519 → emit grant_minted event
+    - Demo IdP: keypair in demo/keys (idp.key/idp.pub); CLI `aifg demo login <person>` mints the person's short-lived token. PEPs never receive or validate IdP tokens
     - `delegate`: verify presented grant → verify to_agent in scopes.agents → verify depth < 5 → append hop → re-sign (§10 res 2) — broker NEVER modifies chain
     - `revoke`: add to revocation list → emit kill event
     - `kill`: revoke all active grants + transition lifecycle to decommissioned (§10 res 4) → emit kill event
@@ -400,7 +401,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - The script exists since M1 and grew each milestone; this task finalizes numbering, --tamper, and exit codes
     - Execute all 12 scenario steps with numbered, printed pass/fail output:
       1. Seeds: register everything (incl. hr-tool), verify lineage
-      2. Granted: mint alice's grant — request includes hr-tool, Door strips it (authority intersection visible in grant_minted)
+      2. Granted: alice authenticates (`aifg demo login alice`, demo IdP) → Door exchanges her token for a grant — request includes hr-tool, Door strips it (authority intersection visible in grant_minted)
       3. Denied: agent-a calls hr-tool anyway → MCP proxy denies (tool_call denied)
       4. Routine: student answers, metered
       5. Failover: scripted student 5xx on routine prompt → teacher answers → model_route event (availability)
@@ -422,6 +423,7 @@ A pluggable governance layer for a fleet of AI agents — reference implementati
     - Obtaining/refreshing grant is the launcher's job
     - Worked example: attach a publicly available OpenAI-compatible agent (e.g., a LangChain/CrewAI quickstart agent) by setting base_url + api_key=grant — zero code changes; this doubles as the ROADMAP "confirm deployment shape against a real agent framework" check
     - Honest caveats: inbound wire format is OpenAI chat-completions only (agents hardwired to another format need an inbound adapter, out of scope); responses are non-streamed (§10 res 16); the agent's tools are governed only once wrapped as MCP servers — unwrapped direct-HTTP tools surface as off-path findings (allow-and-observe)
+    - Identity provider mapping: the Door validates person tokens from your OIDC provider (Ping, Okta, Entra, any OIDC issuer) — issuer key/JWKS is configuration, not code; the demo's mock issuer swaps out for the real one. PEPs are untouched by this swap (they only ever see Door-signed grants)
     - Rollout posture per environment: **registration attaches at the actor's birth in every environment** (a dev agent is still SEEN — unregistered dev experiments are tomorrow's shadow agents); **enforcement attaches per environment by configuration** — dev typically observe/permissive (liberal grants, denies logged not enforced), UAT/prod enforced. Policy is data (registry records + grants), so environments differ by policy, not architecture. The M1→M5 build order doubles as the enterprise adoption path: see everything, then mediate, then evaluate and watch
     - _Reqs: 20.1, 20.2, 22.4_
 

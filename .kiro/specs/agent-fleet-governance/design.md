@@ -391,6 +391,11 @@ class DoorService(Protocol):
     ) -> dict:
         """Mint a signed grant.
         
+        0. Validate the person's IdP token (token exchange, §10 res 18):
+           verify signature + expiry against the configured issuer key
+           (demo: demo-IdP keypair; production: OIDC provider JWKS);
+           person.id = token's sub claim. Missing/invalid → grant_denied.
+           PEPs never see IdP tokens — only Door-signed grants.
         1. Look up agent's RegistryRecord
         2. Verify lifecycle in grantable states (registered, promoted)
         3. Compose scopes = intersection(requested, record.authority)
@@ -1246,7 +1251,11 @@ services:
     environment:
       REGISTRY_URL: http://registry-api:8001
       DOOR_PRIVATE_KEY_PATH: /keys/door.key
+      IDP_PUBLIC_KEY_PATH: /keys/idp.pub   # demo IdP; production: OIDC issuer/JWKS config
     volumes: ["./keys:/keys", "./data:/data"]
+    # demo/keys holds two pairs: door.key/door.pub (grant signing) and
+    # idp.key/idp.pub (mock IdP). `aifg demo login <person>` mints the
+    # person's token with idp.key; the Door validates it at mint (§10 res 18)
 
   records-tool:
     build: ./records_tool

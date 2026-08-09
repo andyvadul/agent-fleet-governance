@@ -31,6 +31,7 @@ A pluggable governance layer for a fleet of AI agents — a reference implementa
 - **Scoping_Middleware**: Data-scoping enforcement that bounds agent responses to what the person's entitlements allow.
 - **Authority**: The standing authority block on a RegistryRecord ({tools, agents, model_tiers}) — the ceiling of what the Door may grant. Grant scopes are the intersection of the request and this block.
 - **Visibility**: An optional field on RegistryRecord ("shared" or a team id) controlling discovery scope. Absent = discoverable everywhere.
+- **IdP**: The identity provider that establishes who the person is. The Door validates a person's IdP-issued token at mint time (token exchange) and sets Grant.person.id from its subject claim. Demo: a mock issuer keypair via `aifg demo login`. PEPs never receive or validate IdP tokens — person identity reaches them only inside Door-signed Grants.
 
 ## Requirements
 
@@ -115,6 +116,9 @@ A pluggable governance layer for a fleet of AI agents — a reference implementa
 5. WHEN a Grant is minted, THE Door SHALL set the budget ceiling from the policy-defined token budget for the agent's risk_tier, where higher risk_tier values receive lower budget ceilings.
 6. WHEN a Grant is successfully minted, THE Door SHALL emit a grant_minted AuditEvent and sign the Grant with the Door's Ed25519 private key.
 7. WHEN a grant request includes scopes not present in the agent's RegistryRecord authority block, THE Door SHALL mint the Grant containing only the intersection of requested scopes and the authority block, discarding any entries not in authority.
+8. WHEN a grant request is made, THE Door SHALL require a person identity token issued by the configured identity provider, validate its signature and expiry against the configured issuer key, and set the Grant's person.id to the token's subject claim.
+9. IF the person identity token is missing, expired, or fails signature validation, THEN THE Door SHALL deny the grant request and emit a grant_denied AuditEvent with a reason indicating identity validation failure.
+10. THE PEPs SHALL never receive or validate identity-provider tokens; person identity SHALL reach PEPs only inside Door-signed Grants.
 
 ### Requirement 7: Grant Revocation and Kill Switch
 
