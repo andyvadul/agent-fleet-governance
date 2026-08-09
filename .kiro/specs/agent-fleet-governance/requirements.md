@@ -285,8 +285,8 @@ A pluggable governance layer for a fleet of AI agents — a reference implementa
 
 1. THE Governance_Layer SHALL enforce that no module (registry, gateway, eval, observability) imports another module's Python packages — each module's import statements SHALL reference only the Contract_Module and third-party libraries, with one exception: the gateway module may additionally import the eval module as an in-process library (eval is not a service). Note: the shared grant-validation helper (signature + expiry + scope checking) lives in contracts.signing.validate and is imported by all PEPs — this is within the allowed import boundary.
 2. THE Governance_Layer SHALL use the three Contract schemas (Grant, AuditEvent, RegistryRecord) as the sole structured data format in HTTP request and response bodies exchanged between modules.
-3. THE Governance_Layer SHALL implement cross-module communication exclusively via HTTP; shared in-process imports SHALL be limited to the Contract_Module (schemas and Pydantic bindings).
-4. WHEN a module's test suite is executed, THE build system SHALL include an import-boundary check that fails if any module-level import references another module's package (excluding the Contract_Module).
+3. THE Governance_Layer SHALL implement cross-module communication exclusively via HTTP; shared in-process imports SHALL be limited to the Contract_Module (schemas and Pydantic bindings) and the eval module as imported by the gateway (§10 res 17).
+4. WHEN a module's test suite is executed, THE build system SHALL include an import-boundary check that fails if any module-level import references another module's package, with an allowlist of exactly {Contract_Module from anywhere, eval from gateway} (§10 res 17).
 5. WHEN a module is replaced with an alternative implementation that conforms to the same HTTP endpoints and Contract schemas, THE Governance_Layer SHALL continue to function without changes to any other module.
 
 ### Requirement 20: Non-Invasive Agent Attachment
