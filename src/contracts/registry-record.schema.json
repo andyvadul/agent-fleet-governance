@@ -40,6 +40,15 @@
         "calibration_ref": { "type": "string", "description": "Pointer to the confidence-calibration table eval/ uses as the tripwire." }
       }
     },
+    "authority": {
+      "type": "object",
+      "description": "Standing authority — the ceiling of what the door may grant this actor. Grant scopes are the intersection of the request and this block. Distinct from `surfaces`, which records exposure for observability and is never an authorization input.",
+      "properties": {
+        "tools": { "type": "array", "items": { "type": "string" }, "description": "Tool registry ids this agent may be granted." },
+        "agents": { "type": "array", "items": { "type": "string" }, "description": "Agent registry ids this agent may be granted delegation to." },
+        "model_tiers": { "type": "array", "items": { "type": "string" }, "description": "Model tiers this agent may be granted." }
+      }
+    },
     "surfaces": {
       "type": "object",
       "description": "What the actor touches — the attack/exposure surfaces observability watches.",
@@ -65,6 +74,7 @@
         "last_synced": { "type": "string", "format": "date-time" }
       }
     },
+    "visibility": { "type": "string", "description": "Discovery scope: 'shared' or a team id. Absent = discoverable everywhere. Registered-but-narrow stays governed without cluttering the shared catalog." },
     "registered_at": { "type": "string", "format": "date-time" },
     "updated_at": { "type": "string", "format": "date-time" }
   }
