@@ -142,7 +142,8 @@
       "Bash(git mv *)",
       "Bash(sed -i '' 's|gateway/ai-llm|gateway/ai_llm|g; s|`ai-llm/`|`ai_llm/`|g; s|\\\\[`ai-llm/`\\\\]\\(ai-llm/\\)|[`ai_llm/`]\\(ai_llm/\\)|g' .claude/CLAUDE.md ROADMAP.md posts/part-10-gateway-lane-3.md src/README.md src/eval/README.md src/gateway/README.md src/gateway/ai_llm/README.md)",
       "Bash(python3 -c \"import json; json.load\\(open\\('src/contracts/registry-record.schema.json'\\)\\); print\\('schema ok'\\)\")",
-      "Bash(python3 -c \"import json; json.load\\(open\\('src/contracts/audit-event.schema.json'\\)\\); print\\('ok'\\)\")"
+      "Bash(python3 -c \"import json; json.load\\(open\\('src/contracts/audit-event.schema.json'\\)\\); print\\('ok'\\)\")",
+      "Bash(node render/part05.js)"
     ],
     "deny": [
       "Bash(sudo *)",

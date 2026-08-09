@@ -1,0 +1,86 @@
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/>
+      <stop offset="0.55" stop-color="#0D172A"/>
+      <stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#1E3A5F" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#0D172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="1350" fill="url(#bg)"/>
+  <rect width="1080" height="720" fill="url(#glow)"/>
+
+  <!-- stepper -->
+  <text x="64" y="96" fill="#FBBF24" font-size="25" font-weight="700" letter-spacing="3">PART 5 OF 12 &#183; RUNTIME EVAL</text>
+
+  <!-- headline -->
+  <text x="60" y="210" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">A cheap model</text>
+  <text x="60" y="298" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">is fine until</text>
+  <text x="60" y="386" fill="#F4F7FB" font-size="82" font-weight="800" letter-spacing="-1">it <tspan fill="#38BDF8">isn't</tspan>.</text>
+
+  <!-- subhead -->
+  <text x="64" y="462" fill="#B7C4D6" font-size="27" font-weight="400">It fails at the edge of its training and</text>
+  <text x="64" y="500" fill="#B7C4D6" font-size="27" font-weight="400">answers just as confidently. It will not</text>
+  <text x="64" y="538" fill="#B7C4D6" font-size="27" font-weight="400">tell us when that moment has come.</text>
+
+  <!-- governance strip -->
+  <text x="64" y="616" fill="#38BDF8" font-size="19" font-weight="800" letter-spacing="1.5">GOVERNANCE LAYER &#8212; LIT ONE PART AT A TIME</text>
+  <g>
+    <rect x="60" y="636" width="182" height="74" rx="12" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+    <text x="151" y="671" text-anchor="middle" fill="#E4ECF5" font-size="21" font-weight="700">Registry</text>
+    <text x="151" y="694" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800" letter-spacing="1">&#10003; PART 2</text>
+
+    <rect x="254" y="636" width="182" height="74" rx="12" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+    <text x="345" y="671" text-anchor="middle" fill="#E4ECF5" font-size="21" font-weight="700">Gateway</text>
+    <text x="345" y="694" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800" letter-spacing="1">&#10003; PART 3</text>
+
+    <rect x="448" y="636" width="182" height="74" rx="12" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="2.6"/>
+    <text x="539" y="671" text-anchor="middle" fill="#F4F7FB" font-size="19" font-weight="700">Runtime Eval</text>
+    <text x="539" y="694" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800" letter-spacing="1">&#9679; PART 5</text>
+
+    <rect x="642" y="636" width="182" height="74" rx="12" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="733" y="678" text-anchor="middle" fill="#5C7091" font-size="16.5" font-weight="700">Observability</text>
+
+    <rect x="836" y="636" width="182" height="74" rx="12" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="927" y="678" text-anchor="middle" fill="#5C7091" font-size="18" font-weight="700">Costing</text>
+  </g>
+
+  <!-- two signals -->
+  <text x="64" y="782" fill="#7FD3F5" font-size="19" font-weight="800" letter-spacing="1.5">TWO SIGNALS THAT THE EDGE IS NEAR</text>
+  <rect x="60" y="802" width="470" height="130" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2"/>
+  <text x="88" y="848" fill="#F4F7FB" font-size="29" font-weight="700">Confidence</text>
+  <text x="88" y="884" fill="#9FB0C4" font-size="20">how sure it says it is, checked</text>
+  <text x="88" y="912" fill="#9FB0C4" font-size="20">against how often it was right</text>
+
+  <rect x="550" y="802" width="470" height="130" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2"/>
+  <text x="578" y="848" fill="#F4F7FB" font-size="29" font-weight="700">Out-of-distribution</text>
+  <text x="578" y="884" fill="#9FB0C4" font-size="20">how far this input sits from</text>
+  <text x="578" y="912" fill="#9FB0C4" font-size="20">anything it was trained on</text>
+
+  <!-- three ways back -->
+  <text x="64" y="1004" fill="#FBBF24" font-size="19" font-weight="800" letter-spacing="1.5">PAST THE EDGE, HAND THE STEP BACK</text>
+  <rect x="60" y="1024" width="306" height="130" rx="14" fill="#101B2E" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.8"/>
+  <text x="86" y="1070" fill="#F4F7FB" font-size="26" font-weight="700">To the teacher</text>
+  <text x="86" y="1104" fill="#9FB0C4" font-size="18">when a stronger</text>
+  <text x="86" y="1130" fill="#9FB0C4" font-size="18">model is the fix</text>
+
+  <rect x="387" y="1024" width="306" height="130" rx="14" fill="#101B2E" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.8"/>
+  <text x="413" y="1070" fill="#F4F7FB" font-size="26" font-weight="700">To a human</text>
+  <text x="413" y="1104" fill="#9FB0C4" font-size="18">when the step is too</text>
+  <text x="413" y="1130" fill="#9FB0C4" font-size="18">consequential to automate</text>
+
+  <rect x="714" y="1024" width="306" height="130" rx="14" fill="#101B2E" stroke="#FBBF24" stroke-opacity="0.8" stroke-width="1.8"/>
+  <text x="740" y="1070" fill="#F4F7FB" font-size="26" font-weight="700">To a stop</text>
+  <text x="740" y="1104" fill="#9FB0C4" font-size="18">the off switch, for</text>
+  <text x="740" y="1130" fill="#9FB0C4" font-size="18">the day it runs away</text>
+
+  <!-- kicker -->
+  <text x="64" y="1240" fill="#38BDF8" font-size="27" font-weight="700">Evaluate in production, not at launch.</text>
+
+  <!-- byline -->
+  <text x="64" y="1322" fill="#8A98AD" font-size="21" font-weight="600">Andy Vadul  &#183;  #GovernableIntelligence</text>
+</svg>

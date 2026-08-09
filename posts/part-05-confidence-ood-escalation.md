@@ -1,12 +1,12 @@
 # Part 5 (draft · long-form): "A cheap model is fine until it isn't: confidence, out-of-distribution, and escalation"
 
-*Publish as a LinkedIn **Article** (long-form, ~900–1,100 words), like Parts 1–3. **Feed image (the single portrait 4:5 image you upload, legible on mobile): `assets/heropart5-mobile.png` — TODO: generate.** In-article full map (tap to zoom): `assets/architecture-part05.png` — the columnar frame with **Runtime Eval lit** — TODO: cut. A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
+*Publish as a LinkedIn **Article** (long-form, ~900–1,100 words), like Parts 1–3. **Article cover / lead image: `assets/heropart5.png`** (landscape 1200×627 — portrait covers crop badly on publish, so the landscape hero leads the article and doubles as the link-preview card and audio wrap). **Feed image for the teaser post: `assets/heropart5-mobile.png`** (portrait 4:5, rendered at 2×). In-article full map (tap to zoom): `assets/architecture-part05.png` — the columnar frame with **Runtime Eval lit** (two signals · three ways back). Series tag: #GovernableIntelligence*
 
 *🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart5.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
-![Governable Intelligence, Part 5: a cheap model is fine until it reaches the edge of its competence, and it won't tell us when](assets/heropart5-mobile.png)
+![Governable Intelligence, Part 5: a cheap model is fine until it reaches the edge of its competence, and it won't tell us when. The check reads two signals on the live request and hands the step back to the teacher, to a human, or to a stop.](assets/heropart5.png)
 
 **A cheap model is fine right up until the moment it isn't, and it will not tell us when that moment has come.**
 

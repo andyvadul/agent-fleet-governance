@@ -1,0 +1,194 @@
+<svg width="1500" height="1080" viewBox="0 0 1500 1080" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/><stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="evGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="12" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <marker id="ahC" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#38BDF8"/>
+    </marker>
+    <marker id="ahG" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#5C7091"/>
+    </marker>
+    <marker id="ahA" markerWidth="11" markerHeight="11" refX="7.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7.5,3.5 L0,7 Z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="1080" fill="url(#bg2)"/>
+
+  <!-- title -->
+  <text x="50" y="56" fill="#F4F7FB" font-size="33" font-weight="800" letter-spacing="-0.4">The governance layer for an agent fleet</text>
+  <text x="50" y="90" fill="#93A1B5" font-size="17.5">The check that runs on live traffic: two signals on every request, and three ways to hand the step back.</text>
+  <text x="1456" y="52" text-anchor="end" fill="#FBBF24" font-size="16" font-weight="700" letter-spacing="0.5">PART 5 OF 12 &#183; RUNTIME EVAL</text>
+
+  <!-- ===== GOVERNANCE LAYER ===== -->
+  <rect x="44" y="126" width="1412" height="258" rx="18" fill="#38BDF8" fill-opacity="0.06" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="60" y="111" width="250" height="30" rx="15" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.2"/>
+  <text x="78" y="131" fill="#38BDF8" font-size="15" font-weight="800" letter-spacing="1.5">GOVERNANCE LAYER</text>
+
+  <!-- Registry (done, Part 2) -->
+  <rect x="64" y="162" width="250" height="200" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+  <text x="84" y="198" fill="#E4ECF5" font-size="19" font-weight="700">Registry</text>
+  <text x="298" y="188" text-anchor="end" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="1">&#10003; PART 2</text>
+  <g fill="#8DA0B6" font-size="12">
+    <text x="84" y="234">&#183; agents &#183; tools &#183; models</text>
+    <text x="84" y="260">&#183; joined by lineage</text>
+    <text x="84" y="286">&#183; identity &amp; standing authority</text>
+    <text x="84" y="312">&#183; which teacher taught which student</text>
+  </g>
+
+  <!-- Gateway (done, Part 3; model lane done, Part 4) -->
+  <rect x="330" y="162" width="330" height="200" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6"/>
+  <text x="352" y="197" fill="#E4ECF5" font-size="19" font-weight="700">Gateway</text>
+  <text x="640" y="188" text-anchor="end" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="1">&#10003; PART 3</text>
+  <text x="352" y="221" fill="#8DA0B6" font-size="12.5" font-weight="600">carries the person through every hop</text>
+  <g font-size="12.5" fill="#8DA0B6">
+    <text x="352" y="251">&#183; agent &#8594; tool  (MCP)  &#10003;</text>
+    <text x="352" y="275">&#183; agent &#8594; agent (A2A)  &#10003;</text>
+    <text x="352" y="299">&#183; agent &#8594; model (AI-LLM)  &#10003;</text>
+  </g>
+  <line x1="352" y1="317" x2="638" y2="317" stroke="#5C7091" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="352" y="341" fill="#8DA0B6" font-size="11.5" font-weight="600">routing policy set at the door &#183; Part 4</text>
+
+  <!-- Runtime Eval (LIT — this part) -->
+  <ellipse cx="841" cy="262" rx="230" ry="170" fill="url(#evGlow)"/>
+  <g filter="url(#sh)">
+    <rect x="676" y="162" width="330" height="200" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="2.4"/>
+  </g>
+  <text x="698" y="197" fill="#F4F7FB" font-size="19" font-weight="700">Runtime Eval</text>
+  <text x="986" y="188" text-anchor="end" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="1">&#9679; THIS PART</text>
+  <text x="698" y="221" fill="#7FD3F5" font-size="12.5" font-weight="600">on live traffic, on every request</text>
+  <g font-size="12.5" fill="#9FB0C4">
+    <text x="698" y="251">&#183; calibrated confidence</text>
+    <text x="698" y="275">&#183; out-of-distribution distance</text>
+    <text x="698" y="299">&#183; escalate: teacher &#183; human &#183; stop</text>
+  </g>
+  <line x1="698" y1="317" x2="984" y2="317" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="698" y="341" fill="#7FD3F5" font-size="11.5" font-weight="600">every hand-back logged &#183; who overruled what</text>
+
+  <!-- Observability / Costing (greyed placeholders) -->
+  <g opacity="0.5">
+    <rect x="1022" y="162" width="200" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="1122" y="252" text-anchor="middle" fill="#5C7091" font-size="17" font-weight="700">Observability</text>
+    <text x="1122" y="278" text-anchor="middle" fill="#47566B" font-size="11.5">off-path detection</text>
+    <text x="1122" y="304" text-anchor="middle" fill="#47566B" font-size="11.5" font-style="italic">lights up next part</text>
+    <rect x="1238" y="162" width="198" height="200" rx="14" fill="#0B1424" stroke="#5C7091" stroke-opacity="0.4" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="1337" y="258" text-anchor="middle" fill="#5C7091" font-size="15.5" font-weight="700">Costing &amp; Policies</text>
+    <text x="1337" y="284" text-anchor="middle" fill="#47566B" font-size="11.5">metering &#183; cost &#183; policy</text>
+  </g>
+
+  <!-- ===== LOWER LAYER: three columns ===== -->
+  <text x="48" y="476" fill="#FBBF24" font-size="14" font-weight="800" letter-spacing="1">AGENTS <tspan fill="#5C7091" font-weight="600">&#183; the live request</tspan></text>
+  <rect x="352" y="459" width="136" height="24" rx="12" fill="#0A1120" stroke="#FBBF24" stroke-opacity="0.5"/>
+  <text x="420" y="476" text-anchor="middle" fill="#FBBF24" font-size="11.5" font-weight="700">ACTS ON ANSWERS</text>
+  <text x="532" y="476" fill="#7FD3F5" font-size="14" font-weight="800" letter-spacing="1">THE CHECK <tspan fill="#5C7091" font-weight="600">&#183; on live traffic</tspan></text>
+  <rect x="820" y="460" width="150" height="22" rx="11" fill="#0A1120" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <text x="895" y="475" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="0.6">&#9679; IN THE HOT PATH</text>
+  <text x="1016" y="476" fill="#93A1B5" font-size="14" font-weight="800" letter-spacing="1">HAND THE STEP BACK <tspan fill="#5C7091" font-weight="600">&#183; three ways</tspan></text>
+  <rect x="1350" y="460" width="106" height="22" rx="11" fill="#0A1120" stroke="#FBBF24" stroke-opacity="0.6"/>
+  <text x="1403" y="475" text-anchor="middle" fill="#FBBF24" font-size="10.5" font-weight="800" letter-spacing="0.6">&#9679; LOGGED</text>
+
+  <!-- COLUMN 1: the agent, mid-request -->
+  <rect x="72" y="508" width="388" height="346" rx="14" fill="#101B2E" stroke="#FBBF24" stroke-opacity="0.22" stroke-width="1.4"/>
+  <rect x="58" y="526" width="416" height="346" rx="14" fill="#121E32" stroke="#FBBF24" stroke-opacity="0.35" stroke-width="1.4"/>
+  <g filter="url(#sh)">
+    <rect x="44" y="544" width="444" height="310" rx="14" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="1.8"/>
+  </g>
+  <text x="68" y="596" fill="#F4F7FB" font-size="20" font-weight="700">Support agent</text>
+  <circle cx="446" cy="588" r="4" fill="#FBBF24"/><circle cx="462" cy="588" r="4" fill="#FBBF24"/><circle cx="478" cy="588" r="4" fill="#FBBF24" fill-opacity="0.5"/>
+  <text x="68" y="626" fill="#9FB0C4" font-size="13">running on the distilled student, mid-task</text>
+  <text x="68" y="660" fill="#FBBF24" fill-opacity="0.9" font-size="11" font-weight="700" letter-spacing="0.5">ACTS ON WHATEVER THE MODEL SAYS</text>
+  <line x1="68" y1="686" x2="464" y2="686" stroke="#5C7091" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="68" y="710" fill="#5C7091" font-size="10.5" font-weight="800" letter-spacing="1">THE REQUEST IN FRONT OF IT</text>
+  <g fill="#9FB0C4" font-size="12.5">
+    <text x="68" y="738">&#183; the routine majority &#8212; handled well</text>
+    <text x="68" y="763">&#183; the rare case, the atypical input</text>
+    <text x="68" y="788">&#183; the phrasing nobody fine-tuned for</text>
+    <text x="68" y="813" fill="#FBBF24" font-weight="700">&#183; answered just as confidently</text>
+  </g>
+  <text x="266" y="892" text-anchor="middle" fill="#7C8AA0" font-size="12.5" font-style="italic">The model will not raise its hand. So the check does.</text>
+
+  <!-- COLUMN 2: the two signals (LIT) -->
+  <g filter="url(#sh)">
+    <rect x="528" y="508" width="444" height="176" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2"/>
+  </g>
+  <text x="552" y="540" fill="#93A1B5" font-size="11" font-weight="800" letter-spacing="1">SIGNAL 1</text>
+  <text x="552" y="573" fill="#F4F7FB" font-size="18.5" font-weight="700">Calibrated confidence</text>
+  <text x="552" y="603" fill="#9FB0C4" font-size="12.5">&#183; how sure the model says it is</text>
+  <text x="552" y="628" fill="#9FB0C4" font-size="12.5">&#183; checked against how often that</text>
+  <text x="562" y="650" fill="#9FB0C4" font-size="12.5">level of confidence was right before</text>
+  <text x="552" y="672" fill="#5C7091" font-size="12">a track record, not a judgment</text>
+
+  <g filter="url(#sh)">
+    <rect x="528" y="700" width="444" height="176" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2"/>
+  </g>
+  <text x="552" y="732" fill="#93A1B5" font-size="11" font-weight="800" letter-spacing="1">SIGNAL 2</text>
+  <text x="552" y="765" fill="#F4F7FB" font-size="18.5" font-weight="700">Out-of-distribution</text>
+  <text x="552" y="795" fill="#9FB0C4" font-size="12.5">&#183; how far this input sits from the</text>
+  <text x="562" y="817" fill="#9FB0C4" font-size="12.5">data the model was trained on</text>
+  <text x="552" y="844" fill="#9FB0C4" font-size="12.5">&#183; far outside = stop trusting it</text>
+  <text x="552" y="866" fill="#5C7091" font-size="12">a distance, not a judgment</text>
+
+  <!-- COLUMN 3: three ways back -->
+  <rect x="1012" y="508" width="444" height="116" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.6"/>
+  <text x="1036" y="540" fill="#93A1B5" font-size="11" font-weight="800" letter-spacing="1">WHEN A STRONGER MODEL IS THE FIX</text>
+  <text x="1036" y="573" fill="#F4F7FB" font-size="18.5" font-weight="700">To the teacher</text>
+  <text x="1036" y="601" fill="#9FB0C4" font-size="12.5">hand that one step up, in real time</text>
+
+  <rect x="1012" y="640" width="444" height="116" rx="14" fill="#0F1E38" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.6"/>
+  <text x="1036" y="672" fill="#93A1B5" font-size="11" font-weight="800" letter-spacing="1">WHEN THE COST OF WRONG IS TOO HIGH</text>
+  <text x="1036" y="705" fill="#F4F7FB" font-size="18.5" font-weight="700">To a human</text>
+  <text x="1036" y="733" fill="#9FB0C4" font-size="12.5">moving money &#183; changing a dose &#183; deleting</text>
+
+  <g filter="url(#sh)">
+    <rect x="1012" y="772" width="444" height="116" rx="14" fill="#16233A" stroke="#FBBF24" stroke-opacity="0.85" stroke-width="1.8"/>
+  </g>
+  <text x="1036" y="804" fill="#FBBF24" font-size="11" font-weight="800" letter-spacing="1">WHEN THE AGENT HAS GONE WRONG</text>
+  <text x="1036" y="837" fill="#F4F7FB" font-size="18.5" font-weight="700">To a stop</text>
+  <text x="1036" y="865" fill="#9FB0C4" font-size="12.5">halt one agent, or every agent at once</text>
+
+  <!-- ===== RUNTIME FLOW ===== -->
+  <!-- thresholds set above, check runs below -->
+  <g fill="none" stroke="#5C7091" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ahG)">
+    <path d="M812 368 C 800 420, 780 450, 750 502"/>
+  </g>
+  <text x="700" y="440" text-anchor="end" fill="#8DA0B6" font-size="10.5" font-weight="700">thresholds &amp; policy &#183; set once</text>
+
+  <!-- 2: agent -> check (hot path) -->
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="3.2" marker-end="url(#ahC)">
+    <path d="M492 692 L 520 692"/>
+  </g>
+  <circle cx="508" cy="656" r="11" fill="#0A1120" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="508" y="661" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="800">2</text>
+
+  <!-- 3: check -> hand back -->
+  <g fill="none" stroke="#FBBF24" stroke-opacity="0.95" stroke-width="3.2" marker-end="url(#ahA)">
+    <path d="M976 692 L 1004 692"/>
+  </g>
+  <circle cx="992" cy="656" r="11" fill="#0A1120" stroke="#FBBF24" stroke-width="1.4"/>
+  <text x="992" y="661" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="800">3</text>
+
+  <!-- 1: the request arrives at the agent -->
+  <g fill="none" stroke="#5C7091" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ahG)">
+    <path d="M80 548 C 34 505, 40 445, 122 366"/>
+  </g>
+  <circle cx="62" cy="428" r="11" fill="#0A1120" stroke="#5C7091" stroke-width="1.4"/>
+  <text x="62" y="433" text-anchor="middle" fill="#93A1B5" font-size="12.5" font-weight="800">1</text>
+
+  <!-- legend -->
+  <line x1="120" y1="915" x2="1380" y2="915" stroke="#5C7091" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="120" y="945" fill="#7FD3F5" font-size="13.5" font-weight="800" letter-spacing="0.5">RUNTIME PATH</text>
+  <text x="256" y="945" fill="#9FB0C4" font-size="13.5"><tspan fill="#38BDF8" font-weight="800">1</tspan> registered, running under a grant&#160;&#160;&#160;&#160;&#160;&#160;<tspan fill="#38BDF8" font-weight="800">2</tspan> the check reads two signals on the live request&#160;&#160;&#160;&#160;&#160;&#160;<tspan fill="#FBBF24" font-weight="800">3</tspan> past the edge, the step goes back</text>
+  <text x="120" y="972" fill="#7C8AA0" font-size="12.5" font-style="italic">Evaluate in production, not at launch. The thresholds are policy, set once at the door; the check is an act, run on every request, beside the agent.</text>
+
+  <!-- byline -->
+  <text x="50" y="1030" fill="#5C7091" font-size="13.5" font-weight="600">Andy Vadul  &#183;  Principal Enterprise Architect &#8212; Applied AI &amp; Agentic Architecture</text>
+  <text x="1456" y="1030" text-anchor="end" fill="#5C7091" font-size="12.5">Two signals &#183; three ways back &#183; every decision logged</text>
+</svg>

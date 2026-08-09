@@ -1,0 +1,78 @@
+<svg width="1200" height="627" viewBox="0 0 1200 627" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1120"/>
+      <stop offset="0.55" stop-color="#0D172A"/>
+      <stop offset="1" stop-color="#0F1E38"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx="0.82" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#1E3A5F" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0D172A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stackGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="ahC" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#38BDF8"/>
+    </marker>
+    <marker id="ahA" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#FBBF24"/>
+    </marker>
+    <marker id="ahR" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#F87171"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="627" fill="url(#bg)"/>
+  <rect width="1200" height="627" fill="url(#horizon)"/>
+
+  <!-- ===== right-side metaphor: the live request meets the check, three ways back ===== -->
+  <ellipse cx="900" cy="322" rx="230" ry="250" fill="url(#stackGlow)"/>
+
+  <!-- the student (left) -->
+  <rect x="628" y="288" width="140" height="80" rx="12" fill="#16233A" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.6"/>
+  <text x="648" y="322" fill="#F4F7FB" font-size="17" font-weight="700">Student</text>
+  <text x="648" y="345" fill="#9FB0C4" font-size="11.5">cheap &#183; confident</text>
+  <text x="698" y="271" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="700">the live request</text>
+  <circle cx="698" cy="281" r="4.5" fill="#FBBF24"/>
+
+  <!-- the check (centre gate) -->
+  <line x1="770" y1="328" x2="800" y2="328" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2" marker-end="url(#ahC)"/>
+  <rect x="804" y="168" width="80" height="320" rx="16" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.95" stroke-width="2.4"/>
+  <text x="844" y="328" text-anchor="middle" transform="rotate(-90 844 328)" fill="#38BDF8" font-size="14" font-weight="800" letter-spacing="2.5">THE CHECK</text>
+  <text x="844" y="148" text-anchor="middle" fill="#7FD3F5" font-size="10.5" font-weight="700">calibrated confidence</text>
+  <text x="844" y="510" text-anchor="middle" fill="#7FD3F5" font-size="10.5" font-weight="700">out-of-distribution</text>
+
+  <!-- three ways back -->
+  <rect x="920" y="182" width="226" height="66" rx="12" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="942" y="212" fill="#F4F7FB" font-size="17" font-weight="800">To the teacher</text>
+  <text x="942" y="234" fill="#B7C4D6" font-size="12">when a stronger model is the fix</text>
+  <path d="M884 300 C 900 264, 906 226, 916 216" fill="none" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.8" marker-end="url(#ahC)"/>
+
+  <rect x="920" y="292" width="226" height="66" rx="12" fill="#0D172A" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="942" y="322" fill="#F4F7FB" font-size="17" font-weight="800">To a human</text>
+  <text x="942" y="344" fill="#B7C4D6" font-size="12">when the cost of wrong is too high</text>
+  <line x1="888" y1="325" x2="916" y2="325" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1.8" marker-end="url(#ahC)"/>
+
+  <rect x="920" y="402" width="226" height="66" rx="12" fill="#0D172A" stroke="#FBBF24" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="942" y="432" fill="#F4F7FB" font-size="17" font-weight="800">To a stop</text>
+  <text x="942" y="454" fill="#B7C4D6" font-size="12">the off switch, for the worst day</text>
+  <path d="M884 356 C 900 392, 906 428, 916 436" fill="none" stroke="#FBBF24" stroke-opacity="0.85" stroke-width="1.8" marker-end="url(#ahA)"/>
+
+  <!-- caption -->
+  <text x="628" y="556" fill="#38BDF8" font-size="12" font-weight="700" letter-spacing="1">TWO SIGNALS &#183; THREE WAYS BACK &#183; EVERY DECISION LOGGED</text>
+
+  <!-- ===== left-side text ===== -->
+  <text x="70" y="150" fill="#FBBF24" font-size="18" font-weight="700" letter-spacing="2.5">PART 5 OF 12 &#183; RUNTIME EVAL</text>
+
+  <text x="68" y="238" fill="#F4F7FB" font-size="50" font-weight="800" letter-spacing="-0.5">A cheap model is</text>
+  <text x="68" y="300" fill="#F4F7FB" font-size="50" font-weight="800" letter-spacing="-0.5">fine until it <tspan fill="#38BDF8">isn't</tspan>.</text>
+
+  <text x="70" y="372" fill="#B7C4D6" font-size="21" font-weight="400">It fails at the edge of its training</text>
+  <text x="70" y="402" fill="#B7C4D6" font-size="21" font-weight="400">and answers just as confidently.</text>
+  <text x="70" y="432" fill="#B7C4D6" font-size="21" font-weight="400">It will not tell us when.</text>
+
+  <line x1="72" y1="565" x2="118" y2="565" stroke="#38BDF8" stroke-width="3"/>
+  <text x="70" y="600" fill="#8A98AD" font-size="15" font-weight="600">Andy Vadul&#160;&#160;&#183;&#160;&#160;Principal Enterprise Architect, Applied AI &amp; Agentic Architecture</text>
+</svg>
