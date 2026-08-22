@@ -17,7 +17,7 @@
 August 8, 2026
 
 > 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
-> **Deep dive** (~10 min): https://youtu.be/On-A2-WwdHM &#183; **Quick recap** (~2-3 min): https://youtube.com/shorts/YqJkFgoMV_4
+> **Deep dive** (~5 min): https://youtu.be/On-A2-WwdHM &#183; **Quick recap** (~1 min): https://youtube.com/shorts/YqJkFgoMV_4
 
 This is Part 4 of the Open Ground series. [Part 1](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) held that cheap models solved cost and pushed the risk up a layer: we deploy agents, not models. [Part 2](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) named the first primitive, a registry of the actors we run. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) put a gateway on the paths an agent takes to its tools and to other agents, carrying the person end to end. This part turns inward, to the third path: the one from the agent to the models it draws on.
 
