@@ -1,6 +1,6 @@
 # Part 5 (posted 2026-08-20 · long-form): "A cheap model is fine until it isn't: confidence, out-of-distribution, and escalation"
 
-*Live: <!-- LINKEDIN_URL -->_URL pending_*
+*Live: https://www.linkedin.com/pulse/cheap-model-fine-until-isnt-confidence-escalation-andy-vadul-mt3sc/*
 
 *Publish as a LinkedIn **Article** (long-form, ~900–1,100 words), like Parts 1–3. **Article cover / lead image: `assets/heropart5.png`** (landscape 1200×627 — portrait covers crop badly on publish, so the landscape hero leads the article and doubles as the link-preview card and audio wrap). **Feed image for the teaser post: `assets/heropart5-mobile.png`** (portrait 4:5, rendered at 2×). In-article full map (tap to zoom): `assets/architecture-part05.png` — the columnar frame with **Runtime Eval lit** (two signals · three ways back). Series tag: #GovernableIntelligence*
 
