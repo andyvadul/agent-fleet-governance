@@ -38,5 +38,5 @@ src/          the governance layer — module stubs, each with a README
 ## Hard constraints
 
 - **Stack is decided: Python** (2026-08-08; see Decisions in `ROADMAP.md`). Build order: the three contracts in `src/contracts/` (grant, audit event, registry record) come before any module — modules are adapters around them.
-- **Do not push or change remotes** without the author's say-so. The repo is private until the Part 7 reveal.
+- **Do not push or change remotes** without the author's say-so. The repo is **public** (since 2026-08-22): every push is immediately visible to everyone. Never commit the gitignored private material (`posts/feedback/`, the private files under `posts/references/`, `docs/gartner/`).
 - Keep `posts/README.md` and `ROADMAP.md` status columns in sync when a post/module changes state.
