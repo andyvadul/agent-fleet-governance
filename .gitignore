@@ -37,7 +37,10 @@ Thumbs.db
 # Rendered diagram intermediates (keep committed PNG/SVG in posts/assets, ignore scratch)
 posts/assets/render/*.tmp.*
 
-# Local-only research notes.
-# Must NEVER be committed or pushed: the repo flips public at Part 7 (see the
-# pre-publish gate note in posts/part-07-the-whole-map.md). Keep local.
+# Local-only research notes and private reference material — never committed
 docs/gartner/
+posts/feedback/
+posts/references/gartner-inquiry-preread.md
+posts/references/gartner-pat-adr-review-note.txt
+posts/references/ADR-agentic-registry-gateway-poc-shareable.md
+posts/references/PAT-agentic-platform-selection-shareable.md

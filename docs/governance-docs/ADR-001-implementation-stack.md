@@ -92,7 +92,7 @@ Next.js (App Router) for the Uber Registry (UI + API routes, serverless). Python
 | HTTP framework | **FastAPI** (async / uvicorn) | Typed, async-native, auto-docs |
 | MCP proxy | **`mcp` SDK** (official Python) | First-party; proxy/gateway patterns documented |
 | A2A broker | **`a2a-sdk`** (Google / Linux Foundation) | First-party |
-| AI/LLM gateway | **LiteLLM** (library mode) | Already in-house; token metering built-in |
+| AI/LLM gateway | **LiteLLM** (library mode) | De-facto standard in the ecosystem; token metering built-in |
 | Observability | **OpenTelemetry** (GenAI semantic conventions) | Vendor-neutral; Datadog/Jaeger ingest OTLP |
 | Persistence | **SQLite** (reference) / Postgres (production) | ROADMAP: "start with SQLite, leave interface swappable" |
 | Testing | **pytest** + `httpx` (async) | Standard |
@@ -201,7 +201,5 @@ agent-fleet-governance/
 ## References
 
 * ROADMAP.md — open decision: "Implementation stack — decide before Part 7"
-* ADR-20260618 (internal) — PoC architecture, D1–D11, O1–O15
-* PAT-20260616 (internal) — platform selection pattern
 * Series plan — Part 8 ships the registry; "the open answer to Agent 365"
 * Registry market scan (2026-07-22) — landscape informing the sync-agent targets

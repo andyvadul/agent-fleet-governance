@@ -2,7 +2,7 @@
 
 ### (and the reader already bounced)
 
-A writing-style reference for the *Open Ground* house voice (rigorous, human, no hype). Companion to [`DontSoundLikeAI.md`](DontSoundLikeAI.md). Distilled from a reviewer's line-by-line read of Part 1 (`[private notes]`): a sharp enterprise architect, *not* an AI specialist, who bounced off every term we used before we defined it. If he stalls, the LinkedIn reader is already gone.
+A writing-style reference for the *Open Ground* house voice (rigorous, human, no hype). Companion to [`DontSoundLikeAI.md`](DontSoundLikeAI.md). Distilled from a trusted reviewer's line-by-line read of Part 1: a sharp enterprise architect, *not* an AI specialist, who bounced off every term we used before we defined it. If they stall, the LinkedIn reader is already gone.
 
 It has two halves, arranged as a funnel:
 
@@ -55,7 +55,7 @@ flowchart TB
     S8 --> S9["/front-load-a-one-line-primer"]
     S9 --> S10["/would-a-sharp-outsider-get-this"]
     S10 --> S11["/define-on-first-use"]
-    S11 --> S12["/read-it-cold: the the reviewer test"]
+    S11 --> S12["/read-it-cold: the outsider test"]
 
     style S1  fill:#dcecd2,color:#222,stroke:#8bbf6a
     style S2  fill:#c6dfb3,color:#222,stroke:#8bbf6a
@@ -73,4 +73,4 @@ flowchart TB
 
 ## The one rule
 
-Every term earns its keep on first use: gloss it in a clause, or cut it. When in doubt, read the draft as the reviewer would, a smart reader one field over, and mark the first word that makes him stop. That word is the edit.
+Every term earns its keep on first use: gloss it in a clause, or cut it. When in doubt, read the draft as that reviewer would, a smart reader one field over, and mark the first word that makes them stop. That word is the edit.

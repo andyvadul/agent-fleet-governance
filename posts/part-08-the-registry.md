@@ -4,8 +4,6 @@
 
 *🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart8.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
-*Reminder (belt-and-suspenders on Part 7's gate): `docs/gartner/` (private docs) stays untracked and gitignored — before pushing build commits, confirm `git log --all -- docs/gartner/` is still empty.*
-
 ---
 
 ![Governable Intelligence, Part 8: we own the list of the fleet, or a vendor does](assets/heropart8-mobile.png)

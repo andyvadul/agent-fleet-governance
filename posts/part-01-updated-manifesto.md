@@ -1,6 +1,6 @@
-# Part 1 Manifesto — UPDATED (a reviewer feedback applied · for comparison)
+# Part 1 Manifesto — UPDATED (reviewer feedback applied · for comparison)
 
-*Revision of [`part-01-manifesto.md`](part-01-manifesto.md) incorporating a reviewer's line-by-line review (see `[private notes]`). This is a side-by-side draft, not a replacement. Same format: LinkedIn **Article**, ~1,100 words, cover `assets/hero.png`, map teased not shown, tag #GovernableIntelligence.*
+*Revision of [`part-01-manifesto.md`](part-01-manifesto.md) incorporating line-by-line review. This is a side-by-side draft, not a replacement. Same format: LinkedIn **Article**, ~1,100 words, cover `assets/hero.png`, map teased not shown, tag #GovernableIntelligence.*
 
 **What changed vs. the published Part 1:**
 - **Distillation is now defined in plain language before it's used** (teacher → student, parameter counts), the reviewer's single biggest snag.

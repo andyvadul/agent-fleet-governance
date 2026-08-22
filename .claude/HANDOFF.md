@@ -4,7 +4,7 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 
 ## TL;DR state (updated 2026-08-22)
 
-- **Repo:** private on GitHub (`andyvadul/agent-fleet-governance`), pushed regularly. Flips public at Part 7 — pre-publish gate: `docs/gartner/` stays untracked (verified ignored); `[private notes]` is in git history — decide (keep / history-rewrite / the reviewer's OK) **before** the flip.
+- **Repo:** private on GitHub (`andyvadul/agent-fleet-governance`), pushed regularly. Flips public at Part 7 — redaction pass completed 2026-08-22 (private reference docs and the Part 1 feedback transcript removed from the tree; names and internal citations scrubbed). **Remaining gate: purge the removed files from git history before the flip** — they are still reachable in past commits.
 - **Series (`posts/`):** **Parts 1–5 published** (Part 5: 2026-08-20, [LinkedIn](https://www.linkedin.com/pulse/cheap-model-fine-until-isnt-confidence-escalation-andy-vadul-mt3sc/)). **Parts 6–12 drafted** at Part-1 size. Build posts 8–12 were aligned to the build spec on 2026-08-09 (contracts spine, thin reference lanes, IdP tie-in, two-plane/sidecar, demo cast, governed deny, failover-vs-escalation).
 - **Stack decided: Python** (2026-08-08; ROADMAP Decisions). **Implementation spec: [`src/BUILD-SPEC.md`](../src/BUILD-SPEC.md)** — §10 holds 19 pinned design resolutions. Kiro specs in `.kiro/specs/agent-fleet-governance/` (requirements / design / tasks) are **reviewed and approved**; contracts in `src/contracts/*.schema.json` are **authoritative** (code conforms to schemas, never the reverse).
 - **Build:** Kiro executes tasks from 1.1, starting ~2026-08-10. Milestone checkpoints gate at **1.22 / 2.8 / 3.11 / 4.14 / 5.6** — review each before the next milestone opens. The demo cast builds **first** (M1), including the ungoverned baseline; `run_demo.py` grows steps each milestone.
@@ -14,7 +14,7 @@ This file lets a fresh session (Claude Code or a person) continue exactly where 
 1. **Kick off Kiro** at task 1.1: *"Specs approved as committed. Execute tasks in order from 1.1; stop at each milestone checkpoint for review."*
 2. **Review the M1 checkpoint** (contracts + registry + demo cast + ungoverned baseline) — target: registry demoable before Part 7 publishes (~2026-09-02), since its CTA promises "first up: the registry."
 3. **Style pass before Parts 8–12 publish:** the 2026-08-09 alignment edits introduced em-dashes into post prose; the Part-2-era house style avoided them in posts (they're acceptable per the author, but normalize per-part during each pre-publish pass for consistency).
-4. **Before the Part 7 public flip:** run the gate — analyst check + the feedback-VTT decision (item 1 above).
+4. **Before the Part 7 public flip:** purge the removed private files from git history (`git filter-repo` or a fresh-history public repo), then run a final scrub scan of tree + history.
 
 ## Part 2 — PUBLISHED 2026-07-22 (long-form "registry" piece)
 
