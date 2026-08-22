@@ -30,11 +30,11 @@ Open standards (MCP, A2A), provider-agnostic, sidecar deploy, reference-quality 
 
 Building in the open, one component a week. See **[ROADMAP.md](ROADMAP.md)** for the week-by-week build and the [series index](posts/README.md) for the writing.
 
-**Implementation stack (Python vs TypeScript): to be decided before Part 7.** The module layout in [`src/`](src/) is language-agnostic until then.
+**Implementation stack: Python** (decided 2026-08-08 — see the Decisions log in [ROADMAP.md](ROADMAP.md) and [ADR-001](docs/governance-docs/ADR-001-implementation-stack.md)). The contracts in [`src/contracts/`](src/contracts/) stay language-agnostic; modules are adapters around them.
 
 ## Author
 
-**Andy Vadul** — Principal Enterprise Architect, Applied AI & Agentic Architecture.
+**Andy Vadul** — Enterprise Architect, Applied AI & Agentic Architecture.
 Series tag: **#GovernableIntelligence**
 
 ## License
