@@ -4,7 +4,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~1,100 words), like Parts 1–3. **Feed image (the single portrait 4:5 image you upload, legible on mobile): `assets/heropart4-mobile.png`.** Landscape hero (link preview / audio wrap): `assets/heropart4.png`. In-article full map (tap to zoom): `assets/architecture-part04.png` — **Models/LLMs lit** (teacher + student, escalation at the edge), Registry ✓ Part 2 and Gateway ✓ Part 3 marked done, Runtime Eval teased "lights up next part" (PART 4 OF 12). Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart4.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart4.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -16,7 +16,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 August 8, 2026
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): https://youtu.be/On-A2-WwdHM &#183; **Quick recap** (~2-3 min): https://youtube.com/shorts/YqJkFgoMV_4
 
 This is Part 4 of the Open Ground series. [Part 1](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) held that cheap models solved cost and pushed the risk up a layer: we deploy agents, not models. [Part 2](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) named the first primitive, a registry of the actors we run. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) put a gateway on the paths an agent takes to its tools and to other agents, carrying the person end to end. This part turns inward, to the third path: the one from the agent to the models it draws on.

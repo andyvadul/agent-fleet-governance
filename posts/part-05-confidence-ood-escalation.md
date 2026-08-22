@@ -1,8 +1,10 @@
-# Part 5 (draft · long-form): "A cheap model is fine until it isn't: confidence, out-of-distribution, and escalation"
+# Part 5 (posted 2026-08-20 · long-form): "A cheap model is fine until it isn't: confidence, out-of-distribution, and escalation"
+
+*Live: <!-- LINKEDIN_URL -->_URL pending_*
 
 *Publish as a LinkedIn **Article** (long-form, ~900–1,100 words), like Parts 1–3. **Article cover / lead image: `assets/heropart5.png`** (landscape 1200×627 — portrait covers crop badly on publish, so the landscape hero leads the article and doubles as the link-preview card and audio wrap). **Feed image for the teaser post: `assets/heropart5-mobile.png`** (portrait 4:5, rendered at 2×). In-article full map (tap to zoom): `assets/architecture-part05.png` — the columnar frame with **Runtime Eval lit** (two signals · three ways back). Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart5.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (done):** two NotebookLM overviews, wrapped with `heropart5.png` as mp4 and uploaded — a **long deep-dive** (~7 min) and a **short recap** (~1 min). Links are live in the 🎬 Watch callout below and recorded in [`assets/VideoLinks/`](assets/VideoLinks/README.md).*
 
 ---
 
@@ -12,20 +14,20 @@
 
 **Andy Vadul**
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
-*(draft — publish slot: 2026-08-12)*
+August 20, 2026
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
-> **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
+> **Deep dive** (~7 min): https://youtu.be/t7SmlqhZZmo &#183; **Quick recap** (~1 min): https://youtube.com/shorts/kIzeWun8hT8
 
 This is Part 5 of the Governable Intelligence series. [Part 1](https://www.linkedin.com/pulse/kimi-k3-solved-your-token-bill-ai-risk-just-moved-up-layer-andy-vadul-m70yc/) held that cheap models solved cost and pushed the risk up a layer: we deploy agents, not models. [Part 2](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) named the first primitive, a registry of the actors we run. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) put a gateway on the paths an agent takes to its tools and to other agents, carrying the person end to end. [Part 4](https://www.linkedin.com/pulse/routing-model-inside-agent-safety-decision-andy-vadul-vvqee/) turned to the model inside the agent: routing a task down from an expensive frontier model to a cheap one is a safety decision, not a cost one, because safe on the big model is not the same as safe on the small one. And if we trained that small model ourselves, its provenance (which model taught it, on what data, which version is live) becomes a compliance artifact, something we have to be able to show an auditor, not just a line in a log.
 
-Part 4 ended on a demand: build escalation discipline into the path. This part is about how we do that in production, and where the escalation actually goes.
+Part 4 ended on a recommendation: build escalation discipline into the path. This part is about how we do that in production, and where the escalation actually goes.
 
 ## The words, in plain terms
 
 Two models sit behind most of this. A big, expensive, capable one we will call the **teacher**. And a small, cheap one, the **student**, trained to imitate the teacher on a narrow band of work. That training-down, teaching a small model to copy a big one so we can run the small one for a fraction of the price, is **distillation**. The student handles the routine majority beautifully. The teacher waits for the hard cases.
 
-The trouble fits in one sentence: the student fails at the edge of what it was trained on, and it fails without warning. A model does not raise its hand and say "this one is beyond me." It answers every input in the same confident tone, whether the input sits in the dead center of its training or far outside it. In a chatbot that produces a wrong sentence. In an agent, a model wired to tools and the authority to act, it produces a wrong action against a real system.
+The trouble fits in one sentence: the student fails at the edge of what it was trained on, and it fails without warning. A model does not raise its hand and say "this one is beyond me." Models are confident as heck. They answer every input in the same confident tone, whether the input sits in the dead center of their training or far outside it. In a chatbot that produces a wrong sentence. In an agent, a model wired to tools and the authority to act, it produces a wrong action against a real system.
 
 So the whole job of this part is to make that edge visible in time to do something about it.
 
@@ -35,9 +37,9 @@ We do not get a clean alarm, but we get two useful signals.
 
 The first is **confidence**: a number the model can report for how sure it is of its own answer. Useful, with a catch worth stating plainly. A model can be confidently wrong, certain of a bad answer, so raw confidence has to be calibrated, checked against how often that level of confidence was actually right in the past, before we trust it as a gate.
 
-The second is **out-of-distribution detection**, and the phrase deserves unpacking. The data a model learned from covers a certain range of inputs: its distribution. An input is **out-of-distribution** when it looks unlike anything in that range, a case or a phrasing or a combination the student never really saw. That is exactly where the student is weakest, so an input that scores as far outside the training range is a flag to stop trusting the cheap answer, however confident the model sounds.
+The second is **out-of-distribution detection**, and the phrase deserves unpacking. The data a model learned from covers a certain range of inputs: its distribution. An input is **out-of-distribution** when it looks unlike anything in that range, a case or a phrasing or a combination the student model never really saw. That is exactly where the student model is weakest, so an input that scores as far outside the training range is a flag to stop trusting the cheap answer, however confident the model sounds.
 
-Neither signal is perfect. Together, how sure the model is plus how far the input sits from its training, they give us a runtime read on whether this step is inside the student's competence or past its edge.
+Neither signal is perfect. Together, how sure the model is plus how far the input sits from its training, they give the calling agent/application a runtime read on whether this step is inside the student's competence or past its edge.
 
 ## Hand the hard step back to the teacher
 
@@ -45,7 +47,7 @@ When the signals say we are past the edge, the move is simple to state: hand tha
 
 Three things have to be true for this to count as governance rather than a good intention:
 
-- the agent detects the edge on the live request, not in a report next quarter;
+- the agent/application detects the edge on the live request, not in a report next quarter;
 - it routes that single step up to the teacher and takes the teacher's answer for it;
 - it logs the handoff, so there is a record of when the cheap model was overruled and why.
 

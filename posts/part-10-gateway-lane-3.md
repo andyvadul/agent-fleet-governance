@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~800-1000 words), like Parts 1-3. **Feed image (the single portrait 4:5 image you upload, legible on mobile): `assets/heropart10-mobile.png` (TODO).** In-article full map (tap to zoom): `assets/architecture-part10.png` (TODO: Models/LLMs + Costing & Policies annotated, the AI-LLM lane lit and the identity thread drawn through all three lanes). A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart10.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart10.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -14,7 +14,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-09-23)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 10 of the Open Ground series. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) drew the gateway: an agent has more than one way out, and every path it takes, to a tool, to another agent, to a model, should route through one mediated conduit that injects credentials, enforces policy, and audits the deed, all while carrying the initiating person's identity end-to-end. Its hardest claim was the one no product on the market has closed: carry the person, unbroken, even when one agent hands work to another. [Part 4](https://www.linkedin.com/pulse/routing-model-inside-agent-safety-decision-andy-vadul-vvqee/) took the third path, agent to model, and showed that routing a task down to a cheaper model inside an agent that acts is a safety decision as much as a cost one, because safe-on-the-teacher is not safe-on-the-student.

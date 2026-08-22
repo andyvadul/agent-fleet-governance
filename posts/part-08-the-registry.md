@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form BUILD post, ~800-1000 words), like Parts 2 and 3. **Feed image (the single portrait 4:5 image you upload, legible on mobile): `assets/heropart8-mobile.png`** (TODO). In-article full map (tap to zoom): `assets/architecture-part08.png` (TODO: Registry + Agents annotated with the `registry/` module names, plus sync arrows out to the vendor registries: AgentCore, Unity Catalog, Entra/Agent 365, Workato). Series tag: #GovernableIntelligence. **The repo behind this series is now public: link it in the first comment.***
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart8.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart8.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 *Reminder (belt-and-suspenders on Part 7's gate): `docs/gartner/` (private docs) stays untracked and gitignored — before pushing build commits, confirm `git log --all -- docs/gartner/` is still empty.*
 
@@ -16,7 +16,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-09-09)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 8 of the Open Ground series, and the first one where we stop arguing and start shipping code. [Part 2](https://www.linkedin.com/pulse/copy-unit-we-govern-agent-model-andy-vadul-cxylc/) named the first primitive: we register the actor, not the model. Not a catalog of models but a record of every agent, the tools it can reach, the models it runs on, and its lineage, joined on one list that answers to no single vendor. We called it the registry for all. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) put a gateway over the paths that actor takes to its tools and to other agents. [Part 7](<!-- PART07_URL -->) revealed the whole map, five governance seams over the fleet, and made a promise: build it in the open, one component per part. This is that build. It starts where governance has to start, with the list itself.

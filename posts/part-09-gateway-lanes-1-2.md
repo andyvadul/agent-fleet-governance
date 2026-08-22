@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~800–1,000 words), like Parts 1–3. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart9-mobile.png` — TODO.** In-article full map (tap to zoom): `assets/architecture-part09.png` — TODO: the columnar **Gateway + MCP Servers** frame, now annotated with the module names, both the **MCP** (agent→tool) and **A2A** (agent→agent) lanes lit. A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart9.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart9.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -14,7 +14,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-09-16)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 9 of the Open Ground series, and the first of the build. Parts 1 through 7 made the case; now we write the layer, one component per part. Part 8 shipped the registry, the record of every actor in the fleet. This part starts the gateway.

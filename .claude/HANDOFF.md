@@ -2,17 +2,17 @@
 
 This file lets a fresh session (Claude Code or a person) continue exactly where the last one left off. If you're an agent working in this repo, read this first, then [`CLAUDE.md`](CLAUDE.md), then the canonical docs listed below.
 
-## TL;DR state (updated 2026-08-09)
+## TL;DR state (updated 2026-08-22)
 
 - **Repo:** private on GitHub (`andyvadul/agent-fleet-governance`), pushed regularly. Flips public at Part 7 — pre-publish gate: `docs/gartner/` stays untracked (verified ignored); `[private notes]` is in git history — decide (keep / history-rewrite / the reviewer's OK) **before** the flip.
-- **Series (`posts/`):** **Parts 1–4 published** (Part 4: 2026-08-08, [LinkedIn](https://www.linkedin.com/pulse/routing-model-inside-agent-safety-decision-andy-vadul-vvqee/)). **Parts 5–12 drafted** at Part-1 size. **Part 5 slot 2026-08-12** — still needs `heropart5-mobile.png`, `architecture-part05.png`, NotebookLM audio. Build posts 8–12 were aligned to the build spec on 2026-08-09 (contracts spine, thin reference lanes, IdP tie-in, two-plane/sidecar, demo cast, governed deny, failover-vs-escalation).
+- **Series (`posts/`):** **Parts 1–5 published** (Part 5: 2026-08-20 — assets, explainer videos and copy all final; LinkedIn URL still to be recorded in the post header and `posts/README.md`). **Parts 6–12 drafted** at Part-1 size. Build posts 8–12 were aligned to the build spec on 2026-08-09 (contracts spine, thin reference lanes, IdP tie-in, two-plane/sidecar, demo cast, governed deny, failover-vs-escalation).
 - **Stack decided: Python** (2026-08-08; ROADMAP Decisions). **Implementation spec: [`src/BUILD-SPEC.md`](../src/BUILD-SPEC.md)** — §10 holds 19 pinned design resolutions. Kiro specs in `.kiro/specs/agent-fleet-governance/` (requirements / design / tasks) are **reviewed and approved**; contracts in `src/contracts/*.schema.json` are **authoritative** (code conforms to schemas, never the reverse).
 - **Build:** Kiro executes tasks from 1.1, starting ~2026-08-10. Milestone checkpoints gate at **1.22 / 2.8 / 3.11 / 4.14 / 5.6** — review each before the next milestone opens. The demo cast builds **first** (M1), including the ungoverned baseline; `run_demo.py` grows steps each milestone.
 
 ## Next concrete actions
 
 1. **Kick off Kiro** at task 1.1: *"Specs approved as committed. Execute tasks in order from 1.1; stop at each milestone checkpoint for review."*
-2. **Part 5 assets** before the 2026-08-12 slot: hero, map frame, audio recaps.
+2. **Record the Part 5 LinkedIn URL** in the post header (`*Live: ...*`) and the `posts/README.md` status column — both currently say _URL pending_.
 3. **Review the M1 checkpoint** (contracts + registry + demo cast + ungoverned baseline) — target: registry demoable before Part 7 publishes (~2026-09-02), since its CTA promises "first up: the registry."
 4. **Style pass before Parts 8–12 publish:** the 2026-08-09 alignment edits introduced em-dashes into post prose; the Part-2-era house style avoided them in posts (they're acceptable per the author, but normalize per-part during each pre-publish pass for consistency).
 5. **Before the Part 7 public flip:** run the gate — analyst check + the feedback-VTT decision (item 1 above).

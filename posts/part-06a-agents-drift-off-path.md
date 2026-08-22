@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~900-1,100 words), like Parts 1-3. **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart6a-mobile.png`** (TODO: generate).* *In-article full map (tap to zoom): `assets/architecture-part06a.png` (TODO: cut — the columnar **Observability lit** frame). A short feed teaser (bottom) links to it. **Note: Part 6 is split into 6a (this post, drift) and 6b (the adversary / prompt injection).** Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart6a.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart6a.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -14,7 +14,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-08-19)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 6a of the Open Ground series. [Part 5](<!-- PART05_URL -->) gave an agent a way to know its own limits: detect the edge of a cheap model's competence while it runs, using confidence and out-of-distribution checks, and escalate before it acts, handing the hard step back to the teacher model or to a human. That keeps an agent honest while it stays on the path we drew for it. [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/) put a gateway at the door of that path, checking policy before every call. This part is about the moment an agent steps off the path entirely.

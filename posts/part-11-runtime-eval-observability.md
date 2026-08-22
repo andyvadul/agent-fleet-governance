@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~800-1000 words), like Parts 1-3. **Feed image (the single portrait 4:5 image, legible on mobile): `assets/heropart11-mobile.png` (TODO).** In-article full map (tap to zoom): `assets/architecture-part11.png` (TODO: **Runtime Eval + Observability** annotated with the module names and the escalation / off-path arrows). Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart11.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart11.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -14,7 +14,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-09-30)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 11 of the Open Ground series. [Part 5](<!-- PART05_URL -->) argued that a cheap student model works right up until it reaches the edge of its competence, so we detect that edge in production and escalate to the teacher, logging every hand-back. [Part 6a](<!-- PART06A_URL -->) showed agents drifting off the path we drew for them: they improvise, so we watch what they actually did instead of trusting the door check to have covered it. [Part 6b](<!-- PART06B_URL -->) showed the sharper version, agents getting pushed off the path when the content they read carries an attack. Three arguments about runtime, one thing in common: we made the case for these controls, and we never built them. This part builds them.

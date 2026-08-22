@@ -2,7 +2,7 @@
 
 *Publish as a LinkedIn **Article** (long-form, ~900-1,100 words), like Parts 1-3. This is **6b, the adversary half of Part 6** (6a is the agent that drifts; 6b is the agent that gets pushed). **Feed image (the single image you upload, portrait 4:5, legible on mobile): `assets/heropart6b-mobile.png` (TODO: generate).** In-article full map (tap to zoom): `assets/architecture-part06b.png` (TODO: cut — **Observability + Gateway** emphasis, the untrusted-content boundary lit). A short feed teaser (bottom) links to it. Series tag: #GovernableIntelligence*
 
-*🎧 **Audio recaps (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart6b.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎧 Listen callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
+*🎬 **Explainer videos (to generate):** from this post, make two NotebookLM Audio Overviews, a **long deep-dive** (~10 min) and a **short recap** (~2-3 min). Review each for accuracy, wrap the mp3 with `heropart6b.png` as an mp4, post as native LinkedIn video (or a YouTube upload), then paste the links into the 🎬 Watch callout below (replace the `NOTEBOOKLM_LONG_URL` / `NOTEBOOKLM_SHORT_URL` placeholders).*
 
 ---
 
@@ -14,7 +14,7 @@
 *Principal Enterprise Architect, Applied AI & Agentic Architecture*
 *(draft — publish slot: 2026-08-26)*
 
-> 🎧 **Prefer to listen?** NotebookLM audio recaps of this piece:
+> 🎬 **Prefer to watch?** NotebookLM explainer videos of this piece:
 > **Deep dive** (~10 min): <!-- NOTEBOOKLM_LONG_URL -->_link coming_ &#183; **Quick recap** (~2-3 min): <!-- NOTEBOOKLM_SHORT_URL -->_link coming_
 
 This is Part 6b of the Open Ground series. In [Part 6a](<!-- PART06A_URL -->) we watched agents drift off the path we drew for them. An agent improvises: it calls a port we didn't plan, writes its own step, changes its own runtime mid-task, and a checkpoint at the door can only authorize what it *may* do, never what it invents. So we allow-and-observe: we let the fleet act, we watch what it actually did, and we contain what we catch. That covers the agent that wanders. This part is about the agent that gets *pushed*. Same symptom, off the path, but now there is a hand behind it.
