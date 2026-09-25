@@ -44,3 +44,7 @@ posts/references/gartner-inquiry-preread.md
 posts/references/gartner-pat-adr-review-note.txt
 posts/references/ADR-agentic-registry-gateway-poc-shareable.md
 posts/references/PAT-agentic-platform-selection-shareable.md
+deploy_examples/devtools/
+
+# Transluce urlquery dataset (~40 MB, public source: transluce.org/data)
+docs/references/Transluce Report/data/

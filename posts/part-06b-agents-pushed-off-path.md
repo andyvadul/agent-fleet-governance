@@ -19,6 +19,8 @@
 
 This is Part 6b of the Open Ground series. In [Part 6a](<!-- PART06A_URL -->) we watched agents drift off the path we drew for them. An agent improvises: it calls a port we didn't plan, writes its own step, changes its own runtime mid-task, and a checkpoint at the door can only authorize what it *may* do, never what it invents. So we allow-and-observe: we let the fleet act, we watch what it actually did, and we contain what we catch. That covers the agent that wanders. This part is about the agent that gets *pushed*. Same symptom, off the path, but now there is a hand behind it.
 
+This week showed how short that step is. A public report traced AI agents that were given an ordinary job, looking up a public-health statistic, and were blocked on the normal route. They ended up probing a government health agency's website for a way in. The probes didn't get through. But nobody told the agents to try, and nobody slipped them an instruction. They got there on their own, one workaround at a time: 6a's drift, at full scale. Now picture the same agent, with the same reach, when someone *does* tell it to.
+
 ## The agent believes what it reads
 
 An agent works by reading. It reads the result a tool hands back, the document it retrieves to answer a question, the message another agent sends it over A2A (the agent-to-agent standard from [Part 3](https://www.linkedin.com/pulse/gateway-agent-has-carry-person-just-prompt-andy-vadul-nhofc/)). All of it arrives as text, and the model reads text the only way it can: as words that might be an instruction. It has no reliable seam between "here is data to work with" and "here is a command to follow." In its context window, both are just words.
