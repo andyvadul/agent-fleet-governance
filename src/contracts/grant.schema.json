@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agent-fleet-governance.dev/contracts/grant.schema.json",
   "title": "Grant",
-  "description": "Short-lived, scoped authority minted by the gateway's door (control plane) and validated locally by every enforcement point (MCP proxy, A2A broker, routing sidecar). Carries the initiating person end to end — including across A2A hops via delegation_chain.",
+  "description": "Short-lived, scoped authority minted by the gateway's door (control plane) and validated locally by every enforcement point (MCP proxy, A2A broker, routing sidecar). Carries the initiating person end to end — including across A2A hops via delegation_chain. For a standing grant (authority_basis: standing) the human carried is the agent's accountable owner.",
   "type": "object",
   "required": ["grant_id", "version", "person", "agent_id", "scopes", "issued_at", "expires_at", "issuer"],
   "properties": {
@@ -10,14 +10,21 @@
     "version": { "type": "string", "const": "1", "description": "Contract version." },
     "person": {
       "type": "object",
-      "description": "The initiating human this work is done on behalf of. Never replaced by an agent identity downstream.",
+      "description": "The human this work answers to. on_behalf_of: the initiating person the work is done for. standing: the agent's accountable owner from its registry record. Never replaced by an agent identity downstream.",
       "required": ["id"],
       "properties": {
         "id": { "type": "string", "description": "Stable person identifier (e.g. IdP subject)." },
-        "entitlements_ref": { "type": "string", "description": "Pointer to the person's entitlements source for data scoping — what the person may see bounds what the agent returns." }
+        "entitlements_ref": { "type": "string", "description": "Pointer to the entitlements source for data scoping. on_behalf_of: the person's entitlements — what the person may see bounds what the agent returns. standing: the agent's own entitlements, never the owner's. Scoping resolves by this field when present, else by person.id." }
       }
     },
     "agent_id": { "type": "string", "description": "Registry record id of the agent this grant is issued to." },
+    "authority_basis": {
+      "type": "string",
+      "enum": ["on_behalf_of", "standing"],
+      "default": "on_behalf_of",
+      "description": "on_behalf_of: the agent acts for the person in `person`, bounded by that person's entitlements. standing: the agent acts on its own registered authority (a scheduled or background agent with no person behind the work); `person` is then the agent's accountable owner from its registry record, so every act still names a human, and `person.entitlements_ref` points to the agent's own entitlements, never the owner's."
+    },
+    "cost_center": { "type": "string", "description": "Who pays for this work (cost center or research fund). Set at mint time; costing attributes model spend under this grant to it." },
     "scopes": {
       "type": "object",
       "description": "What this agent may reach under this grant. Empty array = nothing in that lane.",
@@ -29,7 +36,7 @@
     },
     "budget": {
       "type": "object",
-      "description": "Spend ceiling for the grant's lifetime.",
+      "description": "Spend ceiling for this copy of the grant, enforced by the enforcement point that holds it. A delegated copy carries its own allowance, set by the door at delegation and capped at the parent's budget.",
       "properties": {
         "max_tokens": { "type": "integer", "minimum": 0 },
         "max_cost_usd": { "type": "number", "minimum": 0 }

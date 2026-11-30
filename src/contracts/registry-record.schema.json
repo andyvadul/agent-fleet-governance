@@ -62,6 +62,7 @@
       "description": "Where the actor lives, per open standard.",
       "properties": {
         "mcp": { "type": "string", "description": "MCP server endpoint (tools)." },
+        "api": { "type": "string", "description": "Plain REST base URL (tools reached as an API rather than MCP). Governed by the same tool-lane proxy, grant and audit." },
         "a2a_card": { "type": "string", "description": "A2A Agent Card URL (agents)." },
         "model_ref": { "type": "string", "description": "Provider/model reference the sidecar resolves (models)." }
       }
@@ -83,6 +84,14 @@
       "properties": {
         "sources": { "type": "array", "items": { "type": "string" }, "description": "Vendor registries this record is reconciled with." },
         "last_synced": { "type": "string", "format": "date-time" }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "description": "For models: list price the sidecar uses to turn metered tokens into cost.",
+      "properties": {
+        "usd_per_1k_input": { "type": "number", "minimum": 0 },
+        "usd_per_1k_output": { "type": "number", "minimum": 0 }
       }
     },
     "visibility": { "type": "string", "description": "Discovery scope: 'shared' or a team id. Absent = discoverable everywhere. Registered-but-narrow stays governed without cluttering the shared catalog." },

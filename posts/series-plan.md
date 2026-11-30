@@ -130,6 +130,7 @@ The arc was checked against mainstream agentic reference architectures (multi-ag
 - **Adds:** *the governance-completeness layer, revealed with the map* — **risk tiering** (proportionate controls: an agent that drafts summaries vs one that moves money), **accountability** (a named human owner per agent), the **operating model + culture** stance (allow-and-observe vs lockdown, matched to the enterprise), and **value, not just cost** (meter the value an agent returns, not only its spend). On the map, **human control** (approval + kill switch) earns visible presence across the Gateway and Runtime Eval boxes.
 - **Adds (2026-08-06):** an explicit **out-of-scope** line — multi-agent coordination internals (cross-agent transaction management, rollback/compensation when a chain partially fails) are inner-architecture, not the sidecar layer's job; name the omission so it reads as a choice. And the reveal's sharpest foil: *the plumbing mirrors API management — the mainstream view is right about that. The governance doesn't, because this consumer improvises (6a), gets attacked through what it reads (6b), and acts on a person's behalf (3).*
 - **Visual:** full architecture diagram, full color · THE FULL MAP.
+- **Adds (2026-11-25, scorecard):** **the scorecard we'll hold it to** — six items, the same test we'd put to any vendor (live, on public synthetic data, one change on the spot, raw records handed over): (1) an agent on its own authority to a tool over MCP and as a plain API, (2) agent to agent, (3) an agent acting for a person, (4) the cost close-out, (5) a real-time workflow, (6) a batch workflow. Items 1–4 test the layer (the repo's demo answers them); 5–6 test the orchestrators that run on top of it. Parts 8–11 each close with an **"On the scorecard"** callout; Part 12 groups the demo steps under it. Spec source: `src/BUILD-SPEC.md` §6 and §11.20.
 
 ---
 
@@ -181,7 +182,7 @@ Each part ships a working component of the pluggable layer with real code, and a
 - **Takeaway:** "Cost was solved for you. Governance, you build. Here's a starting point."
 - **CTA:** repo link · star/fork · feedback · "what would you add?"
 - **Adds:** **govern the governor** — the layer's own security and **tamper-evident audit** (the gateway is a single point of failure and an attack target) — and make the reference **emit compliance / assurance artifacts** (the evidence Part 4 mapped to frameworks), not just logs.
-- **Adds (2026-08-09, build-spec alignment):** `contracts/` leads the module list (the three schemas are the assembly thesis in code); the **12-step demo as the acceptance** ("prove it in one command": compose up, zero keys, --tamper mode); the **adoption-path mirror** (the build order — see, mediate, evaluate, watch — is the rollout order for a real fleet).
+- **Adds (2026-08-09, build-spec alignment):** `contracts/` leads the module list (the three schemas are the assembly thesis in code); the **12-step demo as the acceptance** ("prove it in one command": compose up, zero keys, --tamper mode) — **15 steps since 2026-11-25**, grouped under the Part 7 scorecard (adds Standing, Capped, Costed); the **adoption-path mirror** (the build order — see, mediate, evaluate, watch — is the rollout order for a real fleet).
 - **Visual:** the full map as a carousel + repo/README hero card.
 
 ---

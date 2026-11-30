@@ -10,6 +10,8 @@ An agent consumes three things, so the gateway has three lanes — each mediatin
 
 Every lane carries the **initiating user's identity** (impersonation-style: service + user context), so a downstream tool, agent, or model only ever returns what that human has the right to see. This is the PHI / right-to-know guarantee, enforced architecturally rather than by policy promise.
 
+An agent with no person behind the work — a scheduled or background agent — runs on a **standing** grant: it still names a human (its accountable owner from the registry), but what it may see is bounded by the agent's own entitlements, never the owner's.
+
 ## Off the hot path
 
 The gateway is an enforcement and metering point, not a per-message proxy. Working model: the caller gets a short-lived, scoped token, then talks **directly** to the target for the rest of the session. The gateway authorizes and records; it does not sit in the middle of every message.

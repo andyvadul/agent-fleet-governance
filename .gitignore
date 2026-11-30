@@ -48,3 +48,4 @@ deploy_examples/devtools/
 
 # Transluce urlquery dataset (~40 MB, public source: transluce.org/data)
 docs/references/Transluce Report/data/
+deploy_examples/PennMed/

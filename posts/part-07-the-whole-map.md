@@ -47,11 +47,24 @@ With that seam closed, the five boxes cover the operational work: register the a
 
 **The stance underneath.** All of this expresses a choice, so we should name it: we favour **allow-and-observe** over lock-it-down. Give an agent room to act and watch closely what it does, rather than caging it until it is useless. A fleet we lock down never gets registered in the first place; it runs in the shadows where no control reaches it. Governance has to fit the culture it governs, or the culture quietly routes around it.
 
+## The scorecard we'll hold it to
+
+A map is a claim. Before we build, we should say how we'll know it works, and the honest test is the one we would put to any vendor selling this layer: show it live, on public synthetic data anyone can load, let us change one thing on the spot, and hand over the raw records afterward so we can check the claims ourselves. Six items, and every build part from here says which ones it moves.
+
+1. **An agent on its own authority.** A scheduled agent, with no person behind the work, reaches a tool wrapped in MCP and the same tool as a plain API. Its registered authority is the ceiling, its budget is a hard stop, and revoking it halts it.
+2. **Agent to agent.** One agent hands work to another. Every hop is authorized and recorded, and the cost rolls up to the work that started it.
+3. **An agent acting for a person.** The person is on every record, what they may see bounds what the agent returns, and a consequential write waits for a human.
+4. **The cost close-out.** Every model call is metered, priced, attributed to the agent, the person, and the budget it bills, and reconciled against the provider's own report.
+5. **A real-time workflow.** A person's request runs end to end in seconds, and either completes or hands off to a human, with the person carried throughout.
+6. **A batch workflow.** A scheduled run over a whole cohort, with review, a restart that doesn't duplicate work, a budget stop, and a way to halt it mid-run.
+
+The first four test the layer itself, and the repo answers them with a demo anyone can run. The last two test the orchestrators that run work on top of it. We don't build an orchestrator, but anything that claims to run under this layer should pass them.
+
 ## From arguing to building
 
 That is the whole map: five governance boxes, Registry, Gateway, Runtime Eval, Observability, and Costing and Policies, sitting over the resource layer they govern, the agents, the MCP servers they reach (tools wrapped in the Model Context Protocol), and the models they run on, with human control laid across the middle.
 
-For six posts we have argued that this layer should exist. Starting now, we build it, in the open. The repository goes public with this post: one pluggable sidecar the agent does not have to change to adopt, on open standards, provider-agnostic, shipped one box at a time over the next five parts. The link is in the first comment. Fork it, read it, tell us what is missing.
+For six posts we have argued that this layer should exist. Starting now, we build it, in the open, against that scorecard. The repository goes public with this post: one pluggable sidecar the agent does not have to change to adopt, on open standards, provider-agnostic, shipped one box at a time over the next five parts. The link is in the first comment. Fork it, read it, tell us what is missing.
 
 ![The full governance layer for an agent fleet, revealed whole: five governance boxes, Registry, Gateway, Runtime Eval, Observability, and Costing & Policies, over the agents, MCP servers, and models they govern, with human control laid across the Gateway and Runtime Eval.](assets/architecture.png)
 

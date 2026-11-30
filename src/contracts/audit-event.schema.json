@@ -39,6 +39,7 @@
       },
       "description": "Metering source: costing sums these by agent_id and person_id."
     },
+    "cost_usd": { "type": "number", "minimum": 0, "description": "For model_route/escalation: what this call cost, priced from the answering model's registry `pricing` at the time of the call. Costing sums it by agent, person, cost center and grant." },
     "decision": {
       "type": "object",
       "description": "Why the component did what it did — the tripwire's readings, not a judgment.",

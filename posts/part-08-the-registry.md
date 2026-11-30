@@ -65,6 +65,8 @@ A registry only governs the agents that are in it, and the ones to fear are the 
 
 One distinction keeps this clean. The lifecycle state (registered → promoted → deprecated → decommissioned) is the actor's *maturity*. Where it runs is a separate map on the same record — dev, UAT, prod, each with the revision live there — so "which version is in production" is a registry query, not a spreadsheet. And how strictly each environment enforces is gateway *policy*: dev observes and permits, production enforces. One identity per actor, one list, environments differing by policy rather than architecture.
 
+> **On the scorecard.** The registry is where items 1 through 3 start: no record, no grant. When the door arrives next part, it mints nothing for an agent the registry doesn't know. The standing authority on the record is the ceiling every grant is cut from, including for an agent that runs on its own schedule with no one behind the work, and the named owner on that record is the human such an agent still answers to. Demo step: *Seen*.
+
 ![The governance layer for an agent fleet. Part 8 fills in the Registry over the Agents it governs: the registry/ module annotated with its parts, and bidirectional sync arrows out to AgentCore, Unity Catalog, Entra/Agent 365, and Workato.](assets/architecture-part08.png)
 
 *One layer, revealed a piece at a time. Part 2 lit the Registry as a concept; Part 8 fills it in with the module that ships it and the sync arrows reaching out to every vendor's registry.*

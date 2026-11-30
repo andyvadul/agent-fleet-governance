@@ -2,7 +2,7 @@
 
 *Ships: Part 9*
 
-Mediates an agent calling a tool / system of record, wrapped as an **MCP server** (Model Context Protocol).
+Mediates an agent calling a tool / system of record, wrapped as an **MCP server** (Model Context Protocol) — or reached as a **plain REST API** registered as the tool's `endpoints.api`. Both go through the same proxy, grant check, credential injection and audit; the event's `detail.protocol` says which. This is the tool lane, not an MCP-only lane.
 
 ## Responsibilities
 
